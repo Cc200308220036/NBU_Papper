@@ -1,0 +1,74 @@
+{
+  "version": "jm_d2b_commands_v1",
+  "working_directory": "NBU_Papper repository root",
+  "python": "existing python3 3.13.5",
+  "final_commands": [
+    {
+      "command": "pwd && git status --short && git diff --stat && git diff --cached --stat && git branch --show-current && git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' && git rev-parse HEAD && git log -6 --oneline && rg --files -g AGENTS.md -g '!SKILL/**'",
+      "exit_code": 0,
+      "result": "existing root; expected branch/upstream; clean worktree/index; HEAD c5ec79a53ccfdd2283162c1f8e9dbd52e2fc78f6"
+    },
+    {
+      "command": "git pull --ff-only",
+      "attempt": 1,
+      "exit_code": 1,
+      "result": "sandbox .git/FETCH_HEAD read-only; no worktree mutation"
+    },
+    {
+      "command": "git pull --ff-only",
+      "attempt": 2,
+      "exit_code": 0,
+      "result": "already up to date; actual HEAD unchanged",
+      "record": "sync.json"
+    },
+    {
+      "command": "git diff --stat cf3d538dd..HEAD && git log --all --oneline --grep='D2B'",
+      "exit_code": 0,
+      "result": "existing visualization only after reference; D2A QA admission found, no duplicate D2B implementation"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -m unittest semantic_pallet_planner.jev_select.tests.test_archive_prefix -v > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_20261130_01/tests.log 2>&1",
+      "exit_code": 0,
+      "result": "52 tests passed; 41 resealed temporary-copy semantic refusals",
+      "record": "test_results.json"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -m semantic_pallet_planner.jev_select.packaging_archive_prefix --prepare-input > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_20261130_01/archive_input.json",
+      "exit_code": 0,
+      "result": "current actual validator/environment independently frozen; 19 source files, 50 evidence refs"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -m semantic_pallet_planner.jev_select.packaging_archive_prefix --input semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_20261130_01/archive_input.json > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_20261130_01/validation_run.json",
+      "exit_code": 0,
+      "result": "VALID; 903 static checks; sealed NON_EXECUTABLE evidence emitted to stdout",
+      "records": [
+        "validation_result.json",
+        "start_evidence.json"
+      ]
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "no whitespace errors"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -",
+      "exit_code": 0,
+      "result_record": "delivery_checks.json",
+      "stdin_scope": "Inline read-only checks of source identity, schema/seals, original bytes, report links, Python syntax, JSON, and emitted delivery manifest; writes only new delivery receipts."
+    }
+  ],
+  "development_diagnostics": "development_failures.json",
+  "command_scope": "essential sync, final local validation, documentation and delivery checks; exploratory reads are not model experiments",
+  "delivery_check_attempts": [
+    {
+      "exit_code": 1,
+      "result": "link to not-yet-emitted delivery_manifest detected; assembly order corrected"
+    },
+    {
+      "exit_code": 0,
+      "result": "final payload SHA and report links verified",
+      "record": "delivery_checks.json"
+    }
+  ]
+}

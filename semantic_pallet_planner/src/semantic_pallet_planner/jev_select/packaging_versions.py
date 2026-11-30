@@ -188,10 +188,14 @@ GEOMETRY_JEV_SWITCH_SCHEMAS.update({k:k for k in ('geometry_jev_kernel_bridge_v3
 # JM-D2B: evidence validation only. Deliberately absent from execution routes.
 JM_ARCHIVE_INPUT = 'jev_jm_archive_prefix_input_v1'
 JM_ARCHIVE_RESULT = 'jev_jm_archive_prefix_result_v1'
+# v2 explicitly represents an unavailable canonical input digest on rejection.
+# Keep v1 registered for archived receipts; never loosen its closed schema.
+JM_ARCHIVE_RESULT_V2 = 'jev_jm_archive_prefix_result_v2'
 JM_ARCHIVE_ENVELOPE = 'jev_jm_archive_prefix_evidence_v1'
 JM_ARCHIVE_PREFIX_SCHEMAS = {
     JM_ARCHIVE_INPUT: 'jm_archive_prefix_input_v1',
     JM_ARCHIVE_RESULT: 'jm_archive_prefix_result_v1',
+    JM_ARCHIVE_RESULT_V2: 'jm_archive_prefix_result_v2',
     JM_ARCHIVE_ENVELOPE: 'jm_archive_prefix_evidence_v1',
 }
 JM_ARCHIVE_PREFIX_PROTOCOLS = {v: 'packaging_archive_prefix' for v in JM_ARCHIVE_PREFIX_SCHEMAS}

@@ -9,13 +9,15 @@ import copy
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 
 from semantic_pallet_planner.jev_select import packaging_archive_prefix as a
 from semantic_pallet_planner.jev_select.contracts import validate_schema, schema_validator, JevSelectError
 from semantic_pallet_planner.jev_select.packaging_versions import (
-    JM_ARCHIVE_INPUT, JM_ARCHIVE_RESULT, JM_ARCHIVE_ENVELOPE, JM_ARCHIVE_PREFIX_SCHEMAS)
+    JM_ARCHIVE_INPUT, JM_ARCHIVE_RESULT, JM_ARCHIVE_RESULT_V2,
+    JM_ARCHIVE_ENVELOPE, JM_ARCHIVE_PREFIX_SCHEMAS)
 
 ROOT = Path(__file__).resolve().parents[5]
 
@@ -91,6 +93,33 @@ def monitor_change(docs, mutate):
     m['credential_digest'] = a.digest({k:v for k,v in m.items() if k != 'credential_digest'})
 
 
+def public_change(docs, mutate, *, candidate_change=None):
+    event = pe(docs); ctx = event['context']; label = 'C37'
+    if candidate_change:
+        bundle = event['bundle']; cid = ctx['display_mapping'][label]['candidate_id']
+        for key in ('physical_candidates','selectable_candidates'):
+            candidate = next(x for x in bundle[key] if x['candidate_id'] == cid)
+            candidate_change(candidate)
+        candidate = next(x for x in bundle['selectable_candidates'] if x['candidate_id'] == cid)
+        docs[a.C+'/public/baseline_1/D0001/pool.json'] = copy.deepcopy(bundle['selectable_candidates'])
+        ctx['display_mapping'][label]['candidate_digest'] = a.digest(candidate)
+        for kind in ('physical','selectable'):
+            bundle[kind+'_digest'] = a.digest(bundle[kind+'_candidates'])
+            ctx['local_binding'][kind+'_digest'] = bundle[kind+'_digest']
+        ctx['local_binding']['mapping_digest'] = a.digest(ctx['display_mapping'])
+    mutate(ctx['criteria'][label])
+    ctx['request_body']['questions']['next_action']['criteria'] = copy.deepcopy(ctx['criteria'])
+    ctx['local_binding']['criteria_digest'] = a.digest(ctx['criteria'])
+    ctx['local_binding']['request_body_digest'] = a.digest(ctx['request_body'])
+    docs[a.R+'/ledger/contexts/'+a.TARGET['decision_id']+'.json'] = copy.deepcopy(ctx)
+
+
+def load_change(docs, alias='item_05', before=0):
+    change = {'object_id':alias,'before_top_load_kg':before,'increment_top_load_kg':1,
+              'after_top_load_kg':1,'max_top_load_kg':54,'remaining_top_load_kg':53}
+    public_change(docs, lambda c:set_value(c,'load_changes',[change]))
+
+
 class ArchivePrefixTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -129,7 +158,7 @@ class ArchivePrefixTests(unittest.TestCase):
             self.assertNotIn(key, self.envelope)
 
     def test_closed_contracts_and_unsupported_versions(self):
-        for version, value in [(JM_ARCHIVE_INPUT,self.request),(JM_ARCHIVE_RESULT,self.result),(JM_ARCHIVE_ENVELOPE,self.envelope)]:
+        for version, value in [(JM_ARCHIVE_INPUT,self.request),(JM_ARCHIVE_RESULT_V2,self.result),(JM_ARCHIVE_ENVELOPE,self.envelope)]:
             validate_schema(version,value)
             extra = copy.deepcopy(value); extra['unexpected'] = True
             with self.assertRaises(JevSelectError):
@@ -145,7 +174,45 @@ class ArchivePrefixTests(unittest.TestCase):
             validate_schema(JM_ARCHIVE_ENVELOPE,pair)
         with self.assertRaises(JevSelectError):
             schema_validator('jm_archive_prefix_evidence_v99')
-        self.assertEqual(set(JM_ARCHIVE_PREFIX_SCHEMAS),{JM_ARCHIVE_INPUT,JM_ARCHIVE_RESULT,JM_ARCHIVE_ENVELOPE})
+        self.assertEqual(set(JM_ARCHIVE_PREFIX_SCHEMAS),{JM_ARCHIVE_INPUT,JM_ARCHIVE_RESULT,JM_ARCHIVE_RESULT_V2,JM_ARCHIVE_ENVELOPE})
+
+    def test_result_v1_preserved_and_v2_digest_contract(self):
+        old=json.loads((ROOT/'semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_20261130_01/validation_result.json').read_text())
+        validate_schema(JM_ARCHIVE_RESULT,old)
+        self.assertEqual(self.result['version'],JM_ARCHIVE_RESULT_V2)
+        self.assertEqual(self.result['input_digest_status'],'CANONICAL')
+        self.assertEqual(self.result['input_digest'],a.digest(self.request))
+        invalid=copy.deepcopy(self.result)
+        invalid.update(input_digest=None,input_digest_status='UNAVAILABLE')
+        with self.assertRaises(JevSelectError):validate_schema(JM_ARCHIVE_RESULT_V2,invalid)
+
+    def test_overflow_api_is_structured_and_located(self):
+        for sign in ('','-'):
+            request=a.strict_load('{"a/b~c": [0,'+sign+'1e400]}')
+            result,envelope=a.validate_archive(ROOT,request)
+            self.assertIsNone(envelope)
+            self.assertEqual(result['failure'],{'code':'INPUT_NOT_CANONICAL','path':'<input>','pointer':'/a~1b~0c/1'})
+            self.assertEqual(result['status'],'REJECTED')
+            self.assertIsNone(result['input_digest'])
+            self.assertEqual(result['input_digest_status'],'UNAVAILABLE')
+            validate_schema(JM_ARCHIVE_RESULT_V2,result)
+            self.assertEqual(result['record_digest'],a.digest({k:v for k,v in result.items() if k!='record_digest'}))
+
+    def test_cli_overflow_extra_and_parse_error_receipts(self):
+        ordinary=copy.deepcopy(self.request);ordinary['unexpected']=1
+        inputs=[(a.canonical(self.request)[:-1]+',"unexpected":1e400}','INPUT_NOT_CANONICAL','/unexpected','UNAVAILABLE'),
+                (a.canonical(ordinary),'SAVED_SCHEMA_'+JM_ARCHIVE_INPUT,'','CANONICAL'),
+                ('{','INVALID_INPUT_JSON_OR_READ','','UNAVAILABLE')]
+        with tempfile.TemporaryDirectory() as temp:
+            for raw,code,pointer,digest_status in inputs:
+                p=Path(temp)/'input.json';p.write_text(raw)
+                process=subprocess.run([sys.executable,'-B','-m',a.__name__,'--input',str(p)],capture_output=True,text=True)
+                self.assertEqual(process.returncode,1);self.assertEqual(process.stderr,'')
+                body=json.loads(process.stdout);result=body['validation_result']
+                self.assertIsNone(body['evidence_envelope'])
+                self.assertEqual(result['failure'],{'code':code,'path':str(p),'pointer':pointer})
+                self.assertEqual(result['input_digest_status'],digest_status)
+                validate_schema(JM_ARCHIVE_RESULT_V2,result)
 
     def test_envelope_rejected_by_offline_production_schemas(self):
         # Static schema use ONLY. Never import/call validate_start or capture_start.
@@ -195,6 +262,7 @@ class ArchivePrefixTests(unittest.TestCase):
         result,envelope=a.validate_archive(ROOT,r)
         self.assertEqual(result['status'],'REJECTED');self.assertIsNone(envelope)
         self.assertTrue(result['failure']['code'].startswith('SAVED_SCHEMA_'))
+        self.assertEqual(result['input_digest_status'],'CANONICAL')
 
     def test_current_identity_cannot_use_historical_source(self):
         r=copy.deepcopy(self.request)
@@ -249,9 +317,26 @@ class ArchivePrefixTests(unittest.TestCase):
             if expected != 'D2A_SAVED_SCOPE':
                 self.assertTrue(any(row['check']=='HISTORICAL_MANIFEST_BYTES' for row in checks.rows))
             self.assertIn(caught.exception.failure['path'],self.raws)
+            return caught.exception.failure
 
 
 SEMANTIC_CASES = [
+ ('duplicate_receive',lambda d:set_value(d[a.STAGE(1)],'checkpoint',copy.deepcopy(cp(d,2))),'FIXED_STAGE_CURSOR'),
+ ('skipped_receive',lambda d:set_value(d[a.STAGE(2)],'checkpoint',copy.deepcopy(cp(d,1))),'FIXED_STAGE_CURSOR'),
+ ('stage_decision_counter',lambda d:set_value(cp(d,8),'decision',0),'FIXED_STAGE_DECISION'),
+ ('stage_event_prefix_length',lambda d:set_value(cp(d,2),'events',cp(d,2)['events'][:1]),'FIXED_STAGE_EVENT_PREFIX_LENGTH'),
+ ('ready_has_pending',lambda d:set_value(cp(d,1),'pending_event',copy.deepcopy(pe(d,4))),'FIXED_STAGE_PENDING_RULE'),
+ ('decision_missing_pending',lambda d:set_value(cp(d,4),'pending_event',None),'FIXED_STAGE_PENDING_RULE'),
+ ('future_load_projection',load_change,'PUBLIC_LOAD_ALIAS_NOT_OBSERVED'),
+ ('raw_id_in_load_projection',lambda d:load_change(d,'item_03'),'PUBLIC_LOAD_ALIAS_NOT_OBSERVED'),
+ ('pending_id_in_load_projection',lambda d:load_change(d,'B003'),'PUBLIC_LOAD_OBJECT_NOT_PLACED'),
+ ('wrong_load_ledger',lambda d:load_change(d,'B001',2),'PUBLIC_LOAD_LEDGER_BINDING'),
+ ('unverifiable_load_delta',lambda d:load_change(d,'B001'),'UNVERIFIABLE_SAVED_LOAD_CHANGE'),
+ ('unknown_support_alias',lambda d:public_change(d,lambda c:set_value(c['features'],'supported_by',['B999'])),'PUBLIC_SUPPORT_ALIAS_NOT_PLACED'),
+ ('unknown_fraction_alias',lambda d:public_change(d,lambda c:set_value(c['features'],'support_fractions',[{'object_id':'B999','fraction':1}])),'PUBLIC_FRACTION_ALIAS_NOT_PLACED'),
+ ('unverifiable_support_fraction',lambda d:public_change(d,lambda c:set_value(c['features'],'support_fractions',[{'object_id':'B001','fraction':1}])),'UNVERIFIABLE_SAVED_SUPPORT_FRACTION'),
+ ('future_candidate_support',lambda d:public_change(d,lambda c:None,candidate_change=lambda c:set_value(c['support'],'support_item_ids',['item_05'])),'PUBLIC_SUPPORT_OBJECT_NOT_PLACED'),
+ ('unverifiable_candidate_support',lambda d:public_change(d,lambda c:set_value(c['features'],'supported_by',['B001']),candidate_change=lambda c:set_value(c['support'],'support_item_ids',['item_03'])),'UNSUPPORTED_SAVED_SUPPORT_REPRESENTATION'),
  ('wrong_archive_scope',lambda d:set_value(d[a.A+'/input_manifest.json'],'stop_stage_inclusive',11),'D2A_SAVED_SCOPE'),
  ('wrong_stage',lambda d:set_value(cp(d),'phase','SELECTED'),'STAGE_ORDER_PHASE'),
  ('wrong_sequence',lambda d:set_value(d[a.STAGE(9)],'sequence',8),'STAGE_ORDER_PHASE'),
@@ -260,7 +345,7 @@ SEMANTIC_CASES = [
  ('execution_identity',lambda d:set_value(d[a.STAGE(10)],'execution_digest','0'*64),'STAGE_EXECUTION_IDENTITY'),
  ('wrong_runtime_task',lambda d:set_value(cp(d),'task_digest',a.digest(d[a.TASK])),'CHECKPOINT_TASK_CONFIG_IDENTITY'),
  ('wrong_task_identity',lambda d:set_value(d[a.TASK],'task_id','other'),'RAW_RUNTIME_TASK_IDENTITIES'),
- ('wrong_cursor',lambda d:set_value(cp(d),'cursor',3),'ARRIVAL_CURSOR'),
+ ('wrong_cursor',lambda d:set_value(cp(d),'cursor',3),'FIXED_STAGE_CURSOR'),
  ('wrong_arrived',lambda d:cp(d)['state']['arrived_ids'].reverse(),'ARRIVAL_PREFIX'),
  ('wrong_slot',lambda d:set_value(cp(d)['state']['pending_items'][1],'slot',2),'BUFFER_SLOTS'),
  ('wrong_arrival_index',lambda d:set_value(cp(d)['state']['pending_items'][2],'arrival_index',2),'BUFFER_ARRIVAL_INDEX'),
@@ -271,13 +356,13 @@ SEMANTIC_CASES = [
  ('wrong_after',lambda d:set_value(pe(d)['after'],'event_index',6),'TARGET_STATE_AFTER'),
  ('wrong_area_ledger',lambda d:set_value(cp(d)['state']['placed_items'][0],'supported_load_kg',1),'SAVED_AREA_LOAD_LEDGER'),
  ('wrong_support_fractions',lambda d:set_value(cp(d)['state']['placed_items'][0],'support_fractions',[{'item_id':'item_01','fraction':1}]),'SAVED_AREA_LOAD_LEDGER'),
- ('target_already_selected',lambda d:set_value(pe(d),'selection',pe(d,6)['selection']),'UNSELECTED_TARGET'),
+ ('target_already_selected',lambda d:set_value(pe(d),'selection',pe(d,6)['selection']),'FIXED_STAGE_PENDING_RULE'),
  ('wrong_pool_member',lambda d:set_value(d[a.C+'/public/baseline_1/D0001/pool.json'][0]['pose'],'x_mm',0),'FULL_POOL_EXACT_OBJECTS'),
  ('wrong_context_copy',lambda d:set_value(d[a.R+'/ledger/contexts/'+a.TARGET['decision_id']+'.json']['local_binding'],'request_id','other'),'SAVED_CONTEXT_EXACT'),
  ('wrong_mapping',lambda d:set_value(pe(d)['context']['display_mapping']['C37'],'candidate_digest','0'*64),'MAPPING_MEMBER'),
  ('wrong_observation',lambda d:set_value(pe(d)['observation']['available_objects'][0],'mass_kg',0),'OBSERVATION_BUFFER_PAYLOAD'),
  ('wrong_public_projection',lambda d:set_value(d[a.C+'/public/baseline_1/D0001/prefix.json']['placed_objects'][0],'area_current_top_load_kg',1),'COMPLETE_PUBLIC_PROJECTION'),
- ('missing_monitor',lambda d:set_value(pe(d,6),'monitor',None),'MONITOR_SHAPE'),
+ ('missing_monitor',lambda d:set_value(pe(d,6),'monitor',None),'FIXED_STAGE_PENDING_RULE'),
  ('wrong_monitor_seal',lambda d:set_value(pe(d,6)['monitor'],'result_digest','0'*64),'MONITOR_SEALS'),
  ('wrong_monitor_algorithm',lambda d:monitor_change(d,lambda m:set_value(m['result']['algorithm_identity'],'semantic_revision','unknown')),'RESULT_ALGORITHM_BINDING'),
  ('wrong_monitor_result',lambda d:monitor_change(d,lambda m:set_value(m['result'],'status','UNSTABLE')),'SAVED_RESULT_STATUS'),

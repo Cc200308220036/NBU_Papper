@@ -13,13 +13,14 @@ from decimal import Decimal
 import hashlib
 from importlib.metadata import version
 import json
+import math
 from pathlib import Path
 import platform
 import sys
 
 from jsonschema import Draft202012Validator
 from .contracts import canonical, digest, validate_schema, JevSelectError
-from .packaging_versions import (JM_ARCHIVE_INPUT, JM_ARCHIVE_RESULT,
+from .packaging_versions import (JM_ARCHIVE_INPUT, JM_ARCHIVE_RESULT_V2,
                                  JM_ARCHIVE_ENVELOPE, JM_ARCHIVE_PREFIX_SCHEMAS)
 
 PACKAGE = Path(__file__).parent
@@ -272,6 +273,55 @@ def _validate_state(state, task, cursor, checks, path):
                     'SAVED_AREA_LOAD_LEDGER', path)
 
 
+def _validate_saved_resources(candidate, criterion, state, aliases, checks, path, index, label):
+    """Only the archived floor/empty-support representation is assessable here.
+
+    No candidate after-state or load allocation is reconstructed. Nonempty load
+    deltas/fractions have no independently saved witness in this fixed prefix.
+    Check observable aliases and existing ledger values before refusing them.
+    """
+    base = '/checkpoint/pending_event/context/criteria/' + label
+    support_base = f'/checkpoint/pending_event/bundle/selectable_candidates/{index}/support'
+    placed = {x['item_id']: x for x in state['placed_items']}
+    placed_aliases = {aliases[name]: obj for name, obj in placed.items()}
+    observed_aliases = set(aliases.values())
+    supports = candidate['support']['support_item_ids']
+    for i, name in enumerate(supports):
+        checks.need(name in placed, 'PUBLIC_SUPPORT_OBJECT_NOT_PLACED', path,
+                    support_base + f'/support_item_ids/{i}')
+    features = criterion['features']
+    checks.need(set(features) == {'com_margin_mm','geometry_score','resulting_max_height_mm',
+                'resulting_volume_utilization','support_fractions','support_ratio','supported_by'},
+                'UNSUPPORTED_SAVED_FEATURE_FIELDS', path, base + '/features')
+    for i, alias in enumerate(features['supported_by']):
+        checks.need(alias in placed_aliases, 'PUBLIC_SUPPORT_ALIAS_NOT_PLACED', path,
+                    base + f'/features/supported_by/{i}')
+    checks.equal(features['supported_by'], [aliases[name] for name in supports],
+                 'PUBLIC_SUPPORT_ALIAS_BINDING', path, base + '/features/supported_by')
+    for i, fraction in enumerate(features['support_fractions']):
+        pointer = base + f'/features/support_fractions/{i}'
+        checks.need(fraction['object_id'] in placed_aliases, 'PUBLIC_FRACTION_ALIAS_NOT_PLACED',
+                    path, pointer + '/object_id')
+        checks.need(False, 'UNVERIFIABLE_SAVED_SUPPORT_FRACTION', path, pointer)
+    for i, change in enumerate(criterion['load_changes']):
+        pointer = base + f'/load_changes/{i}'
+        alias = change['object_id']
+        checks.need(alias in observed_aliases, 'PUBLIC_LOAD_ALIAS_NOT_OBSERVED', path, pointer + '/object_id')
+        checks.need(alias in placed_aliases, 'PUBLIC_LOAD_OBJECT_NOT_PLACED', path, pointer + '/object_id')
+        saved = placed_aliases[alias]
+        checks.need(change['before_top_load_kg'] == saved['supported_load_kg']
+                    and change['max_top_load_kg'] == saved['top_load_limit_kg_synthetic'],
+                    'PUBLIC_LOAD_LEDGER_BINDING', path, pointer)
+        checks.need(False, 'UNVERIFIABLE_SAVED_LOAD_CHANGE', path, pointer)
+    # All 24 first-prefix and 48 target saved candidates use this representation.
+    # Other forms need independent evidence; never infer them from public geometry.
+    checks.need(candidate['pose']['z_base_mm'] == 0 and supports == []
+                and features['supported_by'] == [] and features['support_fractions'] == []
+                and candidate['load'] == {'downward_load_kg':0.0,'minimum_remaining_capacity_kg':None},
+                'UNSUPPORTED_SAVED_SUPPORT_REPRESENTATION', path, support_base)
+    checks.equal(criterion['load_changes'], [], 'SAVED_FLOOR_LOAD_LEDGER_UNCHANGED', path, base + '/load_changes')
+
+
 def _validate_public(event, ex, checks, path):
     s = event['before']; o = event['observation']; b = event['bundle']; ctx = event['context']
     checks.schema('candidate_bundle', b, path); checks.schema('decision_context', ctx, path)
@@ -319,6 +369,8 @@ def _validate_public(event, ex, checks, path):
         checks.need(candidate['pick_item_id'] in {x['item']['item_id'] for x in s['pending_items']}, 'CANDIDATE_OBSERVED_ONLY', path)
         criterion = criteria[label]
         checks.need(set(criterion) == {'pick_object','pose','oriented_size_mm','features','load_changes'}, 'SUPPORTED_CRITERION_FIELDS', path)
+        _validate_saved_resources(candidate, criterion, s, aliases, checks, path,
+                                  pool.index(candidate), label)
         features = criterion['features']
         checks.need(features['support_ratio'] == candidate['support']['support_ratio']
                     and features['com_margin_mm'] == candidate['support']['com_margin_mm']
@@ -432,9 +484,14 @@ def _validate_saved(docs, raws, checks):
     checks.need(set(task['attributes']) == {x['item_id'] for x in task['items']}
                 and set(task['arrival_order']) == set(task['attributes']), 'TASK_ITEM_IDENTITIES', TASK)
     stages = [docs[STAGE(i)] for i in range(1,11)]
-    phases = ['READY','READY','READY','DECISION_READY','SELECTED','MONITORED','COMMITTED','READY','READY','DECISION_READY']
+    # (phase, cursor, decision count, completed event prefix length), fixed by
+    # the original 1..10 journal. Equal adjacent READY prefixes are not arrivals.
+    progress = [('READY',1,0,1), ('READY',2,0,2), ('READY',3,0,3),
+                ('DECISION_READY',3,0,3), ('SELECTED',3,0,3), ('MONITORED',3,0,3),
+                ('COMMITTED',3,0,3), ('READY',3,1,4), ('READY',4,1,5),
+                ('DECISION_READY',4,1,5)]
     previous = act
-    for i, (row, phase) in enumerate(zip(stages, phases), 1):
+    for i, (row, (phase, cursor, decision, event_count)) in enumerate(zip(stages, progress), 1):
         path = STAGE(i); cp = row['checkpoint']
         checks.schema('jm_v13_journal', row, path)
         checks.schema('checkpoint_v13', cp, path, '/checkpoint')
@@ -442,6 +499,21 @@ def _validate_saved(docs, raws, checks):
         checks.need(row['sequence'] == i and cp['phase'] == phase, 'STAGE_ORDER_PHASE', path)
         checks.need(row['previous_digest'] == digest(previous), 'COMPLETE_PREDECESSOR_DIGEST', path)
         checks.need(row['execution_digest'] == digest(ex), 'STAGE_EXECUTION_IDENTITY', path)
+        checks.need(cp['cursor'] == cursor, 'FIXED_STAGE_CURSOR', path, '/checkpoint/cursor')
+        checks.need(cp['decision'] == decision, 'FIXED_STAGE_DECISION', path, '/checkpoint/decision')
+        checks.need(len(cp['events']) == event_count, 'FIXED_STAGE_EVENT_PREFIX_LENGTH', path, '/checkpoint/events')
+        pending = cp['pending_event']
+        if phase == 'READY':
+            valid_pending = pending is None
+        else:
+            valid_pending = (pending is not None
+                and pending['decision_id'] == ex['job_id'] + f'_D{decision:04d}'
+                and pending['event'] == ('PLACE' if phase == 'COMMITTED' else 'STOP')
+                and (pending['selection'] is not None) == (phase != 'DECISION_READY')
+                and (pending['monitor'] is not None) == (phase in ('MONITORED','COMMITTED'))
+                and (pending['proposed_action'] is not None) == (phase != 'DECISION_READY')
+                and (pending['action'] is not None) == (phase == 'COMMITTED'))
+        checks.need(valid_pending, 'FIXED_STAGE_PENDING_RULE', path, '/checkpoint/pending_event')
         checks.need(cp['task_digest'] == digest(task) and cp['config_digest'] == digest(config)
                     and cp['runtime_identity'] == config['runtime_identity'] and cp['job_id'] == ex['job_id']
                     and cp['method'] == 'jev_no_memory' and cp['reason'] is None,
@@ -560,19 +632,54 @@ def _validate_saved(docs, raws, checks):
                  'pair':selected}.items()}}
 
 
-def validate_archive(root, request):
+def _noncanonical_pointer(value, pointer=''):
+    """Locate unsupported JSON values without normalizing or inventing a digest."""
+    if type(value) is float and not math.isfinite(value):
+        return pointer
+    if type(value) is dict:
+        if any(type(key) is not str for key in value):
+            return pointer
+        for key in sorted(value):
+            escaped = key.replace('~', '~0').replace('/', '~1')
+            bad = _noncanonical_pointer(value[key], pointer + '/' + escaped)
+            if bad is not None:
+                return bad
+    elif type(value) is list:
+        for index, child in enumerate(value):
+            bad = _noncanonical_pointer(child, pointer + '/' + str(index))
+            if bad is not None:
+                return bad
+    elif type(value) not in (str, int, float, bool, type(None)):
+        return pointer
+    return None
+
+
+def _result_frame(identity, checks):
+    return {'version':JM_ARCHIVE_RESULT_V2, 'status':'REJECTED', 'target':copy.deepcopy(TARGET),
+            'input_digest':None, 'input_digest_status':'UNAVAILABLE',
+            'current_validator_identity':identity, 'historical_identity':None,
+            'historical_dependencies':'SAVED_DECLARATION_ONLY', 'checks':checks, 'failure':None}
+
+
+def validate_archive(root, request, *, input_path='<input>'):
     """Return (sealed validation result, sealed evidence or None); never write.
 
     A rejection has a stable code and evidence location. No old start validator,
     checkpoint importer, physical checker or monitor is invoked by this module.
     """
     checks = Checks(); identity = current_identity(); facts = None
-    result = {'version':JM_ARCHIVE_RESULT, 'status':'REJECTED', 'target':copy.deepcopy(TARGET),
-              'input_digest':digest(request), 'current_validator_identity':identity, 'historical_identity':None,
-              'historical_dependencies':'SAVED_DECLARATION_ONLY', 'checks':checks.rows, 'failure':None}
+    result = _result_frame(identity, checks.rows)
     try:
-        checks.schema(JM_ARCHIVE_INPUT, request, '<input>')
-        checks.equal(request['current_validator_identity'], identity, 'CURRENT_VALIDATOR_IDENTITY', '<input>', '/current_validator_identity')
+        pointer = _noncanonical_pointer(request)
+        if pointer is not None:
+            raise ArchiveRejected('INPUT_NOT_CANONICAL', input_path, pointer)
+        try:
+            result['input_digest'] = digest(request)
+        except JevSelectError as exc:
+            raise ArchiveRejected('INPUT_NOT_CANONICAL', input_path) from exc
+        result['input_digest_status'] = 'CANONICAL'
+        checks.schema(JM_ARCHIVE_INPUT, request, input_path)
+        checks.equal(request['current_validator_identity'], identity, 'CURRENT_VALIDATOR_IDENTITY', input_path, '/current_validator_identity')
         checks.current_source_digest = identity['source_digest']
         docs, raws = load_originals(root, request, checks)
         facts = _validate_saved(docs, raws, checks)
@@ -582,7 +689,7 @@ def validate_archive(root, request):
     except (KeyError, TypeError, ValueError, StopIteration, IndexError) as exc:
         result['failure'] = {'code':'UNSUPPORTED_SAVED_REPRESENTATION_' + type(exc).__name__,
                              'path':checks.path, 'pointer':checks.pointer}
-    seal(result); validate_schema(JM_ARCHIVE_RESULT, result)
+    seal(result); validate_schema(JM_ARCHIVE_RESULT_V2, result)
     if result['status'] != 'VALID':
         return result, None
     envelope = {'version':JM_ARCHIVE_ENVELOPE,'classification':'NON_EXECUTABLE',
@@ -605,11 +712,13 @@ def main():
         print(json.dumps(prepare_input(args.root), ensure_ascii=False, indent=2)); return 0
     try:
         request = strict_load(args.input.read_bytes())
-    except (OSError, ValueError) as exc:
-        print(json.dumps({'rejection':{'code':'INVALID_INPUT_JSON_OR_READ','path':str(args.input),'pointer':''},
-                          'evidence_envelope':None}, ensure_ascii=False))
-        return 1
-    result, envelope = validate_archive(args.root, request)
+    except (OSError, ValueError):
+        result = _result_frame(current_identity(), [])
+        result['failure'] = {'code':'INVALID_INPUT_JSON_OR_READ','path':str(args.input),'pointer':''}
+        seal(result); validate_schema(JM_ARCHIVE_RESULT_V2, result)
+        envelope = None
+    else:
+        result, envelope = validate_archive(args.root, request, input_path=str(args.input))
     print(json.dumps({'validation_result':result, 'evidence_envelope':envelope}, ensure_ascii=False, indent=2))
     return 0 if envelope is not None else 1
 

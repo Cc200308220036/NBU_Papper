@@ -1,0 +1,76 @@
+{
+  "version": "jm_d2b_remediation_commands_v1",
+  "working_directory": "NBU_Papper root",
+  "python": "existing python3 3.13.5",
+  "jsonschema": "existing 4.23.0",
+  "commands": [
+    {
+      "command": "pwd && git status --short && git diff --stat && git diff --cached --stat && git branch --show-current && git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' && git rev-parse HEAD && git log -6 --oneline && rg --files --hidden -g AGENTS.md -g '!.git/**' -g '!SKILL/**'",
+      "exit_code": 0,
+      "result": "existing NBU_Papper; branch/upstream expected; initial clean; f8726f1a8659ce606fe20eb4e384a73796415386"
+    },
+    {
+      "command": "git pull --ff-only",
+      "exit_code": 0,
+      "result": "fast-forward to fe6c761dbe6e21d8d23b0971e7af91bbabde9d21; 9 QA-only files",
+      "record": "sync.json"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/recheck_remediation.py --baseline > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/baseline_recheck.json",
+      "exit_code": 0,
+      "result": "legitimate VALID; two semantic mutations ACCEPTED; overflow API RAISED and CLI traceback: QA findings reproduced"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -m unittest semantic_pallet_planner.jev_select.tests.test_archive_prefix -v > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/tests.log 2>&1",
+      "attempt": "initial",
+      "exit_code": 1,
+      "result": "71 tests; 1 stale expected rejection code, 0 errors",
+      "preserved_log": "tests_initial.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -m unittest semantic_pallet_planner.jev_select.tests.test_archive_prefix -v > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/tests.log 2>&1",
+      "attempt": "final",
+      "exit_code": 0,
+      "result": "71 passed; 57 semantic temporary-copy cases",
+      "record": "test_results.json"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/recheck_remediation.py > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/recheck_result.json",
+      "exit_code": 0,
+      "result": "unchanged QA functions: duplicate arrival / item_05 / monitor mismatch all expected semantic refusals; public ORIGINAL_BYTES gates preserved; overflow API/CLI structured; 50 originals / 76 protected files unchanged"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -m semantic_pallet_planner.jev_select.packaging_archive_prefix --prepare-input > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/archive_input.json",
+      "exit_code": 0,
+      "result": "current validator identity frozen separately: 20 source files"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -m semantic_pallet_planner.jev_select.packaging_archive_prefix --input semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/archive_input.json > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/validation_run.json",
+      "exit_code": 0,
+      "result": "VALID result_v2, 1231 static checks; NON_EXECUTABLE evidence_v1"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -",
+      "stdin_scope": "receipt assembly; read-only git show f8726f1a8:<path> for 19 original development source files; extract measured test/probe/integrity receipts; write new FIX package only",
+      "exit_code": 0,
+      "result": "19 original Git blobs match saved identities; source and operation receipts created",
+      "earlier_attempt": {
+        "exit_code": 1,
+        "reason": "API and CLI check paths differ; corrected assembly comparison; no validator change",
+        "record": "development_diagnostics.json"
+      }
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "no whitespace errors"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -",
+      "stdin_scope": "final source identity / schema / seal / original bytes / report links / manifest verification; new FIX receipts only",
+      "exit_code": 0,
+      "record": "delivery_checks.json"
+    }
+  ],
+  "prohibited_runtime_tests": "NOT_RUN"
+}

@@ -632,24 +632,37 @@ def _validate_saved(docs, raws, checks):
                  'pair':selected}.items()}}
 
 
-def _noncanonical_pointer(value, pointer=''):
+def _require_input_utf8(value, input_path, pointer):
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError as exc:
+        raise ArchiveRejected('INPUT_INVALID_UNICODE', input_path, pointer) from exc
+
+
+def _noncanonical_pointer(value, pointer='', *, input_path='<input>'):
     """Locate unsupported JSON values without normalizing or inventing a digest."""
     if type(value) is float and not math.isfinite(value):
         return pointer
     if type(value) is dict:
         if any(type(key) is not str for key in value):
             return pointer
+        for key in value:
+            # An unencodable key cannot appear in a safe JSON Pointer. Locate
+            # its containing object rather than inventing an escaped key name.
+            _require_input_utf8(key, input_path, pointer)
         for key in sorted(value):
             escaped = key.replace('~', '~0').replace('/', '~1')
-            bad = _noncanonical_pointer(value[key], pointer + '/' + escaped)
+            bad = _noncanonical_pointer(value[key], pointer + '/' + escaped, input_path=input_path)
             if bad is not None:
                 return bad
     elif type(value) is list:
         for index, child in enumerate(value):
-            bad = _noncanonical_pointer(child, pointer + '/' + str(index))
+            bad = _noncanonical_pointer(child, pointer + '/' + str(index), input_path=input_path)
             if bad is not None:
                 return bad
-    elif type(value) not in (str, int, float, bool, type(None)):
+    elif type(value) is str:
+        _require_input_utf8(value, input_path, pointer)
+    elif type(value) not in (int, float, bool, type(None)):
         return pointer
     return None
 
@@ -670,15 +683,20 @@ def validate_archive(root, request, *, input_path='<input>'):
     checks = Checks(); identity = current_identity(); facts = None
     result = _result_frame(identity, checks.rows)
     try:
-        pointer = _noncanonical_pointer(request)
-        if pointer is not None:
-            raise ArchiveRejected('INPUT_NOT_CANONICAL', input_path, pointer)
         try:
-            result['input_digest'] = digest(request)
-        except JevSelectError as exc:
-            raise ArchiveRejected('INPUT_NOT_CANONICAL', input_path) from exc
-        result['input_digest_status'] = 'CANONICAL'
-        checks.schema(JM_ARCHIVE_INPUT, request, input_path)
+            pointer = _noncanonical_pointer(request, input_path=input_path)
+            if pointer is not None:
+                raise ArchiveRejected('INPUT_NOT_CANONICAL', input_path, pointer)
+            try:
+                result['input_digest'] = digest(request)
+            except JevSelectError as exc:
+                raise ArchiveRejected('INPUT_NOT_CANONICAL', input_path) from exc
+            result['input_digest_status'] = 'CANONICAL'
+            checks.schema(JM_ARCHIVE_INPUT, request, input_path)
+        except RecursionError as exc:
+            raise ArchiveRejected('INPUT_NESTING_TOO_DEEP', input_path) from exc
+        except UnicodeError as exc:
+            raise ArchiveRejected('INPUT_INVALID_UNICODE', input_path) from exc
         checks.equal(request['current_validator_identity'], identity, 'CURRENT_VALIDATOR_IDENTITY', input_path, '/current_validator_identity')
         checks.current_source_digest = identity['source_digest']
         docs, raws = load_originals(root, request, checks)
@@ -712,9 +730,10 @@ def main():
         print(json.dumps(prepare_input(args.root), ensure_ascii=False, indent=2)); return 0
     try:
         request = strict_load(args.input.read_bytes())
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError) as exc:
         result = _result_frame(current_identity(), [])
-        result['failure'] = {'code':'INVALID_INPUT_JSON_OR_READ','path':str(args.input),'pointer':''}
+        code = 'INPUT_NESTING_TOO_DEEP' if isinstance(exc, RecursionError) else 'INVALID_INPUT_JSON_OR_READ'
+        result['failure'] = {'code':code,'path':str(args.input),'pointer':''}
         seal(result); validate_schema(JM_ARCHIVE_RESULT_V2, result)
         envelope = None
     else:

@@ -214,6 +214,67 @@ class ArchivePrefixTests(unittest.TestCase):
                 self.assertEqual(result['input_digest_status'],digest_status)
                 validate_schema(JM_ARCHIVE_RESULT_V2,result)
 
+    def assert_input_refusal(self, result, envelope, code, path, pointer):
+        self.assertIsNone(envelope)
+        self.assertEqual(result['status'],'REJECTED')
+        self.assertEqual(result['failure'],{'code':code,'path':str(path),'pointer':pointer})
+        self.assertEqual(result['input_digest_status'],'UNAVAILABLE')
+        self.assertIsNone(result['input_digest'])
+        validate_schema(JM_ARCHIVE_RESULT_V2,result)
+        self.assertEqual(result['record_digest'],a.digest({k:v for k,v in result.items() if k!='record_digest'}))
+        a.canonical(result).encode('utf-8')
+
+    def test_surrogate_api_preserves_path_and_safe_pointer(self):
+        cases=[(b'{"extra":{"label":"\\ud800"}}','/extra/label'),
+               (b'{"extra":{"a/b~c":"\\udfff"}}','/extra/a~1b~0c'),
+               (b'{"extra":{"\\ud800":0}}','/extra')]
+        for raw,pointer in cases:
+            with self.subTest(pointer=pointer):
+                result,envelope=a.validate_archive(ROOT,a.strict_load(raw),input_path='unicode-input.json')
+                self.assert_input_refusal(result,envelope,'INPUT_INVALID_UNICODE','unicode-input.json',pointer)
+        # A real Unicode scalar decoded from a valid surrogate pair is supported.
+        valid=a.strict_load(b'{"extra":"\\ud83d\\ude00"}')
+        result,envelope=a.validate_archive(ROOT,valid,input_path='unicode-input.json')
+        self.assertEqual(result['failure']['code'],'SAVED_SCHEMA_'+JM_ARCHIVE_INPUT)
+        self.assertEqual(result['input_digest_status'],'CANONICAL')
+        self.assertEqual(result['input_digest'],a.digest(valid));self.assertIsNone(envelope)
+
+    def test_surrogate_cli_preserves_path_and_safe_pointer(self):
+        cases=[(b'{"extra":{"label":"\\ud800"}}','/extra/label'),
+               (b'{"extra":{"a/b~c":"\\udfff"}}','/extra/a~1b~0c'),
+               (b'{"extra":{"\\ud800":0}}','/extra')]
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/'输入.json'
+            for raw,pointer in cases:
+                with self.subTest(pointer=pointer):
+                    path.write_bytes(raw)
+                    process=subprocess.run([sys.executable,'-B','-m',a.__name__,'--input',str(path)],capture_output=True,text=True)
+                    self.assertEqual(process.returncode,1);self.assertEqual(process.stderr,'')
+                    body=json.loads(process.stdout)
+                    self.assert_input_refusal(body['validation_result'],body['evidence_envelope'],
+                                              'INPUT_INVALID_UNICODE',path,pointer)
+
+    def test_deep_api_returns_root_refusal(self):
+        for kind in ('array','object'):
+            value=0
+            for _ in range(1500):value=[value] if kind=='array' else {'child':value}
+            with self.subTest(kind=kind):
+                result,envelope=a.validate_archive(ROOT,{'unexpected':value},input_path='deep-input.json')
+                self.assert_input_refusal(result,envelope,'INPUT_NESTING_TOO_DEEP','deep-input.json','')
+
+    def test_deep_cli_returns_root_refusal(self):
+        cases=[b'{"unexpected":'+b'['*1500+b'0'+b']'*1500+b'}',
+               b'{"unexpected":'+b'{"child":'*1500+b'0'+b'}'*1500+b'}']
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/'deep.json'
+            for raw in cases:
+                path.write_bytes(raw)
+                process=subprocess.run([sys.executable,'-B','-m',a.__name__,'--input',str(path)],capture_output=True,text=True)
+                self.assertEqual(process.returncode,1);self.assertEqual(process.stderr,'')
+                body=json.loads(process.stdout)
+                self.assert_input_refusal(body['validation_result'],body['evidence_envelope'],
+                                          'INPUT_NESTING_TOO_DEEP',path,'')
+
     def test_envelope_rejected_by_offline_production_schemas(self):
         # Static schema use ONLY. Never import/call validate_start or capture_start.
         for name in ('jm_v13_start','jm_v13_execution','jm_v13_journal','checkpoint_v13'):

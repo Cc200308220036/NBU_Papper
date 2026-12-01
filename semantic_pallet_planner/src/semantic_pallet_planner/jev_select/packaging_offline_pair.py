@@ -13,8 +13,9 @@ import json
 from pathlib import Path
 
 from . import packaging_archive_prefix as archive
-from .contracts import canonical, digest, validate_schema, schema_validator, JevSelectError
-from .packaging_versions import JM_PAIR_INPUT, JM_PAIR_MATERIAL, JM_PAIR_RESULT, JM_PAIR_SCHEMAS
+from .contracts import canonical, digest, validate_schema, schema_validator
+from .packaging_versions import (JM_PAIR_INPUT, JM_PAIR_INPUT_V2, JM_PAIR_MATERIAL,
+                                JM_PAIR_RESULT, JM_PAIR_SCHEMAS)
 
 PACKAGE = Path(__file__).parent
 POLICY = PACKAGE / 'configs/jm_offline_pair_v1.json'
@@ -74,11 +75,18 @@ def _canonical(value, path):
 
 
 def _schema(name, value, path):
-    errors = sorted(schema_validator(JM_PAIR_SCHEMAS[name]).iter_errors(value),
+    schemas = {**archive.JM_ARCHIVE_PREFIX_SCHEMAS, **JM_PAIR_SCHEMAS}
+    errors = sorted(schema_validator(schemas[name]).iter_errors(value),
                     key=lambda error: str(list(error.path)))
     if errors:
-        pointer = '/' + '/'.join(str(x).replace('~','~0').replace('/','~1') for x in errors[0].path)
-        raise archive.ArchiveRejected('SCHEMA_' + name, path, pointer.rstrip('/'))
+        error = errors[0]
+        pointer = ''
+        for key in error.path:
+            pointer = _pointer(pointer, key)
+        if error.validator == 'required':
+            missing = next(key for key in error.validator_value if key not in error.instance)
+            pointer = _pointer(pointer, missing)
+        raise archive.ArchiveRejected('SCHEMA_' + name, path, pointer)
 
 
 def _need(ok, code, path='<input>', pointer=''):
@@ -119,27 +127,83 @@ def _set(value, pointer, replacement):
     value[keys[-1]] = replacement
 
 
-def prepare_input(archive_input, validation_result, evidence_envelope):
-    """Bind receipts. construct_pair always independently reruns D2B byte gates."""
-    for value in (archive_input, validation_result, evidence_envelope):
-        validate_schema(value['version'], value)
-    _need(validation_result['status'] == 'VALID', 'ARCHIVE_NOT_VALID')
-    _equal(validation_result['input_digest'], digest(archive_input), 'ARCHIVE_INPUT_BINDING')
-    _equal(evidence_envelope['validation_result_digest'], digest(validation_result), 'ARCHIVE_RESULT_BINDING')
-    value = {'version':JM_PAIR_INPUT, 'archive_input':copy.deepcopy(archive_input),
+def _role_document(value, name, path, *, sealed=False):
+    _need(type(value) is dict, 'INPUT_OBJECT_REQUIRED', path)
+    _canonical(value, path)
+    _need('version' in value, 'INPUT_REQUIRED', path, '/version')
+    _equal(value['version'], name, 'INPUT_VERSION', path, '/version')
+    _schema(name, value, path)
+    if sealed:
+        _equal(value['record_digest'], digest({k:v for k,v in value.items() if k != 'record_digest'}),
+               'RECORD_SEAL', path, '/record_digest')
+
+
+def _prepare_input(archive_input, validation_result, evidence_envelope, paths):
+    ap, rp, ep = paths
+    # Versions are selected by fixed roles, never by caller-supplied dispatch.
+    _role_document(archive_input, archive.JM_ARCHIVE_INPUT, ap)
+    _role_document(validation_result, archive.JM_ARCHIVE_RESULT_V2, rp, sealed=True)
+    _role_document(evidence_envelope, archive.JM_ARCHIVE_ENVELOPE, ep, sealed=True)
+    _need(validation_result['status'] == 'VALID', 'ARCHIVE_NOT_VALID', rp, '/status')
+    _equal(validation_result['input_digest'], digest(archive_input), 'ARCHIVE_INPUT_BINDING', rp, '/input_digest')
+    _equal(evidence_envelope['validation_result_digest'], digest(validation_result),
+           'ARCHIVE_RESULT_BINDING', ep, '/validation_result_digest')
+    _equal(archive_input['current_validator_identity'], archive.current_identity(),
+           'CURRENT_VALIDATOR_IDENTITY', ap, '/current_validator_identity')
+    for value, path in ((validation_result, rp), (evidence_envelope, ep)):
+        for key in ('target', 'current_validator_identity'):
+            _equal(value[key], archive_input[key], 'ARCHIVE_' + key.upper() + '_BINDING', path, '/' + key)
+    _equal(evidence_envelope['evidence'], archive_input['evidence'], 'ARCHIVE_EVIDENCE_BINDING', ep, '/evidence')
+    _equal(evidence_envelope['historical_identity'], validation_result['historical_identity'],
+           'ARCHIVE_HISTORICAL_BINDING', ep, '/historical_identity')
+    rows = validation_result['checks']
+    _need(len(rows) >= 2, 'ARCHIVE_DIAGNOSTIC_BINDING', rp, '/checks')
+    location = rows[0]['path']
+    for index, (check, pointer) in enumerate((('SCHEMA_' + archive.JM_ARCHIVE_INPUT, ''),
+                                            ('CURRENT_VALIDATOR_IDENTITY', '/current_validator_identity'))):
+        for key, expected in (('check', check), ('path', location), ('pointer', pointer)):
+            _equal(rows[index][key], expected, 'ARCHIVE_DIAGNOSTIC_BINDING', rp, f'/checks/{index}/{key}')
+    value = {'version':JM_PAIR_INPUT_V2, 'archive_input':copy.deepcopy(archive_input),
+             'validation_input_path':location,
              'validation_result_digest':digest(validation_result),
              'evidence_envelope_digest':digest(evidence_envelope),
              'constructor_identity':current_identity()}
-    validate_schema(JM_PAIR_INPUT, value)
+    validate_schema(JM_PAIR_INPUT_V2, value)
     return value
 
 
+def prepare_input(archive_input=None, validation_result=None, evidence_envelope=None, *, input_directory=None):
+    """Return a v2 construction input OR a sealed REJECTED pair result.
+
+    File roles and accepted versions are fixed. input_directory only locates
+    diagnostics; this API does not read it. The archive input has no record seal
+    in its existing protocol; result and envelope seals are mandatory.
+
+    The exact D2B diagnostic input path participates in both receipt digests. It
+    is replayed as a diagnostic only, never opened as evidence. construct_pair
+    independently reruns all D2B byte/identity/semantic gates before comparing
+    the COMPLETE sealed result and envelope digests. No historical seal changes.
+    """
+    names = ('archive_input.json', 'validation_result.json', 'start_evidence.json')
+    paths = [str(Path(input_directory) / name) if input_directory is not None else name for name in names]
+    try:
+        return _prepare_input(archive_input, validation_result, evidence_envelope, paths)
+    except archive.ArchiveRejected as exc:
+        return _rejected(exc.failure)
+
+
 def _load(root, request):
-    _schema(JM_PAIR_INPUT, request, '<input>')
+    _need(type(request) is dict, 'INPUT_OBJECT_REQUIRED')
+    name = request.get('version')
+    _need(name in (JM_PAIR_INPUT, JM_PAIR_INPUT_V2), 'INPUT_VERSION', pointer='/version')
+    _schema(name, request, '<input>')
     policy()
     _equal(request['constructor_identity'], current_identity(), 'CONSTRUCTOR_IDENTITY',
            pointer='/constructor_identity')
-    result, envelope = archive.validate_archive(root, request['archive_input'])
+    # v1 keeps its original API-only <input> diagnostic contract. v2 carries
+    # the path from the sealed D2B success checks, preserving API and CLI seals.
+    result, envelope = archive.validate_archive(root, request['archive_input'],
+                                               input_path=request.get('validation_input_path', '<input>'))
     if envelope is None:
         raise archive.ArchiveRejected('D2B_' + result['failure']['code'],
                                       result['failure']['path'], result['failure']['pointer'])
@@ -240,6 +304,14 @@ def _receipt(identity):
             'constructor_identity':identity, 'materials_digests':None, 'failure':None}
 
 
+def _rejected(failure):
+    receipt = _receipt(current_identity())
+    receipt['failure'] = failure
+    archive.seal(receipt)
+    validate_schema(JM_PAIR_RESULT, receipt)
+    return receipt
+
+
 def _process(root, request, supplied=None, *, verify=False):
     receipt = _receipt(current_identity()); materials = None
     try:
@@ -283,20 +355,24 @@ def main():
     group.add_argument('--prepare', type=Path, help='directory containing fresh D2B receipts')
     group.add_argument('--input', type=Path)
     args = parser.parse_args()
+    def read(path):
+        try:
+            return archive.strict_load(path.read_bytes())
+        except (OSError, ValueError, RecursionError) as exc:
+            code = 'INPUT_NESTING_TOO_DEEP' if isinstance(exc, RecursionError) else 'INVALID_INPUT_JSON_OR_READ'
+            raise archive.ArchiveRejected(code, path) from exc
     try:
         if args.prepare:
-            read = lambda name: archive.strict_load((args.prepare / name).read_bytes())
-            value = prepare_input(read('archive_input.json'), read('validation_result.json'), read('start_evidence.json'))
-            print(json.dumps(value, ensure_ascii=False, indent=2)); return 0
-        request = archive.strict_load(args.input.read_bytes())
-    except (OSError, ValueError, RecursionError) as exc:
-        receipt = _receipt(current_identity())
-        receipt['failure'] = {'code':'INPUT_NESTING_TOO_DEEP' if isinstance(exc,RecursionError) else 'INVALID_INPUT_JSON_OR_READ',
-                              'path':str(args.input or args.prepare), 'pointer':''}
-        archive.seal(receipt); validate_schema(JM_PAIR_RESULT, receipt)
-        materials = None
-    else:
-        receipt, materials = construct_pair(args.root, request)
+            value = prepare_input(*(read(args.prepare / name) for name in
+                                  ('archive_input.json', 'validation_result.json', 'start_evidence.json')),
+                                  input_directory=args.prepare)
+            if value['version'] == JM_PAIR_INPUT_V2:
+                print(json.dumps(value, ensure_ascii=False, indent=2)); return 0
+            receipt, materials = value, None
+        else:
+            receipt, materials = construct_pair(args.root, read(args.input))
+    except archive.ArchiveRejected as exc:
+        receipt, materials = _rejected(exc.failure), None
     print(json.dumps({'construction_result':receipt,'materials':materials}, ensure_ascii=False, indent=2))
     return 0 if materials is not None else 1
 

@@ -202,10 +202,12 @@ JM_ARCHIVE_PREFIX_PROTOCOLS = {v: 'packaging_archive_prefix' for v in JM_ARCHIVE
 
 # Offline construction only, absent from all execution and selection routes.
 JM_PAIR_INPUT = 'jev_jm_offline_pair_input_v1'
+JM_PAIR_INPUT_V2 = 'jev_jm_offline_pair_input_v2'
 JM_PAIR_MATERIAL = 'jev_jm_offline_pair_material_v1'
 JM_PAIR_RESULT = 'jev_jm_offline_pair_result_v1'
 JM_PAIR_SCHEMAS = {
     JM_PAIR_INPUT: 'jm_offline_pair_input_v1',
+    JM_PAIR_INPUT_V2: 'jm_offline_pair_input_v2',
     JM_PAIR_MATERIAL: 'jm_offline_pair_material_v1',
     JM_PAIR_RESULT: 'jm_offline_pair_result_v1',
 }

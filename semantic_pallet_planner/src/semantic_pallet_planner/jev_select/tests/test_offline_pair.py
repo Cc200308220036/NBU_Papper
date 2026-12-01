@@ -204,6 +204,138 @@ class OfflinePairTests(unittest.TestCase):
             output=json.loads(proc.stdout);self.assertIsNone(output['materials'])
             self.check_receipt(output['construction_result'],'REJECTED','INVALID_INPUT_JSON_OR_READ')
 
+    def run_cli(self, module, *args):
+        return subprocess.run([sys.executable, '-B', '-m', module.__name__, *map(str,args)],
+                              capture_output=True, text=True)
+
+    def test_d2b_api_and_cli_through_both_pair_cli_steps(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp);archive_path=folder/'archive_input.json'
+            archive_path.write_text(a.canonical(self.archive_input))
+            proc=self.run_cli(a,'--root',ROOT,'--input',archive_path)
+            self.assertEqual((proc.returncode,proc.stderr),(0,''))
+            cli=json.loads(proc.stdout)
+            self.assertEqual(cli['validation_result']['checks'][0]['path'],str(archive_path))
+            self.assertNotEqual(a.digest(cli['validation_result']),a.digest(self.validation))
+            for name,result,envelope in (('API',self.validation,self.envelope),
+                                         ('CLI',cli['validation_result'],cli['evidence_envelope'])):
+                with self.subTest(source=name):
+                    for filename,value in (('validation_result.json',result),('start_evidence.json',envelope)):
+                        (folder/filename).write_text(a.canonical(value))
+                    before={path:path.read_bytes() for path in folder.iterdir()}
+                    prepared=self.run_cli(p,'--prepare',folder)
+                    self.assertEqual((prepared.returncode,prepared.stderr),(0,''))
+                    request=json.loads(prepared.stdout)
+                    self.assertEqual(request['version'],versions.JM_PAIR_INPUT_V2)
+                    self.assertEqual(request['validation_input_path'],result['checks'][0]['path'])
+                    self.assertEqual(request['validation_result_digest'],a.digest(result))
+                    self.assertEqual(request['evidence_envelope_digest'],a.digest(envelope))
+                    path=folder/'construction_input.json';path.write_text(prepared.stdout)
+                    constructed=self.run_cli(p,'--input',path,'--root',ROOT)
+                    self.assertEqual((constructed.returncode,constructed.stderr),(0,''))
+                    output=json.loads(constructed.stdout)
+                    self.check_receipt(output['construction_result'],'VALID')
+                    self.assertEqual(p.validate_pair(ROOT,request,output['materials']),output['construction_result'])
+                    for role,material in output['materials'].items():
+                        if name=='API':
+                            self.assertEqual(material['first_step'],self.materials[role]['first_step'])
+                        self.assertEqual(material['retained']['bundle'],self.materials[role]['retained']['bundle'])
+                        self.assertEqual(len(material['retained']['bundle']['selectable_candidates']),48)
+                    for original,raw in before.items():
+                        self.assertEqual(original.read_bytes(),raw)
+                    path.unlink()
+
+    def test_v1_contract_keeps_default_diagnostic_path(self):
+        request=copy.deepcopy(self.request)
+        request['version']=versions.JM_PAIR_INPUT
+        del request['validation_input_path']
+        validate_schema(versions.JM_PAIR_INPUT,request)
+        result,materials=p.construct_pair(ROOT,request)
+        self.check_receipt(result,'VALID');self.assertIsNotNone(materials)
+        request['validation_input_path']='<input>'
+        with self.assertRaises(JevSelectError):validate_schema(versions.JM_PAIR_INPUT,request)
+
+    def test_diagnostic_path_is_exact_bound_data_never_an_evidence_read(self):
+        location='not-an-existing-file/诊断~定位.json'
+        result,envelope=a.validate_archive(ROOT,self.archive_input,input_path=location)
+        request=p.prepare_input(self.archive_input,result,envelope)
+        self.assertEqual(request['validation_input_path'],location)
+        receipt,materials=p.construct_pair(ROOT,request)
+        self.check_receipt(receipt,'VALID');self.assertIsNotNone(materials)
+        request['validation_input_path']='<input>'
+        receipt,materials=p.construct_pair(ROOT,request)
+        self.check_receipt(receipt,'REJECTED','VALIDATION_RECEIPT_IDENTITY');self.assertIsNone(materials)
+
+    def test_prepare_api_structured_fixed_role_refusals(self):
+        for name,documents,code,role,pointer in preparation_cases(self.archive_input,self.validation,self.envelope):
+            with self.subTest(case=name):
+                receipt=p.prepare_input(*documents)
+                self.check_receipt(receipt,'REJECTED',code)
+                self.assertEqual(receipt['failure']['path'],PREPARE_FILES[role])
+                self.assertEqual(receipt['failure']['pointer'],pointer)
+                self.assertNotIn('archive_input',receipt)
+
+    def test_prepare_cli_structured_fixed_role_refusals(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)
+            for name,documents,code,role,pointer in preparation_cases(self.archive_input,self.validation,self.envelope):
+                with self.subTest(case=name):
+                    for filename,value in zip(PREPARE_FILES,documents):
+                        (folder/filename).write_text(a.canonical(value))
+                    proc=self.run_cli(p,'--prepare',folder)
+                    self.assertEqual((proc.returncode,proc.stderr),(1,''))
+                    output=json.loads(proc.stdout);self.assertIsNone(output['materials'])
+                    receipt=output['construction_result'];self.check_receipt(receipt,'REJECTED',code)
+                    self.assertEqual(receipt['failure']['path'],str(folder/PREPARE_FILES[role]))
+                    self.assertEqual(receipt['failure']['pointer'],pointer)
+                    self.assertNotIn('archive_input',receipt)
+                    self.assertEqual({x.name for x in folder.iterdir()},set(PREPARE_FILES))
+
+    def test_prepare_cli_missing_and_invalid_json_each_role(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)
+            for role,filename in enumerate(PREPARE_FILES):
+                for mode in ('missing','invalid_json'):
+                    with self.subTest(role=filename,mode=mode):
+                        for name,value in zip(PREPARE_FILES,(self.archive_input,self.validation,self.envelope)):
+                            (folder/name).write_text(a.canonical(value))
+                        if mode=='missing':(folder/filename).unlink()
+                        else:(folder/filename).write_text('{')
+                        proc=self.run_cli(p,'--prepare',folder)
+                        self.assertEqual((proc.returncode,proc.stderr),(1,''))
+                        output=json.loads(proc.stdout);self.assertIsNone(output['materials'])
+                        receipt=output['construction_result']
+                        self.check_receipt(receipt,'REJECTED','INVALID_INPUT_JSON_OR_READ')
+                        self.assertEqual(receipt['failure'],{'code':'INVALID_INPUT_JSON_OR_READ',
+                            'path':str(folder/filename),'pointer':''})
+
+    def test_prepare_api_noncanonical_and_deep_documents(self):
+        for value,code,pointer in (({'version':'\ud800'},'INPUT_INVALID_UNICODE','/version'),
+                                   ({'version':float('inf')},'INPUT_NOT_CANONICAL','/version')):
+            receipt=p.prepare_input(self.archive_input,value,self.envelope)
+            self.check_receipt(receipt,'REJECTED',code)
+            self.assertEqual(receipt['failure']['path'],'validation_result.json')
+            self.assertEqual(receipt['failure']['pointer'],pointer)
+        value=0
+        for _ in range(1500):value=[value]
+        receipt=p.prepare_input(self.archive_input,{'bad':value},self.envelope)
+        self.check_receipt(receipt,'REJECTED','INPUT_NESTING_TOO_DEEP')
+
+    def test_resealed_receipt_content_cannot_replace_independent_recheck(self):
+        for role in ('result','envelope'):
+            result=copy.deepcopy(self.validation);envelope=copy.deepcopy(self.envelope)
+            if role=='result':
+                result['checks'][2]['path']='invented-evidence.json';a.seal(result)
+                envelope['validation_result_digest']=a.digest(result)
+            else:
+                envelope['saved_bindings']['runtime_task']='0'*64
+            a.seal(envelope)
+            request=p.prepare_input(self.archive_input,result,envelope)
+            self.assertEqual(request['version'],versions.JM_PAIR_INPUT_V2)
+            receipt,materials=p.construct_pair(ROOT,request)
+            code='VALIDATION_RECEIPT_IDENTITY' if role=='result' else 'EVIDENCE_RECEIPT_IDENTITY'
+            self.check_receipt(receipt,'REJECTED',code);self.assertIsNone(materials)
+
     def test_read_only_no_engine_no_credentials_no_solver_no_network(self):
         banned=('episode','packaging_runtime','packaging_remote','packaging_jev_v13','selector',
                 'stability.monitor','stability.exact_adapter','stability.balance_adapter')
@@ -223,6 +355,7 @@ class OfflinePairTests(unittest.TestCase):
                     events.append('write');raise AssertionError('write in read-only API')
         sys.addaudithook(guard)
         try:
+            self.assertEqual(p.prepare_input(self.archive_input,self.validation,self.envelope),self.request)
             result,materials=p.construct_pair(ROOT,self.request)
             verified=p.validate_pair(ROOT,self.request,materials)
         finally:active[0]=False
@@ -236,8 +369,57 @@ INPUT_CASES = [
  ('validator_source','/archive_input/current_validator_identity/source_digest','0'*64,'D2B_CURRENT_VALIDATOR_IDENTITY'),
  ('validation_receipt','/validation_result_digest','0'*64,'VALIDATION_RECEIPT_IDENTITY'),
  ('envelope_receipt','/evidence_envelope_digest','0'*64,'EVIDENCE_RECEIPT_IDENTITY'),
- ('wrong_target','/archive_input/target/stage',11,'SCHEMA_'+versions.JM_PAIR_INPUT),
+ ('wrong_target','/archive_input/target/stage',11,'SCHEMA_'+versions.JM_PAIR_INPUT_V2),
+ ('diagnostic_path','/validation_input_path','other.json','VALIDATION_RECEIPT_IDENTITY'),
 ]
+
+PREPARE_FILES=('archive_input.json','validation_result.json','start_evidence.json')
+
+
+def preparation_cases(archive_input,validation,envelope):
+    """Fixed-role shape, seal, version and cross-receipt binding negatives."""
+    original=(archive_input,validation,envelope)
+    names=(a.JM_ARCHIVE_INPUT,a.JM_ARCHIVE_RESULT_V2,a.JM_ARCHIVE_ENVELOPE)
+    for role,version in enumerate(names):
+        cases=[('empty_object',{},'INPUT_REQUIRED','/version'),
+               ('array',[],'INPUT_OBJECT_REQUIRED',''),('null',None,'INPUT_OBJECT_REQUIRED',''),
+               ('scalar',3,'INPUT_OBJECT_REQUIRED',''),('string','x','INPUT_OBJECT_REQUIRED','')]
+        for label,value,code,pointer in cases:
+            docs=[copy.deepcopy(value) for value in original];docs[role]=value
+            yield f'{role}_{label}',docs,code,role,pointer
+        for label,value in (('unknown_version',version+'_unknown'),('wrong_role',names[(role+1)%3])):
+            docs=[copy.deepcopy(value) for value in original];docs[role]['version']=value
+            yield f'{role}_{label}',docs,'INPUT_VERSION',role,'/version'
+        docs=[copy.deepcopy(value) for value in original];del docs[role]['target']
+        yield f'{role}_missing_field',docs,'SCHEMA_'+version,role,'/target'
+        docs=[copy.deepcopy(value) for value in original];docs[role]['target']=[]
+        yield f'{role}_nested_shape',docs,'SCHEMA_'+version,role,'/target'
+        if role:
+            docs=[copy.deepcopy(value) for value in original];docs[role]['record_digest']='0'*64
+            yield f'{role}_seal',docs,'RECORD_SEAL',role,'/record_digest'
+    mutations=[(1,'/input_digest','0'*64,'ARCHIVE_INPUT_BINDING'),
+               (2,'/validation_result_digest','0'*64,'ARCHIVE_RESULT_BINDING'),
+               (0,'/current_validator_identity/source_digest','0'*64,'CURRENT_VALIDATOR_IDENTITY'),
+               (1,'/current_validator_identity/source_digest','0'*64,'ARCHIVE_CURRENT_VALIDATOR_IDENTITY_BINDING'),
+               (2,'/current_validator_identity/source_digest','0'*64,'ARCHIVE_CURRENT_VALIDATOR_IDENTITY_BINDING'),
+               (2,'/evidence/0/sha256','0'*64,'ARCHIVE_EVIDENCE_BINDING'),
+               (2,'/historical_identity/source','0'*64,'ARCHIVE_HISTORICAL_BINDING'),
+               (1,'/checks/1/path','different.json','ARCHIVE_DIAGNOSTIC_BINDING'),
+               (1,'/checks',[],'ARCHIVE_DIAGNOSTIC_BINDING')]
+    for role,pointer,value,code in mutations:
+        docs=[copy.deepcopy(value) for value in original];set_path(docs[role],pointer,value)
+        if role:a.seal(docs[role])
+        # Keep the envelope's exact result binding valid to reach deeper gates.
+        if role==1:
+            docs[2]['validation_result_digest']=a.digest(docs[1]);a.seal(docs[2])
+        if role==0:
+            docs[1]['input_digest']=a.digest(docs[0]);a.seal(docs[1])
+            docs[2]['validation_result_digest']=a.digest(docs[1]);a.seal(docs[2])
+        location=(pointer if code in ('ARCHIVE_DIAGNOSTIC_BINDING','ARCHIVE_INPUT_BINDING','ARCHIVE_RESULT_BINDING')
+                  else '/evidence' if code=='ARCHIVE_EVIDENCE_BINDING'
+                  else '/historical_identity' if code=='ARCHIVE_HISTORICAL_BINDING'
+                  else '/current_validator_identity')
+        yield f'{role}_{code}_{pointer}',docs,code,role,location
 MATERIAL_CASES = [
  ('historical_identity','/lineage/historical_identity/source','0'*64,'MATERIAL_BINDING'),
  ('constructor_identity','/lineage/constructor_identity/source_digest','0'*64,'MATERIAL_BINDING'),

@@ -149,7 +149,7 @@ def test_four_slots_exact_first_action_and_inherited_split(tmp_path):
     assert len({ex['job_id'] for ex in s['executions']})==4
     assert len(runtime.monitors)==len(runtime.commits)==4 and transport.calls==[]
     for row,ex in zip(result['slots'],s['executions']):
-        assert row['new_commits']==1 and row['inherited_commits']==1 and row['test_double_sends']==0
+        assert row['new_commits']==1 and row['inherited_commits']==1 and row['send_quota_used']==0
         cp=d.validate_saved(ex)['checkpoint'];first=cp['events'][0]
         assert first['selection']['model_call_count']==0 and first['selection']['attempt_ids']==[]
         assert first['proposed_action']['candidate_id']==d.archive.PAIR[ex['role']][0]
@@ -211,7 +211,7 @@ def test_request_stage_recovery_and_unknown_send_stop(tmp_path,phase):
         assert rows[0]['selection'] is None
     else:
         assert result['status']=='COMPLETE'
-        assert [row['test_double_sends'] for row in result['slots']]==[1]*4
+        assert [row['send_quota_used'] for row in result['slots']]==[1]*4
         assert len(transport.calls)==4
         assert len(runtime.commits)==len(runtime.monitors)==8
     counts=len(transport.calls),len(runtime.monitors),len(runtime.commits)
@@ -240,7 +240,7 @@ def test_proposed_17_each_68_total_with_local_doubles(tmp_path):
     runtime=Runtime(mode='CHOICE');s=prepare(tmp_path,runtime);transport=Transport()
     result=run(s,runtime,transport)
     assert result['status']=='COMPLETE' and result['proposed_max_sends']==68
-    assert [row['test_double_sends'] for row in result['slots']]==[17]*4
+    assert [row['send_quota_used'] for row in result['slots']]==[17]*4
     assert len(transport.calls)==68 and len(runtime.commits)==len(runtime.monitors)==72
     for ex in s['executions']:
         cp=d.validate_saved(ex)['checkpoint']
@@ -390,3 +390,124 @@ def test_request_and_reservation_cannot_be_borrowed_or_reset(tmp_path,mode):
     before=len(transport.calls)
     with pytest.raises(JevSelectError):run(s,runtime,transport)
     assert len(transport.calls)==before
+
+
+@pytest.mark.parametrize('phase',['MONITORED','COMMITTED'])
+def test_qa01_journal_durable_before_head_recovers_without_repeating_effects(tmp_path,monkeypatch,phase):
+    runtime=Runtime();s=prepare(tmp_path,runtime);fake=Transport()
+    ex=s['executions'][0];root=Path(ex['storage_root']);original=d.write;hit=[]
+    def split(path,value):
+        if Path(path)==root/'checkpoint_head.json' and value['sequence']>0 and not hit:
+            tail=read(root/'stages'/f'{value["sequence"]:06d}.json')
+            if tail['checkpoint']['phase']==phase:
+                hit.append(copy.deepcopy(tail));raise Crash()
+        original(path,value)
+    with monkeypatch.context() as patcher:
+        patcher.setattr(d,'write',split)
+        with pytest.raises(Crash):run(s,runtime,fake)
+    assert hit and d.validate_saved(ex)['head_repair'] is not None
+    frozen=hit[0]['checkpoint']['pending_event']
+    result=run(s,runtime,fake)
+    assert result['status']=='COMPLETE' and fake.calls==[]
+    assert len(runtime.monitors)==len(runtime.commits)==4
+    final=d.validate_saved(ex)
+    assert final['head_repair'] is None
+    assert final['checkpoint']['events'][0]['selection']==frozen['selection']
+    assert final['checkpoint']['events'][0]['monitor']==frozen['monitor']
+
+
+@pytest.mark.parametrize('damage',['missing_tail','broken_chain','wrong_execution','two_record_lag'])
+def test_qa01_invalid_journal_is_still_refused(tmp_path,damage):
+    runtime=Runtime();s=prepare(tmp_path,runtime);fake=Transport()
+    def stop(slot,cp):
+        if slot=='A_R1' and cp['phase']=='COMMITTED':raise Crash()
+    with pytest.raises(Crash):run(s,runtime,fake,on_checkpoint=stop)
+    root=Path(s['executions'][0]['storage_root']);path=root/'stages/000002.json'
+    if damage=='missing_tail':path.unlink()
+    elif damage=='two_record_lag':
+        write(root/'checkpoint_head.json',{'sequence':0,'digest':digest(read(root/'activation.json'))})
+    else:
+        row=read(path)
+        row['previous_digest' if damage=='broken_chain' else 'execution_digest']='0'*64
+        d.seal(row);write(path,row)
+    counts=len(runtime.monitors),len(runtime.commits),len(fake.calls)
+    with pytest.raises(JevSelectError):run(s,runtime,fake)
+    assert counts==(len(runtime.monitors),len(runtime.commits),len(fake.calls))
+
+
+@pytest.mark.parametrize('damage',['delete_request','reset_intent','missing_evidence','broken_evidence','wrong_evidence_slot','missing_invocation'])
+def test_qa02_response_saved_cannot_disappear_or_roll_back(tmp_path,damage):
+    runtime=Runtime('ONE_CHOICE');s=prepare(tmp_path,runtime);fake=Transport()
+    def stop(stage,row):
+        if stage=='RESPONSE_SAVED':raise Crash()
+    with pytest.raises(Crash):run(s,runtime,fake,ledger_hook=stop)
+    root=Path(s['executions'][0]['storage_root'])/'ledger'
+    if damage in ('delete_request','reset_intent'):
+        path=root/'requests.json';data=read(path)
+        if damage=='delete_request':data['requests']=[]
+        else:
+            row=data['requests'][0]
+            row.update(state='INTENT',send_started=False,transport=None,transport_digest=None,
+                selection=None,selection_digest=None,history=row['history'][:1])
+        d.seal(data);write(path,data)
+    elif damage=='missing_invocation':next((root/'invocations').glob('*.json')).unlink()
+    else:
+        path=sorted((root/'send_stages').glob('*.json'))[-1]
+        if damage=='missing_evidence':path.unlink()
+        else:
+            row=read(path);row['previous_digest' if damage=='broken_evidence' else 'execution_digest']='0'*64
+            d.seal(row);write(path,row)
+    counts=len(fake.calls),len(runtime.monitors),len(runtime.commits)
+    with pytest.raises(JevSelectError):run(s,runtime,fake)
+    assert counts==(len(fake.calls),len(runtime.monitors),len(runtime.commits)) and len(fake.calls)==1
+
+
+@pytest.mark.parametrize('point',['BEFORE_START','MONITORED','COMMITTED','NEXT_SLOT'])
+def test_qa03_cancellation_retains_four_slots_and_never_resumes(tmp_path,point):
+    runtime=Runtime();s=prepare(tmp_path,runtime);fake=Transport()
+    if point!='BEFORE_START':
+        def stop(slot,cp):
+            target='B_R1' if point=='NEXT_SLOT' else 'A_R1'
+            phase='MONITORED' if point=='NEXT_SLOT' else point
+            if slot==target and cp['phase']==phase:raise Crash()
+        with pytest.raises(Crash):run(s,runtime,fake,on_checkpoint=stop)
+    counts=len(runtime.monitors),len(runtime.commits),len(fake.calls)
+    result=run(s,runtime,fake,cancellation_reason='构造安全保存点取消')
+    assert result['status']=='CANCELLED' and result['planned_slots']==len(result['slots'])==4
+    index=1 if point=='NEXT_SLOT' else 0
+    assert result['slots'][index]['status']=='CANCELLED'
+    assert [r['status'] for r in result['slots'][index+1:]]==['NOT_RUN']*(3-index)
+    if index:assert result['slots'][0]['status']=='TERMINATED' and result['slots'][0]['new_commits']==1
+    marker=read(Path(s['storage_root'])/'cancellation.json')
+    validate_schema(marker['version'],marker)
+    assert marker['schedule_digest']==digest(s) and marker['slot']==d.SEQUENCE[index]
+    assert marker['points']==d.cancellation_points(s)
+    assert result==d.batch_result(s)==run(s,runtime,fake)
+    assert counts==(len(runtime.monitors),len(runtime.commits),len(fake.calls))
+
+
+@pytest.mark.parametrize('field',['schedule_digest','slot','points'])
+def test_qa03_wrong_cancellation_binding_refused(tmp_path,field):
+    runtime=Runtime();s=prepare(tmp_path,runtime);fake=Transport()
+    run(s,runtime,fake,cancellation_reason='取消')
+    path=Path(s['storage_root'])/'cancellation.json';marker=read(path)
+    if field=='points':marker[field][0]['checkpoint_digest']='0'*64
+    else:marker[field]='B_R1' if field=='slot' else '0'*64
+    d.seal(marker);write(path,marker)
+    with pytest.raises(JevSelectError):run(s,runtime,fake)
+    assert not runtime.monitors and not runtime.commits and not fake.calls
+
+
+def test_qa04_sending_before_entry_is_quota_occupied_actual_unknown(tmp_path):
+    runtime=Runtime('ONE_CHOICE');s=prepare(tmp_path,runtime);fake=Transport()
+    def stop(stage,row):
+        if stage=='SENDING':raise Crash()
+    with pytest.raises(Crash):run(s,runtime,fake,ledger_hook=stop)
+    result=run(s,runtime,fake);row=result['slots'][0]
+    assert row['send_quota_used']==1 and row['confirmed_test_double_calls']==0
+    assert row['test_double_calls']=='UNKNOWN' and row['unknown_send_count']==row['unconfirmed_send_count']==1
+    assert fake.calls==[] and result['status']=='STOP_TECHNICAL'
+    assert [r['proposed_max_sends'] for r in result['slots']]==[17]*4 and result['proposed_max_sends']==68
+    assert result['real_calls_authorized']==result['real_calls']==0
+    assert run(s,runtime,fake)==result and fake.calls==[]
+    with pytest.raises(JevSelectError):validate_schema('jm_pair_constructed_batch_v1',result)

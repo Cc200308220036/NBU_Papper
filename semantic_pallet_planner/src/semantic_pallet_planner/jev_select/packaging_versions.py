@@ -219,4 +219,14 @@ JM_PAIR_DRIVER_SCHEMAS = {
     'jev_jm_pair_constructed_' + kind + '_v1': 'jm_pair_constructed_' + kind + '_v1'
     for kind in ('execution', 'schedule', 'authorization', 'activation', 'journal', 'batch')
 }
+# v1 schemas stay frozen for archive reads. Only v2 is dispatched by the driver.
+JM_PAIR_DRIVER_EXECUTION_V2 = 'jev_jm_pair_constructed_execution_v2'
+JM_PAIR_DRIVER_SCHEMAS.update({
+    'jev_jm_pair_constructed_' + kind + '_v2': 'jm_pair_constructed_' + kind + '_v2'
+    for kind in ('execution', 'schedule', 'authorization', 'activation', 'journal', 'batch')
+})
+JM_PAIR_DRIVER_SCHEMAS.update({
+    'jev_jm_pair_constructed_' + kind + '_v1': 'jm_pair_constructed_' + kind + '_v1'
+    for kind in ('send_stage', 'invocation', 'cancellation')
+})
 JM_PAIR_DRIVER_PROTOCOLS = {v:'packaging_pair_driver' for v in JM_PAIR_DRIVER_SCHEMAS}

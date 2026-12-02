@@ -1,0 +1,102 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_pair_constructed_execution_v2"
+    },
+    "scope": {
+      "const": "CONSTRUCTED_TEST_DOUBLE_ONLY"
+    },
+    "real_calls_authorized": {
+      "const": 0
+    },
+    "execution_admission": {
+      "const": "NOT_READY"
+    },
+    "pair_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slot": {
+      "enum": [
+        "A_R1",
+        "B_R1",
+        "B_R2",
+        "A_R2"
+      ]
+    },
+    "role": {
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "repeat_slot": {
+      "enum": [
+        "R1",
+        "R2"
+      ]
+    },
+    "allocation_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "storage_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "max_sends": {
+      "const": 17
+    },
+    "task": {
+      "type": "object"
+    },
+    "config": {
+      "type": "object"
+    },
+    "runtime_identity": {
+      "type": "object"
+    },
+    "test_double_spec": {
+      "type": "object"
+    },
+    "evidence_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "material": {
+      "type": "object"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "real_calls_authorized",
+    "execution_admission",
+    "pair_id",
+    "slot",
+    "role",
+    "repeat_slot",
+    "allocation_id",
+    "storage_root",
+    "job_id",
+    "max_sends",
+    "task",
+    "config",
+    "runtime_identity",
+    "test_double_spec",
+    "evidence_digest",
+    "material",
+    "record_digest"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

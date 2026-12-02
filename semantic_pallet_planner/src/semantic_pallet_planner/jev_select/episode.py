@@ -63,7 +63,7 @@ def decision_inputs(state, task, config, job_id, decision_id, *, timings=None, m
 
 def run_episode(task, selector, config, *, job_id, method, resume=None, on_checkpoint=None,
                 hook=None, event_limit=None, expected_events=None, memory_snapshot=None, training_fork=None, memory_view=None, memory_driver=None, geometry_store=None, constructed_runtime=None):
-    from .packaging_versions import JM_PAIR_DRIVER_EXECUTION
+    from .packaging_versions import JM_PAIR_DRIVER_EXECUTION_V2 as JM_PAIR_DRIVER_EXECUTION
     if training_fork is not None and training_fork.get('version') == JM_PAIR_DRIVER_EXECUTION:
         from .packaging_pair_driver import validate_route
         if any(v is not None for v in (event_limit, expected_events, memory_snapshot, memory_view, memory_driver, geometry_store)):
@@ -233,7 +233,7 @@ def _run_episode_v2(task, selector, config, *, job_id, method, resume=None,
         raise JevSelectError('geometry_order_no_event_limit')
     from .evaluation import evaluate_committed_state, summarize_v2
     from .execution import commit_physical
-    from .packaging_versions import JM_PAIR_DRIVER_EXECUTION
+    from .packaging_versions import JM_PAIR_DRIVER_EXECUTION_V2 as JM_PAIR_DRIVER_EXECUTION
     jm_pair = training_fork is not None and training_fork.get('version') == JM_PAIR_DRIVER_EXECUTION
     if constructed_runtime is not None and not jm_pair:
         raise JevSelectError('pair_constructed_explicit_route_required')

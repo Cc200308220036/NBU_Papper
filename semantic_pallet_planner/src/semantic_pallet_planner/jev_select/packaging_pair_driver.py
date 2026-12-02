@@ -17,7 +17,7 @@ from . import packaging_archive_prefix as archive, packaging_offline_pair as pai
 from .contracts import CandidateBundle, DecisionContext, JevSelectError, digest, validate_schema
 from .ledger import read as read_json, write, exclusive
 from .packaging_remote import RequestLedger, PackagingRemoteSelector
-from .packaging_versions import JM_PAIR_DRIVER_EXECUTION
+from .packaging_versions import JM_PAIR_DRIVER_EXECUTION_V2 as JM_PAIR_DRIVER_EXECUTION
 
 SCOPE = 'CONSTRUCTED_TEST_DOUBLE_ONLY'
 SEQUENCE = ('A_R1', 'B_R1', 'B_R2', 'A_R2')
@@ -47,14 +47,14 @@ def seal(value):
 def sealed(value, kind=None):
     need(type(value) is dict, 'object_required')
     if kind:
-        validate_schema('jev_jm_pair_constructed_' + kind + '_v1', value)
+        validate_schema('jev_jm_pair_constructed_' + kind + '_v2', value)
     need(value.get('record_digest') == digest({k:v for k,v in value.items() if k != 'record_digest'}), 'seal_changed')
 
 
 def current_identity():
     # Include this unit's tests as well as the actual broad runtime closure.
     test = Path(__file__).parent/'tests/test_pair_driver.py'
-    return {'version':'jm_pair_constructed_identity_v1','scope':SCOPE,
+    return {'version':'jm_pair_constructed_identity_v2','scope':SCOPE,
             'source':pair.current_identity(), 'driver_tests_sha256':archive.sha(test.read_bytes()),
             'policy_sha256':archive.sha(POLICY.read_bytes()),
             'execution_environment':'CONSTRUCTED_ONLY_NOT_SERVICE_FROZEN'}
@@ -149,7 +149,7 @@ def _assemble(root, proof, double_spec):
             'task':copy.deepcopy(proof['task']),'config':copy.deepcopy(config),'runtime_identity':identity,
             'test_double_spec':copy.deepcopy(double_spec),'evidence_digest':proof['evidence_digest'],
             'material':copy.deepcopy(proof['materials'][role])}))
-    return seal({'version':'jev_jm_pair_constructed_schedule_v1','scope':SCOPE,'real_calls_authorized':0,
+    return seal({'version':'jev_jm_pair_constructed_schedule_v2','scope':SCOPE,'real_calls_authorized':0,
                  'storage_root':str(root),'sequence':list(SEQUENCE),'global_max_sends':68,'executions':executions})
 
 
@@ -170,7 +170,7 @@ def validate_schedule(schedule, *, evidence_root):
 
 def authorization(ex):
     # Deliberately incompatible with every real send permit. No authorized=True.
-    return seal({'version':'jev_jm_pair_constructed_authorization_v1','scope':SCOPE,
+    return seal({'version':'jev_jm_pair_constructed_authorization_v2','scope':SCOPE,
         'execution_digest':digest(ex),'allocation_id':ex['allocation_id'],'slot':ex['slot'],
         'storage_root':ex['storage_root'],'maximum_test_double_sends':17,'real_calls_authorized':0})
 
@@ -352,7 +352,7 @@ def validate_checkpoint(cp,ex):
 
 class PairLedger(RequestLedger):
     context_version = 'jev_decision_context_v13'
-    ledger_version = 'jev_jm_pair_constructed_requests_v1'
+    ledger_version = 'jev_jm_pair_constructed_requests_v2'
 
     def __init__(self,root,execution,*,hook=None):
         self.execution = copy.deepcopy(execution)
@@ -369,9 +369,56 @@ class PairLedger(RequestLedger):
         need(context.data['model_state']['memories'] == [], 'ledger_memory')
         return super().identity(context,job_id,decision_id)
 
+    def _save(self, data):
+        # Independent append-only snapshots witness every RequestLedger state.
+        # A damaged requests file cannot erase a spent send or become INTENT.
+        # An interruption between these two files is refused, never resent.
+        data['record_digest'] = digest({k:v for k,v in data.items() if k != 'record_digest'})
+        paths = sorted((self.root/'send_stages').glob('*.json'))
+        need(bool(paths), 'missing_send_evidence')
+        previous = read(paths[-1])
+        row = seal({'version':'jev_jm_pair_constructed_send_stage_v1','scope':SCOPE,
+            'execution_digest':digest(self.execution),'authorization_digest':digest(authorization(self.execution)),
+            'sequence':len(paths),'previous_digest':digest(previous),'requests_snapshot':copy.deepcopy(data)})
+        write(self.root/'send_stages'/f'{len(paths):06d}.json',row)
+        write(self.path,data)
+
+    def _send_evidence(self, data):
+        paths = sorted((self.root/'send_stages').glob('*.json'))
+        need(bool(paths), 'missing_send_evidence')
+        previous = digest(authorization(self.execution)); last = None
+        for i,path in enumerate(paths):
+            row = read(path); validate_schema(row['version'],row); sealed(row)
+            need(row['version'] == 'jev_jm_pair_constructed_send_stage_v1'
+                 and path.name == f'{i:06d}.json' and row['sequence'] == i
+                 and row['previous_digest'] == previous and row['execution_digest'] == digest(self.execution)
+                 and row['authorization_digest'] == digest(authorization(self.execution)), 'send_evidence_chain')
+            snapshot = row['requests_snapshot']; sealed(snapshot)
+            if last is None:
+                need(snapshot == seal({'version':self.ledger_version,'max_sends':17,'requests':[]}), 'send_evidence_initial')
+            else:
+                before, after = last['requests'], snapshot['requests']
+                need(len(after) in (len(before),len(before)+1), 'send_evidence_progress')
+                changed = [j for j in range(len(before)) if before[j] != after[j]]
+                need((len(after) == len(before)+1 and not changed and
+                      [h['state'] for h in after[-1]['history']] == ['INTENT']) or
+                     (len(after) == len(before) and len(changed) == 1), 'send_evidence_progress')
+                for j in changed:
+                    a,b = before[j],after[j]
+                    need(b['history'][:-1] == a['history'] and
+                         all(a[k] == b[k] for k in a if k not in
+                             ('state','history','send_started','transport','transport_digest','selection','selection_digest')),
+                         'send_evidence_rollback')
+                    need(not a['send_started'] or b['send_started'], 'send_evidence_rollback')
+                    for key in ('transport','transport_digest','selection','selection_digest'):
+                        need(a[key] is None or a[key] == b[key], 'send_evidence_overwrite')
+            last = snapshot; previous = digest(row)
+        need(data == last, 'request_send_evidence_mismatch')
+
     def _load(self):
         need(read(self.root/'anchor.json') == authorization(self.execution), 'ledger_slot_anchor')
         data = super()._load()
+        self._send_evidence(data)
         for row in data['requests']:
             context = DecisionContext.from_dict(read(self.root/'contexts'/(row['decision_id']+'.json')))
             expected = self.identity(context,row['job_id'],row['decision_id'])
@@ -395,6 +442,25 @@ class PairLedger(RequestLedger):
             if row['selection'] is not None:
                 from .selector import parse_response
                 need(parse_response(context,row,self.execution['config']).data == row['selection'], 'saved_selection')
+        by_id = {row['decision_id']:row for row in data['requests']}
+        receipts = {}
+        for path in (self.root/'invocations').glob('*.json'):
+            receipt = read(path); validate_schema('jev_jm_pair_constructed_invocation_v1',receipt); sealed(receipt)
+            did = path.stem
+            need(did in by_id and receipt['decision_id'] == did, 'invocation_orphan')
+            row = by_id[did]
+            need(receipt['execution_digest'] == digest(self.execution) and
+                 receipt['authorization_digest'] == digest(authorization(self.execution)) and
+                 receipt['request_identity'] == {k:row[k] for k in self.identity(
+                     DecisionContext.from_dict(read(self.root/'contexts'/(did+'.json'))),row['job_id'],did)} and
+                 row['send_started'], 'invocation_identity')
+            if row['state'] in ('RESPONSE_SAVED','SELECTION_SAVED','FAILED') and row['transport']['status'] != 'UNKNOWN_IN_FLIGHT':
+                need(receipt['completion'] == 'RETURNED' and receipt['outcome_digest'] == row['transport_digest'], 'invocation_outcome')
+            receipts[did] = receipt
+        need(all(row['decision_id'] in receipts for row in data['requests']
+                 if row['state'] in ('RESPONSE_SAVED','SELECTION_SAVED','FAILED') and
+                 row['transport']['status'] != 'UNKNOWN_IN_FLIGHT'), 'missing_invocation')
+        self.invocations = receipts
         return data
 
     def reservation(self,context,did):
@@ -422,7 +488,24 @@ class PairLedger(RequestLedger):
                 else:
                     write(path,value)
                     if self.hook:self.hook(stage,{})
-        return super().request(context,job_id,decision_id,transport)
+        ledger = self
+        class WitnessedTransport:
+            origin = transport.origin
+            def complete(self,body):
+                receipt = {'version':'jev_jm_pair_constructed_invocation_v1','scope':SCOPE,
+                    'execution_digest':digest(ledger.execution),
+                    'authorization_digest':digest(authorization(ledger.execution)),
+                    'decision_id':decision_id,'request_identity':ledger.identity(context,job_id,decision_id)}
+                try:
+                    value = transport.complete(body)
+                except Exception:
+                    write(ledger.root/'invocations'/(decision_id+'.json'),seal(dict(receipt,
+                        completion='RAISED',outcome_digest=None)))
+                    raise
+                write(ledger.root/'invocations'/(decision_id+'.json'),seal(dict(receipt,
+                    completion='RETURNED',outcome_digest=digest(value))))
+                return value
+        return super().request(context,job_id,decision_id,WitnessedTransport())
 
 
 def _transition(before,after):
@@ -451,13 +534,19 @@ def validate_saved(ex):
          and activation['inherited_prefix'] == ex['material']['inherited_prefix'], 'activation_identity')
     ledger = PairLedger(root/'ledger',ex); rows = ledger._load()['requests']
     cp = initial; previous = digest(activation); paths = sorted((root/'stages').glob('*.json'))
+    heads = [{'sequence':0,'digest':previous}]
     for i,path in enumerate(paths,1):
         row = read(path); sealed(row,'journal')
         need(path.name == f'{i:06d}.json' and row['sequence'] == i and row['previous_digest'] == previous
              and row['execution_digest'] == digest(ex), 'journal_chain')
         nxt = row['checkpoint']; validate_checkpoint(nxt,ex); _transition(cp,nxt)
         cp = nxt; previous = digest(row)
-    need(read(root/'checkpoint_head.json') == {'sequence':len(paths),'digest':previous}, 'journal_head')
+        heads.append({'sequence':i,'digest':previous})
+    head = read(root/'checkpoint_head.json')
+    # A single durable tail is the only legal split write: the writer advances
+    # head after each journal append. Validate the ENTIRE chain before accepting
+    # it. Missing, forged, future or more distant heads remain evidence loss.
+    need(head == heads[-1] or (len(heads)>1 and head == heads[-2]), 'journal_head')
     events = {event['decision_id']:event for event in cp['events'] + ([cp['pending_event']] if cp['pending_event'] else [])
               if event.get('context') and event['context']['route'] == 'CHOICE_REQUIRED' and
               (not event['selection'] or event['selection']['source'] != 'FORCED_FROM_FROZEN_POOL')}
@@ -487,6 +576,8 @@ def validate_saved(ex):
         episode = read(root/'episode.json')
         need(episode['checkpoint'] == cp and episode['events'] == cp['events'] and episode['final_state'] == cp['state'], 'episode_changed')
     return {'checkpoint':cp,'sequence':len(paths),'previous_digest':previous,'requests':rows,
+            'head_repair':heads[-1] if head != heads[-1] else None,
+            'confirmed_test_double_calls':len(ledger.invocations),
             'started':started,'status':'NOT_RUN' if not started else 'TERMINATED' if cp['phase']=='TERMINATED' else 'RUNNING'}
 
 
@@ -504,13 +595,18 @@ def _initialize(schedule):
     # Partial initialization is refused on restart; it never silently resets.
     for ex in schedule['executions']:
         location = Path(ex['storage_root'])
-        activation = seal({'version':'jev_jm_pair_constructed_activation_v1','scope':SCOPE,
+        activation = seal({'version':'jev_jm_pair_constructed_activation_v2','scope':SCOPE,
             'execution_digest':digest(ex),'authorization':authorization(ex),'initial_checkpoint':initial_checkpoint(ex),
             'inherited_prefix':copy.deepcopy(ex['material']['inherited_prefix'])})
         write(location/'activation.json',activation)
         write(location/'checkpoint_head.json',{'sequence':0,'digest':digest(activation)})
         write(location/'ledger/anchor.json',authorization(ex))
-        write(location/'ledger/requests.json',seal({'version':PairLedger.ledger_version,'max_sends':17,'requests':[]}))
+        empty = seal({'version':PairLedger.ledger_version,'max_sends':17,'requests':[]})
+        write(location/'ledger/send_stages/000000.json',seal({
+            'version':'jev_jm_pair_constructed_send_stage_v1','scope':SCOPE,
+            'execution_digest':digest(ex),'authorization_digest':digest(authorization(ex)),
+            'sequence':0,'previous_digest':digest(authorization(ex)),'requests_snapshot':empty}))
+        write(location/'ledger/requests.json',empty)
     write(anchor,schedule)
 
 
@@ -529,7 +625,7 @@ def _run_slot(ex, runtime, transport, *, on_checkpoint=None, ledger_hook=None):
             if cp == saved['checkpoint']:return
             _transition(saved['checkpoint'],cp)
             sequence = saved['sequence']+1
-            row = seal({'version':'jev_jm_pair_constructed_journal_v1','scope':SCOPE,'sequence':sequence,
+            row = seal({'version':'jev_jm_pair_constructed_journal_v2','scope':SCOPE,'sequence':sequence,
                 'previous_digest':saved['previous_digest'],'execution_digest':digest(ex),'checkpoint':cp})
             write(root/'stages'/f'{sequence:06d}.json',row)
             write(root/'checkpoint_head.json',{'sequence':sequence,'digest':digest(row)})
@@ -542,8 +638,31 @@ def _run_slot(ex, runtime, transport, *, on_checkpoint=None, ledger_hook=None):
         return episode
 
 
+def cancellation_points(schedule):
+    points = []
+    for ex in schedule['executions']:
+        saved = validate_saved(ex)
+        points.append({'slot':ex['slot'],'allocation_id':ex['allocation_id'],'execution_digest':digest(ex),
+            'sequence':saved['sequence'],'journal_digest':saved['previous_digest'],
+            'checkpoint_digest':digest(saved['checkpoint']),'phase':saved['checkpoint']['phase'],
+            'status':saved['status']})
+    return points
+
+
+def _cancellation(schedule):
+    path = Path(schedule['storage_root'])/'cancellation.json'
+    if not path.exists():return None
+    value = read(path); validate_schema('jev_jm_pair_constructed_cancellation_v1',value); sealed(value)
+    points = cancellation_points(schedule)
+    need(value['schedule_digest'] == digest(schedule) and value['points'] == points, 'cancellation_identity')
+    active = next((point['slot'] for point in points if point['status'] != 'TERMINATED'),None)
+    need(active is not None and active == value['slot'], 'cancellation_point')
+    return value
+
+
 def batch_result(schedule):
     slots = []; stopped = False; unfinished = False
+    cancellation = _cancellation(schedule)
     marker_path = Path(schedule['storage_root'])/'technical_stop.json'
     marker = read(marker_path) if marker_path.exists() else None
     if marker is not None:
@@ -563,20 +682,28 @@ def batch_result(schedule):
         if stopped:
             need(saved['status'] == 'NOT_RUN', 'progress_after_technical_stop')
         stopped = stopped or technical
+        quota = sum(row['send_started'] for row in rows)
+        confirmed = saved['confirmed_test_double_calls']; unconfirmed = quota-confirmed
+        cancelled = cancellation is not None and cancellation['slot'] == ex['slot']
         slots.append({'slot':ex['slot'],'allocation_id':ex['allocation_id'],
-            'status':'STOP_TECHNICAL' if technical else saved['status'],
-            'reason':'UNKNOWN_SEND' if unknown else reason,'technical_stop':technical,
-            'proposed_max_sends':17,'test_double_sends':sum(row['send_started'] for row in rows),
+            'status':'STOP_TECHNICAL' if technical else 'CANCELLED' if cancelled else saved['status'],
+            'reason':'UNKNOWN_SEND' if unknown else 'CANCELLED' if cancelled else reason,'technical_stop':technical,
+            'proposed_max_sends':17,'send_quota_used':quota,'confirmed_test_double_calls':confirmed,
+            'test_double_calls':'UNKNOWN' if unconfirmed else confirmed,
+            'unknown_send_count':sum(row['state'] in ('SENDING','UNKNOWN_SEND') for row in rows),
+            'unconfirmed_send_count':unconfirmed,
             'inherited_commits':1,'new_commits':sum(e['event']=='PLACE' for e in cp['events']) + int(cp['phase']=='COMMITTED'),
             'real_calls':0})
-    need(sum(row['test_double_sends'] for row in slots) <= 68, 'global_budget')
-    return seal({'version':'jev_jm_pair_constructed_batch_v1','scope':SCOPE,'schedule_digest':digest(schedule),
-        'status':'STOP_TECHNICAL' if stopped else 'COMPLETE' if all(row['status']=='TERMINATED' for row in slots) else 'IN_PROGRESS',
+    need(sum(row['send_quota_used'] for row in slots) <= 68, 'global_budget')
+    return seal({'version':'jev_jm_pair_constructed_batch_v2','scope':SCOPE,'schedule_digest':digest(schedule),
+        'status':'STOP_TECHNICAL' if stopped else 'CANCELLED' if cancellation else 'COMPLETE' if all(row['status']=='TERMINATED' for row in slots) else 'IN_PROGRESS',
+        'cancellation_digest':digest(cancellation) if cancellation else None,
         'slots':slots,'planned_slots':4,'proposed_max_sends':68,'real_calls_authorized':0,'real_calls':0,
         'formal_metrics':'NOT_RUN','research_result':'NOT_RUN'})
 
 
-def run_batch(schedule, *, evidence_root, runtime, transport, on_checkpoint=None, ledger_hook=None):
+def run_batch(schedule, *, evidence_root, runtime, transport, on_checkpoint=None, ledger_hook=None,
+              cancellation_reason=None):
     """Exactly the registered four slots, in order; local doubles only."""
     validate_schedule(schedule,evidence_root=evidence_root)
     need(isinstance(runtime,ConstructedRuntime) and runtime.spec == schedule['executions'][0]['test_double_spec'], 'runtime_double_identity')
@@ -585,6 +712,25 @@ def run_batch(schedule, *, evidence_root, runtime, transport, on_checkpoint=None
     with exclusive(root):
         _initialize(schedule)
         result = batch_result(schedule)
+        # Admission above checks all four slots before any repair or dispatch.
+        # Head repair changes the cache pointer only; the durable tail wins.
+        for ex in schedule['executions']:
+            saved = validate_saved(ex)
+            if saved['head_repair'] is not None:
+                write(Path(ex['storage_root'])/'checkpoint_head.json',saved['head_repair'])
+        if cancellation_reason is not None and result['status'] != 'CANCELLED':
+            need(type(cancellation_reason) is str and bool(cancellation_reason.strip()), 'cancellation_reason')
+            need(result['status'] == 'IN_PROGRESS', 'cancellation_not_in_progress')
+            points = cancellation_points(schedule)
+            write(root/'cancellation.json',seal({'version':'jev_jm_pair_constructed_cancellation_v1','scope':SCOPE,
+                'schedule_digest':digest(schedule),
+                'slot':next(point['slot'] for point in points if point['status'] != 'TERMINATED'),
+                'reason':cancellation_reason,'points':points}))
+            result = batch_result(schedule)
+        if result['status'] == 'CANCELLED':
+            write(root/'batch_state.json',result)
+            validate_schema(result['version'],result)
+            return result
         # Recover SENDING through the existing RequestLedger state machine once
         # before returning the durable UNKNOWN_SEND stop. No transport is called.
         for ex in schedule['executions']:

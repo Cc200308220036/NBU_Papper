@@ -212,3 +212,11 @@ JM_PAIR_SCHEMAS = {
     JM_PAIR_RESULT: 'jm_offline_pair_result_v1',
 }
 JM_PAIR_PROTOCOLS = {v: 'packaging_offline_pair' for v in JM_PAIR_SCHEMAS}
+
+# Test-double-only driver; never a production configuration or send permit.
+JM_PAIR_DRIVER_EXECUTION = 'jev_jm_pair_constructed_execution_v1'
+JM_PAIR_DRIVER_SCHEMAS = {
+    'jev_jm_pair_constructed_' + kind + '_v1': 'jm_pair_constructed_' + kind + '_v1'
+    for kind in ('execution', 'schedule', 'authorization', 'activation', 'journal', 'batch')
+}
+JM_PAIR_DRIVER_PROTOCOLS = {v:'packaging_pair_driver' for v in JM_PAIR_DRIVER_SCHEMAS}

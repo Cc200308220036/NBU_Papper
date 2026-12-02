@@ -511,3 +511,107 @@ def test_qa04_sending_before_entry_is_quota_occupied_actual_unknown(tmp_path):
     assert result['real_calls_authorized']==result['real_calls']==0
     assert run(s,runtime,fake)==result and fake.calls==[]
     with pytest.raises(JevSelectError):validate_schema('jm_pair_constructed_batch_v1',result)
+
+
+def cancel_case(tmp_path,point,monkeypatch,*,cut=None):
+    """Only local fixtures; optional interruption at the two-file cancel boundary."""
+    runtime=Runtime('ONE_CHOICE');schedule=prepare(tmp_path,runtime);fake=Transport()
+    root=Path(schedule['storage_root'])
+    if point=='B_MONITORED':
+        def stop(slot,cp):
+            if slot=='B_R1' and cp['phase']=='MONITORED':raise Crash()
+        with pytest.raises(Crash):run(schedule,runtime,fake,on_checkpoint=stop)
+    original=d.write;prior=[]
+    def persist(path,value):
+        path=Path(path)
+        if path==root/'cancellation.json':prior.append(d.batch_result(schedule))
+        if cut=='before_summary' and path==root/'batch_state.json' and value['status']=='CANCELLED':raise Crash()
+        original(path,value)
+        if ((cut=='after_fact' and path==root/'cancellation.json') or
+            (cut=='after_summary' and path==root/'batch_state.json' and value['status']=='CANCELLED')):raise Crash()
+    with monkeypatch.context() as patcher:
+        patcher.setattr(d,'write',persist)
+        if cut:
+            with pytest.raises(Crash):run(schedule,runtime,fake,cancellation_reason='PERSISTED_CANCEL_FACT')
+        else:run(schedule,runtime,fake,cancellation_reason='PERSISTED_CANCEL_FACT')
+    result=d.batch_result(schedule)
+    assert result['status']=='CANCELLED' and result['planned_slots']==4
+    expected=['CANCELLED','NOT_RUN','NOT_RUN','NOT_RUN'] if point=='BEFORE_START' else ['TERMINATED','CANCELLED','NOT_RUN','NOT_RUN']
+    assert [row['status'] for row in result['slots']]==expected
+    return runtime,schedule,fake,result,prior[0]
+
+
+def cancel_counters(runtime,fake):
+    return len(runtime.inputs),len(runtime.monitors),len(runtime.commits),len(fake.calls)
+
+
+def watch_selections(monkeypatch):
+    from semantic_pallet_planner.jev_select.packaging_remote import PackagingRemoteSelector
+    original=PackagingRemoteSelector.select;calls=[]
+    def select(self,*args,**kwargs):
+        calls.append(kwargs['decision_id'])
+        return original(self,*args,**kwargs)
+    monkeypatch.setattr(PackagingRemoteSelector,'select',select)
+    return calls
+
+
+def disk_bytes(root):
+    return {str(path.relative_to(root)):path.read_bytes() for path in Path(root).rglob('*') if path.is_file()}
+
+
+@pytest.mark.parametrize('point',['BEFORE_START','B_MONITORED'])
+@pytest.mark.parametrize('damage',['missing_fact','digest','summary_slot','summary_allocation','summary_count',
+                                  'marker_reason','summary_seal','summary_schedule','cancel_state','complete_rollback'])
+def test_cancel_admission_rejects_missing_or_conflicting_evidence_before_any_write(tmp_path,monkeypatch,point,damage):
+    runtime,s,fake,result,prior=cancel_case(tmp_path,point,monkeypatch)
+    root=Path(s['storage_root']);path=root/'batch_state.json';value=read(path)
+    if damage=='missing_fact':(root/'cancellation.json').unlink()
+    elif damage=='marker_reason':
+        path=root/'cancellation.json';value=read(path);value['reason']='DIFFERENT_CANCEL_FACT';d.seal(value);write(path,value)
+    else:
+        if damage=='digest':value['cancellation_digest']='0'*64
+        elif damage=='summary_slot':value['slots'][0]['slot']='B_R1'
+        elif damage=='summary_allocation':value['slots'][0]['allocation_id']='0'*64
+        elif damage=='summary_count':value['slots'][0]['new_commits']+=1
+        elif damage=='summary_schedule':value['schedule_digest']='0'*64
+        elif damage=='cancel_state':value['status']='IN_PROGRESS'
+        elif damage=='complete_rollback':
+            value=copy.deepcopy(prior);value['status']='COMPLETE'
+            for row in value['slots']:row['status']='TERMINATED'
+        if damage!='summary_seal':d.seal(value)
+        else:value['record_digest']='0'*64
+        write(path,value)
+    counts=cancel_counters(runtime,fake);selected=watch_selections(monkeypatch);scene=disk_bytes(root)
+    for _ in range(2):
+        with pytest.raises(JevSelectError):d.batch_result(s)
+        with pytest.raises(JevSelectError):run(s,runtime,fake)
+        assert disk_bytes(root)==scene
+        assert cancel_counters(runtime,fake)==counts and selected==[]
+
+
+@pytest.mark.parametrize('point',['BEFORE_START','B_MONITORED'])
+@pytest.mark.parametrize('summary',['missing','in_progress_rollback'])
+def test_cancel_authoritative_fact_recovers_same_point_and_never_dispatches(tmp_path,monkeypatch,point,summary):
+    runtime,s,fake,expected,prior=cancel_case(tmp_path,point,monkeypatch)
+    root=Path(s['storage_root']);fact=(root/'cancellation.json').read_bytes()
+    if summary=='missing':(root/'batch_state.json').unlink()
+    else:write(root/'batch_state.json',prior)
+    counts=cancel_counters(runtime,fake);selected=watch_selections(monkeypatch)
+    for _ in range(2):
+        assert d.batch_result(s)==expected
+        assert run(s,runtime,fake)==expected
+        assert (root/'cancellation.json').read_bytes()==fact
+        assert cancel_counters(runtime,fake)==counts and selected==[]
+    assert read(root/'batch_state.json')==expected
+
+
+@pytest.mark.parametrize('point',['BEFORE_START','B_MONITORED'])
+@pytest.mark.parametrize('cut',['after_fact','before_summary','after_summary'])
+def test_cancel_fact_summary_write_interruption_recovers_without_dispatch(tmp_path,monkeypatch,point,cut):
+    runtime,s,fake,expected,prior=cancel_case(tmp_path,point,monkeypatch,cut=cut)
+    root=Path(s['storage_root']);fact=(root/'cancellation.json').read_bytes()
+    counts=cancel_counters(runtime,fake);selected=watch_selections(monkeypatch)
+    for _ in range(2):
+        assert run(s,runtime,fake)==d.batch_result(s)==expected
+        assert (root/'cancellation.json').read_bytes()==fact
+        assert cancel_counters(runtime,fake)==counts and selected==[]

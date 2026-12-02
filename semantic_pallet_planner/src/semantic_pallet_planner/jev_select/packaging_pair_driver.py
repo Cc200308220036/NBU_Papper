@@ -649,20 +649,47 @@ def cancellation_points(schedule):
     return points
 
 
-def _cancellation(schedule):
-    path = Path(schedule['storage_root'])/'cancellation.json'
+def _saved_batch(schedule):
+    """Read the durable summary before it can be overwritten or dispatch resumes."""
+    path = Path(schedule['storage_root'])/'batch_state.json'
     if not path.exists():return None
+    value = read(path); sealed(value,'batch')
+    need(value['schedule_digest'] == digest(schedule) and
+         [(row['slot'],row['allocation_id']) for row in value['slots']] ==
+         [(ex['slot'],ex['allocation_id']) for ex in schedule['executions']], 'batch_summary_identity')
+    cancelled = value['status'] == 'CANCELLED'
+    need(cancelled == (value['cancellation_digest'] is not None) and
+         sum(row['status'] == 'CANCELLED' for row in value['slots']) == int(cancelled),
+         'cancellation_summary_state')
+    return value
+
+
+def _cancellation(schedule, *, summary=None):
+    if summary is None:summary = _saved_batch(schedule)
+    path = Path(schedule['storage_root'])/'cancellation.json'
+    if not path.exists():
+        need(summary is None or summary['cancellation_digest'] is None, 'missing_cancellation')
+        return None
     value = read(path); validate_schema('jev_jm_pair_constructed_cancellation_v1',value); sealed(value)
     points = cancellation_points(schedule)
     need(value['schedule_digest'] == digest(schedule) and value['points'] == points, 'cancellation_identity')
     active = next((point['slot'] for point in points if point['status'] != 'TERMINATED'),None)
     need(active is not None and active == value['slot'], 'cancellation_point')
+    if summary is not None:
+        if summary['status'] == 'CANCELLED':
+            need(summary['cancellation_digest'] == digest(value), 'cancellation_summary_digest')
+        else:
+            # Marker is written first. A missing or older IN_PROGRESS summary
+            # can be recovered ONLY from this fully validated same-point record.
+            # COMPLETE / technical results conflict with a saved cancellation.
+            need(summary['status'] == 'IN_PROGRESS', 'cancellation_summary_conflict')
     return value
 
 
 def batch_result(schedule):
     slots = []; stopped = False; unfinished = False
-    cancellation = _cancellation(schedule)
+    summary = _saved_batch(schedule)
+    cancellation = _cancellation(schedule,summary=summary)
     marker_path = Path(schedule['storage_root'])/'technical_stop.json'
     marker = read(marker_path) if marker_path.exists() else None
     if marker is not None:
@@ -695,11 +722,16 @@ def batch_result(schedule):
             'inherited_commits':1,'new_commits':sum(e['event']=='PLACE' for e in cp['events']) + int(cp['phase']=='COMMITTED'),
             'real_calls':0})
     need(sum(row['send_quota_used'] for row in slots) <= 68, 'global_budget')
-    return seal({'version':'jev_jm_pair_constructed_batch_v2','scope':SCOPE,'schedule_digest':digest(schedule),
+    result = seal({'version':'jev_jm_pair_constructed_batch_v2','scope':SCOPE,'schedule_digest':digest(schedule),
         'status':'STOP_TECHNICAL' if stopped else 'CANCELLED' if cancellation else 'COMPLETE' if all(row['status']=='TERMINATED' for row in slots) else 'IN_PROGRESS',
         'cancellation_digest':digest(cancellation) if cancellation else None,
         'slots':slots,'planned_slots':4,'proposed_max_sends':68,'real_calls_authorized':0,'real_calls':0,
         'formal_metrics':'NOT_RUN','research_result':'NOT_RUN'})
+    if cancellation is not None:
+        need(not stopped, 'cancellation_technical_conflict')
+        if summary is not None and summary['status'] == 'CANCELLED':
+            need(result == summary, 'cancellation_summary_changed')
+    return result
 
 
 def run_batch(schedule, *, evidence_root, runtime, transport, on_checkpoint=None, ledger_hook=None,

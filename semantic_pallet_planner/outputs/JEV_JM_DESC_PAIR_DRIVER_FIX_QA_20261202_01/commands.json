@@ -1,0 +1,48 @@
+{
+  "version": "jm_pair_driver_fix_independent_commands_v1",
+  "date": "2026-12-02",
+  "environment": "NBU Python 3.12.16",
+  "runs": [
+    {
+      "command": "git ls-remote origin refs/heads/dev/jev-select",
+      "exit": 0,
+      "observed": "ede137ea70986fe8417c1eb76240ffab9afc0780"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m pytest --version",
+      "exit": 1,
+      "observed": "No module named pytest",
+      "evidence": "pytest_availability.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py archive",
+      "exit": 0,
+      "evidence": "archive.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py ledger",
+      "exit": 0,
+      "evidence": "ledger.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py process",
+      "exit": 0,
+      "evidence": "process.log",
+      "child_exits": [
+        23,
+        0,
+        23,
+        0
+      ]
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py cancellation",
+      "exit": 0,
+      "evidence": "cancellation.log"
+    },
+    {
+      "command": "git diff --check 6186862c0..ede137ea7",
+      "exit": 0
+    }
+  ]
+}

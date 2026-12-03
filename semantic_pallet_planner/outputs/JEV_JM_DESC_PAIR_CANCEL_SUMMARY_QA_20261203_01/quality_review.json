@@ -1,0 +1,122 @@
+{
+  "version": "jm_pair_cancel_saved_prefix_independent_review_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "entry_head": "51190c0df697cd2bef2fabeaeed135baf471fa0e",
+  "reviewed_head": "5cb101dd5028102a0b12100234449d7177968ce6",
+  "github_live_head_at_sync": "5cb101dd5028102a0b12100234449d7177968ce6",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "stop": true,
+  "engineering_status": "PASS_CONSTRUCTED_CANCELLATION",
+  "evidence_readiness": "CONSTRUCTED_RECOVERY_AND_OFFLINE_INPUTS_VERIFIED",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "execution_admission": "NOT_READY",
+  "formal_metrics": "NOT_RUN",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "unit": "DRV-QA-03",
+  "design": "jm_exposed_descriptive_v1 D1 §4、§6、§7 第 5 项、§8",
+  "scope": "独立只读核验与临时根本地替身复验，QA 归档",
+  "entry": {
+    "worktree": "CLEAN",
+    "index": "CLEAN",
+    "upstream_head_before_sync": "51190c0df697cd2bef2fabeaeed135baf471fa0e",
+    "sync": "FAST_FORWARD",
+    "source_drift": "DRIVER_AND_TARGETED_TEST_ONLY"
+  },
+  "facts": {
+    "developer_claim": {
+      "targeted_passed": 56,
+      "prior_expected_failures": 6,
+      "process_cases": 2
+    },
+    "implementation": "在已存取消事实旁核对 IN_PROGRESS 是否匹配同一点或合法旧槽边界，在 head 修复、写回和派发前拒绝语义矛盾，Schema 和旧生产路由保持。",
+    "archive": {
+      "manifest_counts": [
+        12,
+        14,
+        280
+      ],
+      "historical_source_entries": 664,
+      "archived_process_cases": 2,
+      "inherited_stable_commits": 1,
+      "whole_order_items": 19
+    },
+    "local": {
+      "pytest": "NOT_RUN_MISSING_DEPENDENCY",
+      "summary_conflicts_rejected": 6,
+      "legal_summary_controls": 3,
+      "mutation_cases": 20,
+      "repeated_process_cases": 2,
+      "journal_process_cases": 2,
+      "ledger_cases": 4,
+      "actual_solver_calls": 0
+    }
+  },
+  "acceptance": [
+    {
+      "id": "DRV-QA-01",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "journal.log"
+      ]
+    },
+    {
+      "id": "DRV-QA-02",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "ledger.log"
+      ],
+      "limit": "发送见证与请求文件不一致时仍安全拒绝"
+    },
+    {
+      "id": "DRV-QA-03",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "contract": "D1 §4、§8",
+      "evidence": [
+        "conflicts.log",
+        "mutations.log",
+        "process.log"
+      ]
+    },
+    {
+      "id": "DRV-QA-04",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "ledger.log"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "DRV-QA-03",
+      "status": "CLOSED",
+      "previous_severity": "HIGH",
+      "blocking": false
+    },
+    {
+      "id": "QA-ARCHIVE-WHITESPACE",
+      "status": "OBSERVED",
+      "severity": "LOW",
+      "blocking": false,
+      "evidence": "commands.json",
+      "detail": "开发 before.log 六处原始尾随空格。摘要一致，源码与 Markdown diff 检查通过，保留原件。"
+    }
+  ],
+  "limits": [
+    "pytest 测试组本机缺依赖",
+    "满额与全量历史回归",
+    "模型凭证、真实许可、生产、真实订单及分叉",
+    "历史前缀重放、原池重建、实际监测及 LP",
+    "正式指标、研究结果及 GP6"
+  ]
+}

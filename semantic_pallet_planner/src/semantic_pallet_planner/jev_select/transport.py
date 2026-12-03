@@ -55,6 +55,16 @@ def strict_json(raw):
     return json.loads(raw.decode("utf-8"), object_pairs_hook=pairs, parse_constant=nonfinite)
 
 
+def _contains_secret(value, key):
+    if isinstance(value, str):
+        return key in value
+    if isinstance(value, dict):
+        return any(key in name or _contains_secret(item, key) for name, item in value.items())
+    if isinstance(value, list):
+        return any(_contains_secret(item, key) for item in value)
+    return False
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -82,11 +92,12 @@ def credential(api_key_env, api_key_file=None):
 class JevTransport:
     origin = "jev"
 
-    def __init__(self, config, *, api_key_file=None):
+    def __init__(self, config, *, api_key_file=None, redact_response_credentials=False):
         from .contracts import validate_schema
         validate_schema("config", config)
         self.config = dict(config)
         self.api_key_file = api_key_file
+        self.redact_response_credentials = redact_response_credentials
 
     def build_body(self, context):
         value = validate_context(context, config=self.config)
@@ -123,9 +134,20 @@ class JevTransport:
                 timings['response_read_s'] = time.perf_counter()-read_started
                 code = response.status
             if len(raw) > self.config["response_max_bytes"]:
-                return outcome("PROVIDER_FAILURE", raw[:self.config["response_max_bytes"]], http_status=code,
+                return outcome("PROVIDER_FAILURE", b"" if self.redact_response_credentials else raw[:self.config["response_max_bytes"]], http_status=code,
                                latency_s=time.perf_counter()-start, error="RESPONSE_TOO_LARGE", network_attempted=True,
                                error_stage=stage, error_code="RESPONSE_TOO_LARGE", stage_timings=timings)
+            if self.redact_response_credentials:
+                # Suppress malformed bodies and literal or JSON-escaped credential echoes.
+                # The parser will classify the empty successful reply as invalid.
+                try:
+                    decoded = strict_json(raw)
+                    safe = key.encode("utf-8") not in raw and not _contains_secret(decoded, key)
+                except (ValueError, RecursionError):
+                    safe = False
+                if not safe:
+                    return outcome("OK", http_status=code, latency_s=time.perf_counter()-start,
+                                   network_attempted=True, stage_timings=timings)
             return outcome("OK", raw, http_status=code, latency_s=time.perf_counter()-start, network_attempted=True, stage_timings=timings)
         except urllib.error.HTTPError as exc:
             # Do not persist error bodies: a provider/proxy might echo authentication.

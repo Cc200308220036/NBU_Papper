@@ -47,7 +47,7 @@ def _latency_basis(transport):
     return 'ZERO_WITHOUT_MEASUREMENT_EVIDENCE'
 
 
-def _cost(summary, events, requests):
+def _cost(summary, events, requests, *, production=None):
     transport_samples = []
     for row in requests:
         transport = row.get('transport') or {}
@@ -74,16 +74,27 @@ def _cost(summary, events, requests):
             'stage_timings_s': transport.get('stage_timings', UNKNOWN),
             'usage': selection.get('usage') or UNKNOWN,
         })
+    if production is not None:
+        _production_samples(transport_samples, requests, production['timings'])
     usage = [r['usage'] for r in transport_samples if r['state'] != 'INTENT']
+    accounting_keys = ('real_calls', 'send_quota_used', 'unknown_send_count', 'unconfirmed_send_count')
+    accounting_keys += ('test_double_calls', 'confirmed_test_double_calls') if production is None else ('confirmed_network_attempts',)
+    tail = {} if production is None else {
+        'prefix_import_s': production['prefix_import_s'],
+        'prefix_import_source': 'measured perf_counter during shared archive validation in prepare',
+        'order_wall_s': (production['end'] or {}).get('duration_s', UNKNOWN),
+        'order_wall_source': 'saved slot start and end clock timestamps including recovery downtime',
+        'provider_failures': sum(sample['failure_category'] == 'PROVIDER_FAILURE' for sample in transport_samples),
+        'invalid_responses': sum(sample['failure_category'] == 'INVALID_RESPONSE' for sample in transport_samples),
+    }
     return {
-        **{key: summary[key] for key in ('real_calls', 'send_quota_used', 'test_double_calls',
-           'confirmed_test_double_calls', 'unknown_send_count', 'unconfirmed_send_count')},
+        **{key: summary[key] for key in accounting_keys},
         'failed_requests': sum(sample['failure_category'] is not None for sample in transport_samples),
         'singleton_actions': sum((e.get('selection') or {}).get('status') == 'singleton' for e in events),
         'request_samples': transport_samples,
         'usage': ({k: sum(row[k] for row in usage) for k in ('input_tokens', 'output_tokens')}
                   if usage and all(row != UNKNOWN for row in usage) else UNKNOWN),
-        'actual_cost_usd': UNKNOWN,  # The constructed ledger has no billing field.
+        'actual_cost_usd': 0 if production is not None and summary['real_calls'] == 0 else UNKNOWN,
         'raw_event_timings_s': [
             {'decision_id': e.get('decision_id'),
              'samples': {key: UNKNOWN if value is None else value for key, value in e['timings'].items()}}
@@ -94,11 +105,33 @@ def _cost(summary, events, requests):
              'duration_s': ((e['monitor'].get('result') or {}).get('duration_s', UNKNOWN))}
             for e in events if e.get('monitor')
         ],
-        'prefix_import_s': UNKNOWN, 'order_wall_s': UNKNOWN,
+        'prefix_import_s': UNKNOWN, 'order_wall_s': UNKNOWN, **tail,
     }
 
 
-def _slot(ex, summary, saved, order):
+def _production_samples(samples, requests, timings):
+    from semantic_pallet_planner.jev_select.transport import strict_json, validate_transport
+    for sample, row in zip(samples, requests, strict=True):
+        timing = timings.get(row['decision_id'])
+        transport = row['transport']
+        if sample.get('network_attempted') is None:
+            sample['network_attempted'] = UNKNOWN
+        sample['total_request_s'] = timing['duration_s'] if timing else UNKNOWN
+        sample['total_request_source'] = 'perf_counter around JevTransport.complete' if timing else UNKNOWN
+        sample['actual_cost_usd'] = 0 if transport and transport['network_attempted'] is False else UNKNOWN
+        sample['transport_stage_source'] = 'JevTransport' if transport and 'stage_timings' in transport else UNKNOWN
+        if transport and transport['status'] == 'OK':
+            try:
+                payload = strict_json(validate_transport(transport))
+                usage = payload.get('usage') if isinstance(payload, dict) else None
+                if (isinstance(usage, dict) and set(usage) == {'input_tokens', 'output_tokens'}
+                        and all(type(count) is int and count >= 0 for count in usage.values())):
+                    sample['usage'] = usage
+            except (ValueError, RecursionError):
+                pass
+
+
+def _slot(ex, summary, saved, order, *, production=False):
     status = summary['status']
     category = STRATEGY.get(summary['reason'], 'TECHNICAL_INVALID') if status == 'TERMINATED' else {
         'STOP_TECHNICAL': 'TECHNICAL_INVALID', 'CANCELLED': 'CANCELLED',
@@ -168,7 +201,7 @@ def _slot(ex, summary, saved, order):
                     'committed_item_ratio': len(instability['before']['placed_items']) / order['items'],
                     'decision_id': instability['decision_id'],
                 } if instability else 'NA',
-            }, 'cost': _cost(summary, events, saved['requests'])}
+            }, 'cost': _cost(summary, events, saved['requests'], production=saved if production else None)}
 
 
 def _sign(value, tolerance):
@@ -210,13 +243,13 @@ def _pair(repeat, a, b):
                                   frozenset({1, -1}): 'TRADE_OFF'}[frozenset(signs)])}
 
 
-def _adapt(schedule, batch, saved):
+def _adapt(schedule, batch, saved, *, production=False):
     """Project validated snapshots. Validation and storage access belong to the reader."""
     task = schedule['executions'][0]['task']
     order = _totals(task['items'], lambda item: item['dimensions_mm'].values())
     driver.need(order['items'] == 19 and order['volume_mm3'] > 0 and order['mass_kg'] > 0,
                 'd1_whole_order')
-    slots = [_slot(ex, row, snapshot, order) for ex, row, snapshot in
+    slots = [_slot(ex, row, snapshot, order, production=production) for ex, row, snapshot in
              zip(schedule['executions'], batch['slots'], saved, strict=True)]
     a1, b1, b2, a2 = slots
     pairs = [_pair('R1', a1, b1), _pair('R2', a2, b2)]
@@ -250,3 +283,23 @@ def read_metrics_v1(schedule_root, *, evidence_root):
         batch = driver.batch_result(schedule)
         saved = [driver.validate_saved(ex) for ex in schedule['executions']]
         return _adapt(schedule, batch, saved)
+
+
+def read_production_metrics_v1(schedule_root):
+    """Read only the registered production receipts and journals."""
+    from semantic_pallet_planner.jev_select import packaging_d1_production as production
+    schedule, batch, snapshots = production.read_production(schedule_root)
+    for saved in snapshots:
+        saved['prefix_import_s'] = schedule['prefix_import_s']
+    value = _adapt(schedule, batch, snapshots, production=True)
+    value.update(version='jev_jm_d1_production_metrics_v1', scope=production.SCOPE,
+                 real_calls_authorized=68,
+                 send_quota_used=sum(s['send_quota_used'] for s in batch['slots']),
+                 confirmed_network_attempts=sum(s['confirmed_network_attempts'] for s in batch['slots']),
+                 unknown_send_count=sum(s['unknown_send_count'] for s in batch['slots']),
+                 real_calls='UNKNOWN' if any(s['real_calls'] == UNKNOWN for s in batch['slots'])
+                 else sum(s['real_calls'] for s in batch['slots']),
+                 formal_metrics='NOT_RUN' if not any(s['started'] for s in snapshots) else 'PRODUCTION_LEDGER',
+                 research_result='REGISTERED_P01_ONLY' if value['valid_pairs'] == 2 else
+                 ('NOT_RUN' if not any(s['started'] for s in snapshots) else 'INCOMPLETE'))
+    return value

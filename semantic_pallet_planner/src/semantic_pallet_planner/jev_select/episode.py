@@ -64,6 +64,13 @@ def decision_inputs(state, task, config, job_id, decision_id, *, timings=None, m
 def run_episode(task, selector, config, *, job_id, method, resume=None, on_checkpoint=None,
                 hook=None, event_limit=None, expected_events=None, memory_snapshot=None, training_fork=None, memory_view=None, memory_driver=None, geometry_store=None, constructed_runtime=None):
     from .packaging_versions import JM_PAIR_DRIVER_EXECUTION_V2 as JM_PAIR_DRIVER_EXECUTION
+    from .packaging_versions import JM_D1_PROTOCOLS
+    if training_fork is not None and training_fork.get('version') in JM_D1_PROTOCOLS:
+        if any(v is not None for v in (event_limit, expected_events, memory_snapshot, memory_view,
+                                       memory_driver, geometry_store, constructed_runtime)):
+            raise JevSelectError('d1_unsupported_combination')
+        return _run_episode_v2(task,selector,config,job_id=job_id,method=method,resume=resume,
+            on_checkpoint=on_checkpoint,hook=hook,training_fork=training_fork)
     if training_fork is not None and training_fork.get('version') == JM_PAIR_DRIVER_EXECUTION:
         from .packaging_pair_driver import validate_route
         if any(v is not None for v in (event_limit, expected_events, memory_snapshot, memory_view, memory_driver, geometry_store)):
@@ -317,6 +324,8 @@ def _run_episode_v2(task, selector, config, *, job_id, method, resume=None,
             selector.bind_public(req, policy, bundle)
 
     from .packaging_versions import JM_FORK_PROTOCOLS, JM_CONTINUATION_PROTOCOLS, JM_RECOVERY_PROTOCOLS
+    from .packaging_versions import JM_D1_PROTOCOLS
+    jm_d1 = training_fork is not None and training_fork.get('version') in JM_D1_PROTOCOLS
     jm_v13 = training_fork is not None and training_fork.get('version') == 'jev_jm_v13_execution_v1'
     jm_recovery = training_fork is not None and training_fork.get('version') in JM_RECOVERY_PROTOCOLS
     jm_continuation = training_fork is not None and training_fork.get('version') in JM_CONTINUATION_PROTOCOLS
@@ -327,6 +336,11 @@ def _run_episode_v2(task, selector, config, *, job_id, method, resume=None,
             if expected_events is not None or resume is None or not callable(on_checkpoint):
                 raise JevSelectError('pair_constructed_durable_resume_required')
             validate_checkpoint(resume,training_fork)
+        elif jm_d1:
+            from .packaging_d1_production import validate_route
+            if expected_events is not None or resume is None or not callable(on_checkpoint):
+                raise JevSelectError('d1_durable_resume_required')
+            validate_route(training_fork,task,config,job_id,method,selector,resume)
         elif jm_v13:
             from .packaging_jev_v13 import validate_route, validate_saved_checkpoint
             if expected_events is not None or resume is None or not callable(on_checkpoint):
@@ -478,7 +492,7 @@ def _run_episode_v2(task, selector, config, *, job_id, method, resume=None,
             raise JevSelectError('decision_bound_exceeded')
         decision_started = time.perf_counter()
         did = f'{job_id}_D{decision:04d}'
-        times = {'public_business_s':0.,'selection_s':0.,'physical_commit_s':0.,'independent_evaluation_s':0.,'checkpoint_io_s':0.}
+        times = {} if jm_d1 else {'public_business_s':0.,'selection_s':0.,'physical_commit_s':0.,'independent_evaluation_s':0.,'checkpoint_io_s':0.}
         event = {'event':'STOP','decision_id':did,'before':before,'after':before,'route':None,
                  'observation':None,'bundle':None,'context':None,'selection':None,'proposed_action':None,'action':None,
                  'reason':None,'error':None,'reference_after':None,'business_after':None,'timings':times}
@@ -491,7 +505,7 @@ def _run_episode_v2(task, selector, config, *, job_id, method, resume=None,
         try:
             saved_context = (pending['context'] if pending is not None and phase=='DECISION_READY' else
                 expected_events[len(events)].get('context') if expected_events is not None and len(events)<len(expected_events) else None)
-            if monitored and pending is not None and phase in (('DECISION_READY','SELECTED','MONITORED') if is_driven(config) or jm_recovery or jm_v13 or jm_pair or geometry_run else ('SELECTED','MONITORED')):
+            if monitored and pending is not None and phase in (('DECISION_READY','SELECTED','MONITORED') if is_driven(config) or jm_recovery or jm_v13 or jm_d1 or jm_pair or geometry_run else ('SELECTED','MONITORED')):
                 from .contracts import CandidateBundle, DecisionContext
                 from .packaging_runtime import no_policy
                 req = copy.deepcopy(pending['observation'])
@@ -502,13 +516,13 @@ def _run_episode_v2(task, selector, config, *, job_id, method, resume=None,
                 inputs = constructed_runtime.decision_inputs if jm_pair else decision_inputs
                 req,policy,bundle,context = inputs(state,task,config,job_id,did,timings=times,memory_snapshot=memory_snapshot,
                     saved_retrieval=saved_context.get('retrieval') if saved_context else None,memory_view=memory_view,memory_driver=memory_driver,geometry_store=geometry_store)
-            if is_driven(config) and pending is not None and phase=='DECISION_READY':
+            if (is_driven(config) or jm_d1) and pending is not None and phase=='DECISION_READY':
                 event=copy.deepcopy(pending);times=event['timings']
             if geometry_run:
                 event['geometry_ref']=pending['geometry_ref'] if pending is not None else geometry_store.save_event(bundle)
             route = decision_route(bundle)
             event.update(route=route,observation=req,bundle=bundle.data,context=context.data)
-            if ((jm_recovery or jm_v13 or jm_pair or geometry_run) and (pending is None or phase=='DECISION_READY')) or is_v3(config) or (is_driven(config) and (pending is None or phase=='DECISION_READY')):
+            if ((jm_recovery or jm_v13 or jm_d1 or jm_pair or geometry_run) and (pending is None or phase=='DECISION_READY')) or is_v3(config) or (is_driven(config) and (pending is None or phase=='DECISION_READY')):
                 pending=copy.deepcopy(event);phase='DECISION_READY';persist()
             if hook: hook('decision_ready',event)
             if route == 'STOP_NO_PHYSICAL_CANDIDATE':
@@ -550,7 +564,7 @@ def _run_episode_v2(task, selector, config, *, job_id, method, resume=None,
                         if event['monitor'] is None:
                             order_tick(config,'monitor_entries')
                             monitor_args = (state,chosen,event,config)
-                            if jm_pair:
+                            if jm_pair or jm_d1:
                                 monitor_args = copy.deepcopy(monitor_args)
                             event['monitor'] = monitor_selected_action(*monitor_args)
                             pending = copy.deepcopy(event); phase = 'MONITORED'; persist()
@@ -559,7 +573,7 @@ def _run_episode_v2(task, selector, config, *, job_id, method, resume=None,
                             validate_monitor(event['monitor'],state,chosen,event,config)
                             order_tick(config,'monitor_reuses')
                             event['monitor_result_reuses'] += 1
-                        if (jm_first or jm_continuation or jm_recovery or jm_v13 or jm_pair) and event['monitor']['status'] not in ('STABLE','UNSTABLE','UNASSESSABLE','ERROR'):
+                        if (jm_first or jm_continuation or jm_recovery or jm_v13 or jm_d1 or jm_pair) and event['monitor']['status'] not in ('STABLE','UNSTABLE','UNASSESSABLE','ERROR'):
                             raise JevSelectError('jm_monitor_status_not_authorized')
                         reason = ('GEOMETRY_MONITOR_DISABLED' if geometry_run and event['monitor']['status']=='DISABLED'
                                   else TERMINATIONS.get(event['monitor']['status']))

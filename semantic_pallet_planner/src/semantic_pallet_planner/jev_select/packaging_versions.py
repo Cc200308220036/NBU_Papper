@@ -230,3 +230,11 @@ JM_PAIR_DRIVER_SCHEMAS.update({
     for kind in ('send_stage', 'invocation', 'cancellation')
 })
 JM_PAIR_DRIVER_PROTOCOLS = {v:'packaging_pair_driver' for v in JM_PAIR_DRIVER_SCHEMAS}
+
+# D1 production receipts use the unchanged v13 physical/runtime wire types.
+JM_D1_EXECUTION = 'jev_jm_d1_production_execution_v1'
+JM_D1_SCHEMAS = {
+    'jev_jm_d1_production_' + kind + '_v1': 'jm_d1_production_' + kind + '_v1'
+    for kind in ('execution', 'schedule', 'permit', 'journal', 'review', 'stop', 'timing')
+}
+JM_D1_PROTOCOLS = {JM_D1_EXECUTION: 'packaging_d1_production'}

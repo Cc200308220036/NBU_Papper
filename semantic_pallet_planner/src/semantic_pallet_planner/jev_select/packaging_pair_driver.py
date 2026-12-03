@@ -176,10 +176,15 @@ def authorization(ex):
 
 
 def initial_checkpoint(ex):
+    return _prefix_checkpoint(ex)
+
+
+def _prefix_checkpoint(ex, *, observation_request_id=None):
     """Import full saved state; no inherited event is a new submission."""
     m = ex['material']; state = copy.deepcopy(m['retained']['state']); did = ex['job_id']+'_D0000'
     public = {key:copy.deepcopy(m['retained'][key]) for key in ('observation','bundle','context')}
-    req_id = ex['job_id']+'_Q0000'; public['observation']['request_id'] = req_id
+    req_id = observation_request_id or ex['job_id']+'_Q0000'
+    public['observation']['request_id'] = req_id
     ctx = public['context']; ctx['local_binding'].update(job_id=ex['job_id'],decision_id=did,
         request_id=req_id,config_digest=digest(ex['config']),runtime_identity=copy.deepcopy(ex['config']['runtime_identity']))
     chosen = copy.deepcopy(m['first_step']['candidate'])
@@ -279,6 +284,11 @@ def resolve_constructed_display_id(context,label,observation,bundle,config):
 
 
 def validate_checkpoint(cp,ex):
+    _validate_checkpoint(cp, ex, initial_checkpoint, resolve_constructed_display_id,
+                         validate_constructed_monitor)
+
+
+def _validate_checkpoint(cp,ex,initial,resolve_choice,validate_monitor):
     # Cache only independently hashed, already validated content, not caller
     # supplied digests. All disk chains, heads and ledger links are still read
     # and checked. Original evidence and CURRENT identity are rechecked at each
@@ -294,17 +304,21 @@ def validate_checkpoint(cp,ex):
     need(cp['job_id'] == ex['job_id'] and cp['task_digest'] == digest(ex['task'])
          and cp['config_digest'] == digest(ex['config']) and cp['runtime_identity'] == ex['config']['runtime_identity']
          and cp['method'] == 'jev_no_memory', 'checkpoint_identity')
-    first = initial_checkpoint(ex)['pending_event']; state = copy.deepcopy(first['before']); decision = 0
+    first = initial(ex)['pending_event']; state = copy.deepcopy(first['before']); decision = 0
     all_events = cp['events'] + ([cp['pending_event']] if cp['pending_event'] else [])
     for event in all_events:
         need(event['before'] == state, 'state_chain')
         if event.get('context') is None:
-            need(event['event'] in ('WAIT_RECEIVE','EOS'), 'unknown_event')
-            validate_saved_arrival(state,event['after'],ex['task'],event['event'])
+            if ex['version'] != JM_PAIR_DRIVER_EXECUTION and event.get('event') == 'DECISION_FAILURE':
+                need(event['after'] == state and event['error'] and event['reason'], 'decision_failure')
+                decision += 1
+            else:
+                need(event['event'] in ('WAIT_RECEIVE','EOS'), 'unknown_event')
+                validate_saved_arrival(state,event['after'],ex['task'],event['event'])
         else:
             need(event['decision_id'] == f'{ex["job_id"]}_D{decision:04d}', 'decision_identity')
             context = DecisionContext.from_dict(event['context']); bundle = CandidateBundle.from_dict(event['bundle'])
-            resolve_constructed_display_id(context,None,event['observation'],bundle,ex['config'])
+            resolve_choice(context,None,event['observation'],bundle,ex['config'])
             need(context.data['local_binding']['job_id'] == ex['job_id'] and
                  context.data['local_binding']['decision_id'] == event['decision_id'], 'context_slot')
             need(context.data['model_state']['memories'] == [] and
@@ -313,15 +327,18 @@ def validate_checkpoint(cp,ex):
                 for key in ('before','observation','bundle','context','selection','proposed_action'):
                     need(event[key] == first[key], 'exact_first_action_or_pool')
             selected = event['selection']
+            if decision and selected is not None and ex['version'] != JM_PAIR_DRIVER_EXECUTION:
+                need(selected['source'] == ('singleton' if event['route'] == 'SINGLETON_BYPASS' else 'jev'),
+                     'production_selection_source')
             if selected is not None:
                 validate_schema('selection_result',selected)
                 need(selected['local_binding_digest'] == digest(context.data['local_binding']), 'selection_binding')
                 if selected['status'] in ('selected','singleton'):
-                    candidate = resolve_constructed_display_id(context,selected['selected_display_id'],event['observation'],bundle,ex['config'])
+                    candidate = resolve_choice(context,selected['selected_display_id'],event['observation'],bundle,ex['config'])
                     need(candidate['candidate_id'] == selected['selected_candidate_id'] and
                          event['proposed_action'] == action_for(event['observation'],event['bundle']['physical_candidates'],candidate), 'exact_action')
                     if event['monitor'] is not None:
-                        validate_constructed_monitor(event['monitor'],state,candidate,event,ex['config'],require_stable=event['event']=='PLACE')
+                        validate_monitor(event['monitor'],state,candidate,event,ex['config'],require_stable=event['event']=='PLACE')
                         if event is not cp['pending_event'] and event['monitor']['status'] in TERMINATIONS:
                             need(event['reason'] == TERMINATIONS[event['monitor']['status']], 'monitor_stop_reason')
             if event['event'] == 'PLACE':

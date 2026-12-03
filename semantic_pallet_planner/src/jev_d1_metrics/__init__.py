@@ -1,0 +1,215 @@
+"""D1 offline analysis, outside the frozen driver source inventory."""
+from collections import Counter
+import fcntl
+from math import prod
+from pathlib import Path
+
+from semantic_pallet_planner.jev_select import packaging_pair_driver as driver
+from semantic_pallet_planner.jev_select.contracts import digest
+from semantic_pallet_planner.jev_select.packaging_comparisons import LABEL_RULE, VALID_CATEGORIES
+
+VERSION = 'jev_jm_d1_offline_pair_metrics_v1'
+UNKNOWN = 'UNKNOWN'
+STRATEGY = {'ALL_ITEMS_PLACED': 'COMPLETE', 'STOP_NO_PHYSICAL_CANDIDATE': 'EMPTY_POOL',
+            'PREDICTED_STATIC_INSTABILITY': 'PREDICTED_STATIC_INSTABILITY'}
+SECONDARY = LABEL_RULE['secondary_directions']
+TOLERANCE = {**LABEL_RULE['absolute_equivalence'], 'items': 0}
+
+
+def _totals(items, size):
+    return {'items': len(items), 'volume_mm3': sum(prod(size(item)) for item in items),
+            'mass_kg': sum(item['mass_kg'] for item in items)}
+
+
+def _placed(items):
+    return _totals(items, lambda item: item['oriented_size_mm'])
+
+
+def _cost(summary, events, requests):
+    transport_samples = []
+    for row in requests:
+        transport = row.get('transport') or {}
+        selection = row.get('selection') or {}
+        transport_samples.append({
+            'decision_id': row['decision_id'], 'state': row['state'],
+            'saved_transport_latency_s': transport.get('latency_s', UNKNOWN),
+            'network_attempted': transport.get('network_attempted', UNKNOWN),
+            'stage_timings_s': transport.get('stage_timings', UNKNOWN),
+            'usage': selection.get('usage') or UNKNOWN,
+        })
+    usage = [r['usage'] for r in transport_samples if r['state'] != 'INTENT']
+    return {
+        **{key: summary[key] for key in ('real_calls', 'send_quota_used', 'test_double_calls',
+           'confirmed_test_double_calls', 'unknown_send_count', 'unconfirmed_send_count')},
+        'failed_requests': sum(row['state'] == 'FAILED' for row in requests),
+        'singleton_actions': sum((e.get('selection') or {}).get('status') == 'singleton' for e in events),
+        'request_samples': transport_samples,
+        'usage': ({k: sum(row[k] for row in usage) for k in ('input_tokens', 'output_tokens')}
+                  if usage and all(row != UNKNOWN for row in usage) else UNKNOWN),
+        'actual_cost_usd': UNKNOWN,  # The constructed ledger has no billing field.
+        'raw_event_timings_s': [
+            {'decision_id': e.get('decision_id'),
+             'samples': {key: UNKNOWN if value is None else value for key, value in e['timings'].items()}}
+            for e in events if e.get('timings')
+        ],
+        'monitor_duration_samples_s': [
+            {'decision_id': e.get('decision_id'),
+             'duration_s': ((e['monitor'].get('result') or {}).get('duration_s', UNKNOWN))}
+            for e in events if e.get('monitor')
+        ],
+        'prefix_import_s': UNKNOWN, 'order_wall_s': UNKNOWN,
+    }
+
+
+def _slot(ex, summary, saved, order):
+    status = summary['status']
+    category = STRATEGY.get(summary['reason'], 'TECHNICAL_INVALID') if status == 'TERMINATED' else {
+        'STOP_TECHNICAL': 'TECHNICAL_INVALID', 'CANCELLED': 'CANCELLED',
+        'NOT_RUN': 'NOT_RUN', 'RUNNING': 'IN_PROGRESS',
+    }[status]
+    out = {**summary, 'category': category, 'role': ex['role'], 'repeat_slot': ex['repeat_slot'],
+           'checkpoint_digest': digest(saved['checkpoint']), 'requests_digest': digest(saved['requests']),
+           'valid_strategy_result': category in VALID_CATEGORIES}
+    if status == 'NOT_RUN':
+        return {**out, 'completed': 'NOT_RUN', 'stable_complete': 'NOT_RUN', 'diagnostics': 'NOT_RUN',
+                'cost': 'NOT_RUN'}
+
+    cp = saved['checkpoint']
+    state = cp['state']
+    prefix = ex['material']['retained']['state']
+    inherited_ids = {item['item_id'] for item in prefix['placed_items']}
+    final = state['placed_items']
+    inherited = _placed([item for item in final if item['item_id'] in inherited_ids])
+    new = _placed([item for item in final if item['item_id'] not in inherited_ids])
+    placed = _placed(final)
+    events = list(cp['events'])
+    if saved['started'] and cp['pending_event']:
+        events.append(cp['pending_event'])
+    commits = [e for e in events if e['event'] == 'PLACE']
+    prefix_proof = ex['material'].get('inherited_prefix') or {}
+    inherited_stable = not inherited_ids or (
+        prefix_proof.get('status') == 'SAVED_STABLE_COMMIT_EVIDENCE'
+        and prefix_proof.get('state_digest') == digest(prefix)
+        and all(prefix_proof.get(k) for k in ('monitor_record', 'commit_record', 'ready_record', 'events',
+                                              'monitor_result_digest'))
+        and inherited['items'] == len(inherited_ids)
+    )
+    stable_commits = sum((e.get('monitor') or {}).get('status') == 'STABLE' for e in commits)
+    stable_evidence = (inherited_stable and stable_commits == len(commits) == new['items']
+                       == summary['new_commits'])
+    completed = category == 'COMPLETE' and placed['items'] == order['items']
+    stable_complete = UNKNOWN
+    if category in VALID_CATEGORIES and stable_evidence and (category != 'COMPLETE' or completed):
+        stable_complete = completed
+    monitors = [(e, e['monitor']) for e in events if e.get('monitor')]
+    counts = Counter(m['status'] for _, m in monitors)
+    selected = sum((e.get('selection') or {}).get('status') in ('selected', 'singleton') for e in events)
+    instability = next((e for e, m in monitors if m['status'] == 'UNSTABLE'), None)
+    area = state['container']['length_mm'] * state['container']['width_mm']
+    height = max((item['pose']['z_base_mm'] + item['oriented_size_mm'][2] for item in final), default=0)
+    loading = {'placed_items': placed['items'], 'placed_mass_kg': placed['mass_kg'],
+               'placed_volume_mm3': placed['volume_mm3'],
+               'placed_item_ratio': placed['items'] / order['items'],
+               'placed_volume_ratio': placed['volume_mm3'] / order['volume_mm3'],
+               'placed_mass_ratio': placed['mass_kg'] / order['mass_kg']}
+    return {**out, 'completed': completed, 'stable_complete': stable_complete,
+            'diagnostics': {
+                'loading': loading, 'inherited': inherited, 'new_commits': new,
+                'inherited_stable_evidenced': inherited_stable, 'new_stable_commits': stable_commits,
+                'fixed_container_utilization': placed['volume_mm3'] / (area * state['container']['max_height_mm']),
+                'actual_height_mm': height, 'envelope_utilization': placed['volume_mm3'] / (area * height) if height else 'NA',
+                'phase': cp['phase'], 'arrival_cursor': cp['cursor'], 'decision_index': cp['decision'],
+                'selected_actions': selected,
+                'first_step_monitor_results': sum(e['decision_id'] == ex['job_id'] + '_D0000' for e, _ in monitors),
+                'suffix_monitor_results': sum(e['decision_id'] != ex['job_id'] + '_D0000' for e, _ in monitors),
+                'monitor_statuses': {s: counts[s] for s in ('STABLE','UNSTABLE','UNASSESSABLE','ERROR','DISABLED')},
+                'assessable_coverage': (counts['STABLE'] + counts['UNSTABLE']) / selected if selected else 'NA',
+                'monitor_stop_reasons': [e.get('reason') or m['status'] for e, m in monitors
+                                         if m['status'] in ('UNASSESSABLE', 'ERROR')],
+                'first_predicted_instability_progress': {
+                    'committed_items': len(instability['before']['placed_items']),
+                    'committed_item_ratio': len(instability['before']['placed_items']) / order['items'],
+                    'decision_id': instability['decision_id'],
+                } if instability else 'NA',
+            }, 'cost': _cost(summary, events, saved['requests'])}
+
+
+def _sign(value, tolerance):
+    if value == UNKNOWN or abs(value) <= tolerance:
+        return 0
+    return 1 if value > 0 else -1
+
+
+def _pair(repeat, a, b):
+    valid = all(s['valid_strategy_result'] and type(s['stable_complete']) is bool for s in (a, b))
+    result = {'repeat_slot': repeat, 'slots': [a['slot'], b['slot']], 'valid': valid,
+              'categories': [a['category'], b['category']]}
+    if not valid:
+        return {**result, 'delta_b_minus_a': UNKNOWN, 'delta_superset_a_minus_b': UNKNOWN,
+                'primary_outcome': UNKNOWN, 'secondary_pareto': UNKNOWN}
+
+    def vector(row):
+        diag = row['diagnostics']
+        return {**diag['loading'], 'stable_complete': int(row['stable_complete']),
+                **{k: diag[k] for k in ('actual_height_mm', 'envelope_utilization', 'fixed_container_utilization')}}
+
+    va, vb = vector(a), vector(b)
+    delta = {k: vb[k] - v if type(v) in (int, float) and type(vb[k]) in (int, float) else UNKNOWN
+             for k, v in va.items()}
+    tier = delta['stable_complete']
+    primary = tier or _sign(delta['placed_volume_ratio'], TOLERANCE['ratio'])
+    units = {'stable_complete': 'items', 'placed_items': 'items', 'placed_mass_kg': 'mass_kg',
+             'actual_height_mm': 'height_mm'}
+    equivalence = {k: abs(value) <= TOLERANCE[units.get(k, 'ratio')] if value != UNKNOWN else UNKNOWN
+                   for k, value in delta.items() if k != 'placed_volume_mm3'}
+    signs = {_sign(delta[k], TOLERANCE[units.get(k, 'ratio')]) * direction
+             for k, direction in SECONDARY.items()} - {0}
+    return {**result, 'delta_b_minus_a': delta,
+            'delta_superset_a_minus_b': {k: -v if v != UNKNOWN else UNKNOWN for k, v in delta.items()},
+            'primary_outcome': {1: 'B', -1: 'A', 0: 'EQUIVALENT'}[primary],
+            'equivalent_within_tolerance': equivalence,
+            'secondary_pareto': ('NA' if tier else
+                                 {frozenset(): 'EQUIVALENT', frozenset({1}): 'B', frozenset({-1}): 'A',
+                                  frozenset({1, -1}): 'TRADE_OFF'}[frozenset(signs)])}
+
+
+def _adapt(schedule, batch, saved):
+    """Project validated snapshots. Validation and storage access belong to the reader."""
+    task = schedule['executions'][0]['task']
+    order = _totals(task['items'], lambda item: item['dimensions_mm'].values())
+    driver.need(order['items'] == 19 and order['volume_mm3'] > 0 and order['mass_kg'] > 0,
+                'd1_whole_order')
+    slots = [_slot(ex, row, snapshot, order) for ex, row, snapshot in
+             zip(schedule['executions'], batch['slots'], saved, strict=True)]
+    a1, b1, b2, a2 = slots
+    pairs = [_pair('R1', a1, b1), _pair('R2', a2, b2)]
+    keys = ('stable_complete', 'placed_volume_ratio')
+    valid_deltas = [row['delta_b_minus_a'] for row in pairs if row['valid']]
+    ranges = {key: [min(x[key] for x in valid_deltas), max(x[key] for x in valid_deltas)]
+              for key in keys} if valid_deltas else UNKNOWN
+    return {'version': VERSION, 'scope': driver.SCOPE, 'task_id': task['task_id'],
+            'task_digest': digest(task), 'schedule_digest': digest(schedule),
+            'batch_result_digest': digest(batch), 'batch_status': batch['status'],
+            'cancellation_digest': batch['cancellation_digest'], 'whole_order': order,
+            'planned_slots': 4, 'slots': slots, 'planned_pairs': 2, 'valid_pairs': len(valid_deltas),
+            'pairs': pairs, 'range_delta_b_minus_a': ranges,
+            'range_delta_superset_a_minus_b': {k: [-hi, -lo] for k, (lo, hi) in ranges.items()}
+            if valid_deltas else UNKNOWN, 'tolerances': dict(TOLERANCE),
+            'real_calls_authorized': 0, 'real_calls': 0, 'formal_metrics': 'NOT_RUN', 'research_result': 'NOT_RUN'}
+
+
+def read_metrics_v1(schedule_root, *, evidence_root):
+    """Read a persisted constructed schedule under the existing batch/ledger locks."""
+    root = Path(schedule_root).resolve()
+    with (root / '.writer.lock').open('rb') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        schedule = driver.read(root / 'schedule.json')
+        driver.need(Path(schedule['storage_root']) == root, 'd1_schedule_root')
+        driver.validate_schedule(schedule, evidence_root=evidence_root)
+        # The legacy ledger obtains its lock in append mode. Require existing
+        # lock files so analysis never creates them in the evidence root.
+        driver.need(all((Path(ex['storage_root']) / 'ledger/.writer.lock').is_file()
+                        for ex in schedule['executions']), 'd1_missing_ledger_lock')
+        batch = driver.batch_result(schedule)
+        saved = [driver.validate_saved(ex) for ex in schedule['executions']]
+        return _adapt(schedule, batch, saved)

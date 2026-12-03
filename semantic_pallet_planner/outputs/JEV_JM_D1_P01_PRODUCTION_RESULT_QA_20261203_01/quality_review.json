@@ -1,0 +1,76 @@
+{
+  "version": "jev_jm_d1_production_results_independent_quality_review_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "reviewed_head": "75feff08f584b78eca5ee8c0973199e1decb6342",
+  "shared_head": "368fec3c48d89b18d761e69150de67a69cc7a7b0",
+  "qa_real_calls": 0,
+  "qa_real_calls_authorized": 0,
+  "historical_run_authorized": 68,
+  "historical_confirmed_network_attempts": 16,
+  "stop": true,
+  "engineering_status": "PASS_FIXED_P01_BATCH__PARTIAL_PORTABLE_ARCHIVE_CLI",
+  "evidence_readiness": "READY_FIXED_P01_ARCHIVE_FOR_OFFLINE_ANALYSIS",
+  "research_result": "A_HIGHER_VOLUME_IN_BOTH_REGISTERED_EXPOSED_P01_PAIRS",
+  "next_stage_admission": "READY",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "design": "jm_d1_paired_design_v1 §4–8",
+  "four_layers": {
+    "reported": "four slots COMPLETE, 16 confirmed network attempts, two valid pairs",
+    "source": "explicit production route, permits and validated journals; summarize expects original live root and freeze identity",
+    "archive": "READY and launch bound to all permits; 258+19+19 manifest entries; 124 checkpoint rows, 68 request journal rows; 16 raw HTTP 200 responses and timing records",
+    "independent": "verified manifests and source bytes, recomputed primary outcome, repo response parser and complete metric projection; native archive summarize failed with missing lock"
+  },
+  "counts": {
+    "slots": 4,
+    "valid_pairs": 2,
+    "unknown_sends": 0,
+    "placed_items": [
+      8,
+      4,
+      4,
+      8
+    ],
+    "network_attempts": [
+      6,
+      2,
+      2,
+      6
+    ],
+    "a_minus_b_volume_ratio": [
+      0.2502442556447559,
+      0.2502442556447559
+    ]
+  },
+  "criteria": {
+    "frozen_contract": "PASS",
+    "fixed_batch_execution": "PASS",
+    "formal_metrics": "PASS",
+    "portable_archive_cli": "FAIL",
+    "local_qualification_pytest": "NOT_RUN"
+  },
+  "issues": [
+    {
+      "id": "D1-PROD-QA-01",
+      "severity": "medium",
+      "blocks": [
+        "portable native archive CLI"
+      ],
+      "does_not_block": [
+        "fixed batch archive-based offline analysis"
+      ],
+      "source": "packaging_d1_production.py:58,380,646",
+      "finding": "missing writer lock on a Git checkout; runtime hashes bind live checkout HEAD and root",
+      "remediation": "separate read-only archived-result reader retaining original hashes and preserving original resume guard"
+    }
+  ],
+  "limits": [
+    "no model credential read, order execution, solver, replay or new send",
+    "same-commit recording of READY and batch archive cannot independently establish signer or timestamp",
+    "pytest missing in NBU"
+  ]
+}

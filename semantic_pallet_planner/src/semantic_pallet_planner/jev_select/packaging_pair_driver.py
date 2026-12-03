@@ -686,6 +686,24 @@ def _cancellation(schedule, *, summary=None):
     return value
 
 
+def _not_run_slot(ex):
+    return {'slot':ex['slot'],'allocation_id':ex['allocation_id'],
+        'status':'NOT_RUN','reason':None,'technical_stop':False,
+        'proposed_max_sends':17,'inherited_commits':1,'new_commits':0,'real_calls':0,
+        'send_quota_used':0,'confirmed_test_double_calls':0,'test_double_calls':0,
+        'unknown_send_count':0,'unconfirmed_send_count':0}
+
+
+def _matches_saved_prefix(claimed, current, executions):
+    if claimed == current:
+        return True
+    # The driver writes progress summaries at slot boundaries. An older one
+    # contains exact finished rows, followed by the untouched slot baselines.
+    unstarted = [_not_run_slot(ex) for ex in executions]
+    finished = next(i for i, row in enumerate(current) if row['status'] != 'TERMINATED')
+    return any(claimed == current[:i] + unstarted[i:] for i in range(finished + 1))
+
+
 def batch_result(schedule):
     slots = []; stopped = False; unfinished = False
     summary = _saved_batch(schedule)
@@ -711,26 +729,28 @@ def batch_result(schedule):
         stopped = stopped or technical
         quota = sum(row['send_started'] for row in rows)
         confirmed = saved['confirmed_test_double_calls']; unconfirmed = quota-confirmed
-        cancelled = cancellation is not None and cancellation['slot'] == ex['slot']
-        slots.append({'slot':ex['slot'],'allocation_id':ex['allocation_id'],
-            'status':'STOP_TECHNICAL' if technical else 'CANCELLED' if cancelled else saved['status'],
-            'reason':'UNKNOWN_SEND' if unknown else 'CANCELLED' if cancelled else reason,'technical_stop':technical,
-            'proposed_max_sends':17,'send_quota_used':quota,'confirmed_test_double_calls':confirmed,
-            'test_double_calls':'UNKNOWN' if unconfirmed else confirmed,
-            'unknown_send_count':sum(row['state'] in ('SENDING','UNKNOWN_SEND') for row in rows),
-            'unconfirmed_send_count':unconfirmed,
-            'inherited_commits':1,'new_commits':sum(e['event']=='PLACE' for e in cp['events']) + int(cp['phase']=='COMMITTED'),
-            'real_calls':0})
+        slots.append(dict(_not_run_slot(ex),
+            status='STOP_TECHNICAL' if technical else saved['status'],
+            reason='UNKNOWN_SEND' if unknown else reason,technical_stop=technical,
+            send_quota_used=quota,confirmed_test_double_calls=confirmed,
+            test_double_calls='UNKNOWN' if unconfirmed else confirmed,
+            unknown_send_count=sum(row['state'] in ('SENDING','UNKNOWN_SEND') for row in rows),
+            unconfirmed_send_count=unconfirmed,
+            new_commits=sum(e['event']=='PLACE' for e in cp['events']) + int(cp['phase']=='COMMITTED')))
     need(sum(row['send_quota_used'] for row in slots) <= 68, 'global_budget')
+    if cancellation is not None:
+        need(not stopped, 'cancellation_technical_conflict')
+        if summary is not None and summary['status'] == 'IN_PROGRESS':
+            need(_matches_saved_prefix(summary['slots'],slots,schedule['executions']),
+                 'cancellation_summary_conflict')
+        slots[SEQUENCE.index(cancellation['slot'])].update(status='CANCELLED',reason='CANCELLED')
     result = seal({'version':'jev_jm_pair_constructed_batch_v2','scope':SCOPE,'schedule_digest':digest(schedule),
         'status':'STOP_TECHNICAL' if stopped else 'CANCELLED' if cancellation else 'COMPLETE' if all(row['status']=='TERMINATED' for row in slots) else 'IN_PROGRESS',
         'cancellation_digest':digest(cancellation) if cancellation else None,
         'slots':slots,'planned_slots':4,'proposed_max_sends':68,'real_calls_authorized':0,'real_calls':0,
         'formal_metrics':'NOT_RUN','research_result':'NOT_RUN'})
-    if cancellation is not None:
-        need(not stopped, 'cancellation_technical_conflict')
-        if summary is not None and summary['status'] == 'CANCELLED':
-            need(result == summary, 'cancellation_summary_changed')
+    if cancellation is not None and summary is not None and summary['status'] == 'CANCELLED':
+        need(result == summary, 'cancellation_summary_changed')
     return result
 
 

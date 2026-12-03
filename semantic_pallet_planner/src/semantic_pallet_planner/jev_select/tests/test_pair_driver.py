@@ -589,6 +589,51 @@ def test_cancel_admission_rejects_missing_or_conflicting_evidence_before_any_wri
         assert cancel_counters(runtime,fake)==counts and selected==[]
 
 
+@pytest.mark.parametrize(('point','damage'),[
+    ('BEFORE_START','all_terminated'),
+    ('B_MONITORED','future_termination'),
+    ('B_MONITORED','future_commit'),
+    ('B_MONITORED','future_requests'),
+    ('B_MONITORED','wrong_finished_reason'),
+    ('B_MONITORED','rolled_back_finished_counts'),
+])
+def test_cancel_rejects_in_progress_summary_outside_saved_prefix(tmp_path,monkeypatch,point,damage):
+    runtime,s,fake,_,prior=cancel_case(tmp_path,point,monkeypatch)
+    root=Path(s['storage_root'])
+    if damage=='all_terminated':
+        for row in prior['slots']:
+            row.update(status='TERMINATED',reason='ALL_ITEMS_PLACED')
+    else:
+        active=prior['slots'][1]
+        assert active['status']=='RUNNING'
+        if damage=='future_termination':
+            active.update(status='TERMINATED',reason='STOP_NO_PHYSICAL_CANDIDATE',new_commits=1)
+        elif damage=='future_commit':
+            active['new_commits']+=1
+        elif damage=='future_requests':
+            active.update(send_quota_used=1,confirmed_test_double_calls=1,test_double_calls=1)
+        elif damage=='wrong_finished_reason':
+            prior['slots'][0]['reason']='ALL_ITEMS_PLACED'
+        else:
+            prior['slots'][0].update(send_quota_used=0,confirmed_test_double_calls=0,test_double_calls=0)
+        # Leave a legal journal tail ahead of its head. Refusal must precede repair.
+        location=root/'slots/B_R1'
+        write(location/'checkpoint_head.json',{'sequence':0,'digest':digest(read(location/'activation.json'))})
+        assert d.validate_saved(s['executions'][1])['head_repair'] is not None
+
+    write(root/'batch_state.json',d.seal(prior))
+    scene=disk_bytes(root)
+    counts=cancel_counters(runtime,fake)
+    selected=watch_selections(monkeypatch)
+    for _ in range(2):
+        with pytest.raises(JevSelectError,match='pair_cancellation_summary_conflict'):
+            d.batch_result(s)
+        with pytest.raises(JevSelectError,match='pair_cancellation_summary_conflict'):
+            run(s,runtime,fake)
+        assert disk_bytes(root)==scene
+        assert cancel_counters(runtime,fake)==counts and selected==[]
+
+
 @pytest.mark.parametrize('point',['BEFORE_START','B_MONITORED'])
 @pytest.mark.parametrize('summary',['missing','in_progress_rollback'])
 def test_cancel_authoritative_fact_recovers_same_point_and_never_dispatches(tmp_path,monkeypatch,point,summary):

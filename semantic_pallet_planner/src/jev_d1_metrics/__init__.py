@@ -29,8 +29,10 @@ def _latency_basis(transport):
     latency = transport.get('latency_s')
     if latency is None:
         return 'MISSING'
-    if transport.get('stage_timings'):
-        return 'SAVED_STAGE_TIMINGS'
+    stages = transport.get('stage_timings') or {}
+    # Each stage is bounded by the total, and stages can overlap.
+    if any(duration > latency for duration in stages.values()):
+        return 'TOTAL_SHORTER_THAN_STAGE'
     if transport.get('network_attempted') is True:
         return 'TIMED_NETWORK_ATTEMPT'
     if latency > 0:
@@ -40,6 +42,8 @@ def _latency_basis(transport):
     if (transport.get('status') == 'UNKNOWN_IN_FLIGHT' and transport.get('error') == 'UNKNOWN_SEND'
             and transport.get('network_attempted') is None):
         return 'UNKNOWN_SEND_PLACEHOLDER'
+    if stages:
+        return 'SAVED_ZERO_WITH_ZERO_STAGES'
     return 'ZERO_WITHOUT_MEASUREMENT_EVIDENCE'
 
 
@@ -58,7 +62,7 @@ def _cost(summary, events, requests):
                 failure = 'INVALID_RESPONSE'
         basis = _latency_basis(transport)
         raw_latency = transport.get('latency_s', UNKNOWN)
-        measured = basis in ('SAVED_STAGE_TIMINGS', 'TIMED_NETWORK_ATTEMPT', 'SAVED_NONZERO_LATENCY')
+        measured = basis in ('SAVED_ZERO_WITH_ZERO_STAGES', 'TIMED_NETWORK_ATTEMPT', 'SAVED_NONZERO_LATENCY')
         transport_samples.append({
             'attempt_id': row.get('attempt_id'), 'decision_id': row['decision_id'], 'state': state,
             'send_started': row['send_started'], 'failure_category': failure,

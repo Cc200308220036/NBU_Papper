@@ -161,10 +161,13 @@ def test_public_reader_validates_cancelled_root_without_writes(tmp_path, point):
 @pytest.mark.parametrize('mode,failures,unknowns,latency,basis,failure', [
     ('invalid_reply', 1, 0, .25, 'SAVED_NONZERO_LATENCY', 'INVALID_RESPONSE'),
     ('provider_failure', 1, 0, .25, 'SAVED_NONZERO_LATENCY', 'PROVIDER_FAILURE'),
-    ('measured_zero', 1, 0, 0, 'SAVED_STAGE_TIMINGS', 'PROVIDER_FAILURE'),
+    ('measured_zero', 1, 0, 0, 'SAVED_ZERO_WITH_ZERO_STAGES', 'PROVIDER_FAILURE'),
     ('unmeasured_zero', 1, 0, UNKNOWN, 'ZERO_WITHOUT_MEASUREMENT_EVIDENCE', 'PROVIDER_FAILURE'),
     ('unknown_send', 0, 1, UNKNOWN, 'UNKNOWN_SEND_PLACEHOLDER', None),
-    ('timed_unknown_send', 0, 1, .5, 'SAVED_STAGE_TIMINGS', None),
+    ('timed_unknown_send', 0, 1, .6, 'SAVED_NONZERO_LATENCY', None),
+    ('stage_only', 1, 0, UNKNOWN, 'TOTAL_SHORTER_THAN_STAGE', 'PROVIDER_FAILURE'),
+    ('stage_only_unknown', 0, 1, UNKNOWN, 'TOTAL_SHORTER_THAN_STAGE', None),
+    ('positive_total_shorter_than_stage', 1, 0, UNKNOWN, 'TOTAL_SHORTER_THAN_STAGE', 'PROVIDER_FAILURE'),
     ('unstable', 0, 0, None, None, None),
 ])
 def test_public_request_cost_evidence(tmp_path, mode, failures, unknowns, latency, basis, failure):
@@ -178,7 +181,14 @@ def test_public_request_cost_evidence(tmp_path, mode, failures, unknowns, latenc
             if mode == 'invalid_reply':
                 return outcome('OK', b'{}', http_status=200, latency_s=.25)
             if mode == 'timed_unknown_send':
-                return outcome('UNKNOWN_IN_FLIGHT', latency_s=.5, stage_timings={'response_read_s': .5})
+                return outcome('UNKNOWN_IN_FLIGHT', latency_s=.6,
+                               stage_timings={'response_read_s': .5, 'response_decode_s': .4})
+            if mode == 'stage_only':
+                return outcome('PROVIDER_FAILURE', stage_timings={'response_read_s': .5})
+            if mode == 'stage_only_unknown':
+                return outcome('UNKNOWN_IN_FLIGHT', stage_timings={'response_read_s': .5})
+            if mode == 'positive_total_shorter_than_stage':
+                return outcome('PROVIDER_FAILURE', latency_s=.25, stage_timings={'response_read_s': .5})
             if mode == 'provider_failure':
                 return outcome('PROVIDER_FAILURE', latency_s=.25)
             if mode == 'measured_zero':
@@ -226,6 +236,7 @@ def test_public_request_cost_evidence(tmp_path, mode, failures, unknowns, latenc
             assert sample['send_started'] is True
             assert (sample['attempt_id'], sample['transport_digest']) == (raw['attempt_id'], raw['transport_digest'])
             assert sample['raw_transport_latency_s'] == raw['transport']['latency_s']
+            assert sample['stage_timings_s'] == raw['transport'].get('stage_timings', UNKNOWN)
             assert sample['saved_transport_latency_s'] == latency and sample['latency_basis'] == basis
             assert sample['failure_category'] == failure
             if mode == 'invalid_reply':

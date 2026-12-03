@@ -95,7 +95,7 @@ def test_invalid_and_unrun_slots_keep_denominator(evidence, status, category):
 
 def test_cost_uses_samples_and_keeps_missing_facts_unknown(evidence):
     _, _, saved = evidence
-    saved[0]['requests'] = [{'state': 'SELECTION_SAVED', 'decision_id': 'fixture',
+    saved[0]['requests'] = [{'state': 'SELECTION_SAVED', 'decision_id': 'fixture', 'send_started': True,
                              'selection': {'usage': {'input_tokens': 10, 'output_tokens': 2}}}]
     a, b = _adapt(*evidence)['slots'][:2]
     assert a['cost']['usage'] == {'input_tokens': 10, 'output_tokens': 2}
@@ -103,6 +103,8 @@ def test_cost_uses_samples_and_keeps_missing_facts_unknown(evidence):
     assert a['cost']['raw_event_timings_s'][0]['samples']['decision_wall_s'] == .5
     assert a['cost']['monitor_duration_samples_s'][0]['duration_s'] == UNKNOWN
     assert b['cost']['usage'] == UNKNOWN
+    assert a['cost']['request_samples'][0]['latency_basis'] == 'MISSING'
+    assert a['cost']['request_samples'][0]['saved_transport_latency_s'] == UNKNOWN
 
 
 def test_tolerance_and_secondary_tradeoff(evidence):
@@ -154,3 +156,77 @@ def test_public_reader_validates_cancelled_root_without_writes(tmp_path, point):
         (batch_root/'cancellation.json').unlink()
         with pytest.raises(JevSelectError, match='pair_missing_cancellation'):
             read_metrics_v1(batch_root, evidence_root=ROOT)
+
+
+@pytest.mark.parametrize('mode,failures,unknowns,latency,basis,failure', [
+    ('invalid_reply', 1, 0, .25, 'SAVED_NONZERO_LATENCY', 'INVALID_RESPONSE'),
+    ('provider_failure', 1, 0, .25, 'SAVED_NONZERO_LATENCY', 'PROVIDER_FAILURE'),
+    ('measured_zero', 1, 0, 0, 'SAVED_STAGE_TIMINGS', 'PROVIDER_FAILURE'),
+    ('unmeasured_zero', 1, 0, UNKNOWN, 'ZERO_WITHOUT_MEASUREMENT_EVIDENCE', 'PROVIDER_FAILURE'),
+    ('unknown_send', 0, 1, UNKNOWN, 'UNKNOWN_SEND_PLACEHOLDER', None),
+    ('timed_unknown_send', 0, 1, .5, 'SAVED_STAGE_TIMINGS', None),
+    ('unstable', 0, 0, None, None, None),
+])
+def test_public_request_cost_evidence(tmp_path, mode, failures, unknowns, latency, basis, failure):
+    path = ROOT / 'semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_QA_20261202_01/recheck.py'
+    fixture = runpy.run_path(str(path))
+
+    class ResponseDouble(fixture['FakeTransport']):
+        def complete(self, body):
+            self.calls += 1
+            outcome = fixture['transport'].outcome
+            if mode == 'invalid_reply':
+                return outcome('OK', b'{}', http_status=200, latency_s=.25)
+            if mode == 'timed_unknown_send':
+                return outcome('UNKNOWN_IN_FLIGHT', latency_s=.5, stage_timings={'response_read_s': .5})
+            if mode == 'provider_failure':
+                return outcome('PROVIDER_FAILURE', latency_s=.25)
+            if mode == 'measured_zero':
+                return outcome('PROVIDER_FAILURE', latency_s=0, stage_timings={'response_read_s': 0})
+            return outcome('PROVIDER_FAILURE')
+
+    root = tmp_path / 'batch'
+    with ExitStack() as stack:
+        fixture['guards'](stack)
+        spec = {'status': 'UNSTABLE'} if mode == 'unstable' else {}
+        schedule, ports, fake = fixture['prepare'](root, choices=1, **spec)
+        if mode == 'unknown_send':
+            def cut(stage, row):
+                if stage == 'SENDING':
+                    raise fixture['Interrupted']()
+            fixture['interrupt'](lambda: fixture['run'](schedule, ports, fake, ledger_hook=cut))
+        elif mode != 'unstable':
+            fake = ResponseDouble()
+        fixture['run'](schedule, ports, fake)
+        if mode == 'unknown_send':
+            assert fake.calls == 0
+
+        counts = fixture['counts'](ports, fake)
+        before = {p: p.read_bytes() for p in root.rglob('*') if p.is_file()}
+        result = read_metrics_v1(root, evidence_root=ROOT)
+        assert result == read_metrics_v1(root, evidence_root=ROOT)
+        assert before == {p: p.read_bytes() for p in root.rglob('*') if p.is_file()}
+        assert fixture['counts'](ports, fake) == counts
+        assert result['planned_slots'] == 4 and result['planned_pairs'] == 2
+        assert result['whole_order']['items'] == 19
+        assert result['real_calls'] == result['real_calls_authorized'] == 0
+        cost = result['slots'][0]['cost']
+        assert cost['actual_cost_usd'] == UNKNOWN
+        assert cost['failed_requests'] == failures and cost['unknown_send_count'] == unknowns
+
+        if mode == 'unstable':
+            assert result['valid_pairs'] == 2
+            assert all(pair['valid'] for pair in result['pairs'])
+            assert cost['request_samples'] == []
+        else:
+            assert result['valid_pairs'] == 0 and cost['send_quota_used'] == 1
+            assert [slot['category'] for slot in result['slots']] == ['TECHNICAL_INVALID'] + ['NOT_RUN'] * 3
+            raw, = fixture['read'](root/'slots/A_R1/ledger/requests.json')['requests']
+            sample, = cost['request_samples']
+            assert sample['send_started'] is True
+            assert (sample['attempt_id'], sample['transport_digest']) == (raw['attempt_id'], raw['transport_digest'])
+            assert sample['raw_transport_latency_s'] == raw['transport']['latency_s']
+            assert sample['saved_transport_latency_s'] == latency and sample['latency_basis'] == basis
+            assert sample['failure_category'] == failure
+            if mode == 'invalid_reply':
+                assert sample['state'] == 'RESPONSE_SAVED' and sample['selection_status'] == 'invalid_response'

@@ -25,14 +25,47 @@ def _placed(items):
     return _totals(items, lambda item: item['oriented_size_mm'])
 
 
+def _latency_basis(transport):
+    latency = transport.get('latency_s')
+    if latency is None:
+        return 'MISSING'
+    if transport.get('stage_timings'):
+        return 'SAVED_STAGE_TIMINGS'
+    if transport.get('network_attempted') is True:
+        return 'TIMED_NETWORK_ATTEMPT'
+    if latency > 0:
+        return 'SAVED_NONZERO_LATENCY'
+    # The ledger synthesizes this outcome after an interrupted send or a
+    # transport exception. Its default zero is an audit detail.
+    if (transport.get('status') == 'UNKNOWN_IN_FLIGHT' and transport.get('error') == 'UNKNOWN_SEND'
+            and transport.get('network_attempted') is None):
+        return 'UNKNOWN_SEND_PLACEHOLDER'
+    return 'ZERO_WITHOUT_MEASUREMENT_EVIDENCE'
+
+
 def _cost(summary, events, requests):
     transport_samples = []
     for row in requests:
         transport = row.get('transport') or {}
         selection = row.get('selection') or {}
+        state = row['state']
+        selection_status = selection.get('status')
+        failure = None
+        if row['send_started'] and state not in ('INTENT', 'SENDING', 'UNKNOWN_SEND'):
+            if state == 'FAILED':
+                failure = 'PROVIDER_FAILURE'
+            elif selection_status == 'invalid_response':
+                failure = 'INVALID_RESPONSE'
+        basis = _latency_basis(transport)
+        raw_latency = transport.get('latency_s', UNKNOWN)
+        measured = basis in ('SAVED_STAGE_TIMINGS', 'TIMED_NETWORK_ATTEMPT', 'SAVED_NONZERO_LATENCY')
         transport_samples.append({
-            'decision_id': row['decision_id'], 'state': row['state'],
-            'saved_transport_latency_s': transport.get('latency_s', UNKNOWN),
+            'attempt_id': row.get('attempt_id'), 'decision_id': row['decision_id'], 'state': state,
+            'send_started': row['send_started'], 'failure_category': failure,
+            'selection_status': selection_status, 'transport_status': transport.get('status'),
+            'transport_digest': row.get('transport_digest'),
+            'saved_transport_latency_s': raw_latency if measured else UNKNOWN,
+            'raw_transport_latency_s': raw_latency, 'latency_basis': basis,
             'network_attempted': transport.get('network_attempted', UNKNOWN),
             'stage_timings_s': transport.get('stage_timings', UNKNOWN),
             'usage': selection.get('usage') or UNKNOWN,
@@ -41,7 +74,7 @@ def _cost(summary, events, requests):
     return {
         **{key: summary[key] for key in ('real_calls', 'send_quota_used', 'test_double_calls',
            'confirmed_test_double_calls', 'unknown_send_count', 'unconfirmed_send_count')},
-        'failed_requests': sum(row['state'] == 'FAILED' for row in requests),
+        'failed_requests': sum(sample['failure_category'] is not None for sample in transport_samples),
         'singleton_actions': sum((e.get('selection') or {}).get('status') == 'singleton' for e in events),
         'request_samples': transport_samples,
         'usage': ({k: sum(row[k] for row in usage) for k in ('input_tokens', 'output_tokens')}

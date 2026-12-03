@@ -1,0 +1,71 @@
+{
+  "version": "jev_jm_d1_latency_fix_independent_admission_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "qa/jm-d1-offline-metrics-20261203",
+  "upstream": "origin/dev/jev-select",
+  "shared_head": "368fec3c48d89b18d761e69150de67a69cc7a7b0",
+  "parent_head": "709509dfecf10e04217b459c57d3b4dea453c580",
+  "reviewed_head": "cdc916d7a2bee890bf1b7a2330691f2331ec8b7f",
+  "github_live_head_at_entry": "cdc916d7a2bee890bf1b7a2330691f2331ec8b7f",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "stop": true,
+  "target": "D1 离线适配完成后的真实执行准入",
+  "status": "NOT_READY",
+  "offline_acceptance": "PASS",
+  "execution_admission": "NOT_READY",
+  "prerequisites": [
+    {
+      "id": "D1-MET-QA-01",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "invalid_reply.log",
+        "provider_failure.log",
+        "unknown_send.log"
+      ]
+    },
+    {
+      "id": "D1-MET-QA-02",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "stage_only.log",
+        "stage_only_unknown.log",
+        "measured_zero.log",
+        "consistent_timed_unknown.log",
+        "unmeasured_zero.log",
+        "unknown_send.log",
+        "evidence.log"
+      ]
+    },
+    {
+      "id": "D1 §6、§7 第 5 项",
+      "status": "PASS",
+      "evidence": [
+        "projection.log",
+        "b_committed.log",
+        "unstable.log"
+      ]
+    },
+    {
+      "id": "真实执行身份及明确四槽许可",
+      "status": "NOT_RUN",
+      "separate_gate": true
+    }
+  ],
+  "allowed": [
+    "未来执行材料的只读核对"
+  ],
+  "release_condition": "另行独立验收生产、服务和求解身份及显式四槽许可",
+  "out_of_scope": [
+    "生产",
+    "真实发送",
+    "正式指标",
+    "GP6"
+  ],
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED"
+}

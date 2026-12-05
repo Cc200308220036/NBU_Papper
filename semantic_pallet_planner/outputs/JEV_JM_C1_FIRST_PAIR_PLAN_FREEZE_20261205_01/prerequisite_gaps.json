@@ -1,0 +1,101 @@
+{
+  "version": "jm_d1_c1_prerequisite_gaps_v1",
+  "plan": {
+    "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_FREEZE_20261205_01/four_slot_plan.json",
+    "sha256": "3619f14a2eb05d9175c5ad14c641727debafcab71ade1680766e4a8ddc9f33d1",
+    "pointer": ""
+  },
+  "execution_admission": "NOT_READY",
+  "GP6": "PAUSED",
+  "real_calls_authorized": 0,
+  "gaps": [
+    {
+      "id": "C1-G01",
+      "requirement": "离线方案独立复核",
+      "status": "PENDING",
+      "current_evidence": "已封存首对、两配对和四槽候选方案。",
+      "release_condition": "独立 QA 核对原件、各指针、槽隔离、主终点、额度和停止规则。"
+    },
+    {
+      "id": "C1-G02",
+      "requirement": "C1 生产协议/路由与完整配置",
+      "status": "PENDING",
+      "current_evidence": "现有 jev_jm_c1_prefix_import_v1 为离线 Schema，仅双 SELECTED；旧 P01 生产协议为历史。",
+      "release_condition": "独立版本化 C1 execution/route，绑定源码、配置、数据、策略、物理及监测身份并通过生产预检与拒绝验证。"
+    },
+    {
+      "id": "C1-G03",
+      "requirement": "四槽执行件、隔离账本和恢复停批",
+      "status": "NOT_RUN",
+      "current_evidence": "只预留四槽 job、decision、request、作业根和账本。",
+      "release_condition": "构造逐槽不可变起点与绑定，独立验证空新账本、固定首步零发送、精确监测提交、恢复及 UNKNOWN_SEND/取消停批。"
+    },
+    {
+      "id": "C1-G04",
+      "requirement": "QA-C1-01 操作端身份与新封包回读",
+      "status": "PENDING",
+      "current_evidence": "开发原封包异环境拒绝；独立 QA 在其本机新构造双 SELECTED 后跨进程回读通过。",
+      "release_condition": "在指定操作环境封存新包的源码、配置、策略、监测及依赖/环境指纹，针对新封包做同身份跨进程回读及环境变化拒绝验证。保留旧封包、原摘要和独立复验摘要。"
+    },
+    {
+      "id": "C1-G05",
+      "requirement": "生产依赖与运维环境",
+      "status": "PENDING",
+      "current_evidence": "历史依赖仅为归档声明，QA 环境仅对应其离线复验。",
+      "release_condition": "登记操作端平台、Python 版本与解释器路径、NumPy 版本及核心二进制 SHA、jsonschema、SciPy 版本与求解相关 Python/HiGHS 核心摘要、HiGHS 版本及完整依赖摘要，核对生产配置/监测身份。"
+    },
+    {
+      "id": "C1-G06",
+      "requirement": "服务与模型协议",
+      "status": "UNKNOWN",
+      "current_evidence": "拟沿登记的 Jev 模型标识、请求结构和超时；当前生产服务版本及种子行为未知。",
+      "release_condition": "通过获授权后的官方协议与操作环境记录核实服务身份、请求/响应契约、模型参数和已知限制，保存官方链接与查验日期。"
+    },
+    {
+      "id": "C1-G07",
+      "requirement": "用户授权、批次额度和逐槽许可",
+      "status": "PENDING",
+      "current_evidence": "真实授权 0，许可签发 0，当前无可执行额度。",
+      "release_condition": "生产和操作端独立验收后，另取得用户对确切范围的显式授权，独立签发绑定四槽身份和额度的新许可。"
+    },
+    {
+      "id": "C1-G08",
+      "requirement": "C1 指标接入与真实结果",
+      "status": "NOT_RUN",
+      "current_evidence": "旧 D1 指标适配固定 19 件且额外输出 A−B 的包含方向；此处 18 件、B 严格包含，四槽及两配对 NOT_RUN。",
+      "release_condition": "另行验证继承三次稳定、整单18件分母、B 减 A 的包含方向和新账本指标，正式结果基于新授权四槽的封存实际记录。"
+    }
+  ],
+  "producer_archive": {
+    "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_STARTUP_VALIDATION_20261205_01/startup_material.json",
+    "sha256": "865f0ff09b09c0ba0abfd8bf2be294b5f032f6d1437a0aad8c47133a2384aa9d",
+    "pointer": ""
+  },
+  "qa_unchanged_archive_rejection": {
+    "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_INDEPENDENT_QA_20261205_01/startup_recheck.json",
+    "sha256": "c12391e0e4df7b4bf079c612a67d014b41949b3dbd0ab8061f6b678ead388981",
+    "pointer": "/archived_cli"
+  },
+  "qa_local_prepare": {
+    "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_INDEPENDENT_QA_20261205_01/startup_recheck.json",
+    "sha256": "c12391e0e4df7b4bf079c612a67d014b41949b3dbd0ab8061f6b678ead388981",
+    "pointer": "/new_local_prepare"
+  },
+  "qa_local_readback": {
+    "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_INDEPENDENT_QA_20261205_01/startup_recheck.json",
+    "sha256": "c12391e0e4df7b4bf079c612a67d014b41949b3dbd0ab8061f6b678ead388981",
+    "pointer": "/new_local_readback"
+  },
+  "qa_local_environment": {
+    "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_INDEPENDENT_QA_20261205_01/startup_recheck.json",
+    "sha256": "c12391e0e4df7b4bf079c612a67d014b41949b3dbd0ab8061f6b678ead388981",
+    "pointer": "/environment"
+  },
+  "qa_identity_boundary": {
+    "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_INDEPENDENT_QA_20261205_01/startup_recheck.json",
+    "sha256": "c12391e0e4df7b4bf079c612a67d014b41949b3dbd0ab8061f6b678ead388981",
+    "pointer": "/identity_boundary"
+  },
+  "same_development_environment_reproduction": "NOT_RUN",
+  "operator_recheck": "NOT_RUN"
+}

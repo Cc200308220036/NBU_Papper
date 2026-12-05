@@ -184,15 +184,15 @@ def _prefix_checkpoint(ex, *, observation_request_id=None):
     return build_saved_prefix_checkpoint(ex, observation_request_id=observation_request_id)
 
 
-def build_saved_prefix_checkpoint(ex, *, observation_request_id=None):
+def build_saved_prefix_checkpoint(ex, *, observation_request_id=None, decision=0):
     """Import full saved state; no inherited event is a new submission."""
-    m = ex['material']; state = copy.deepcopy(m['retained']['state']); did = ex['job_id']+'_D0000'
+    m = ex['material']; state = copy.deepcopy(m['retained']['state']); did = f"{ex['job_id']}_D{decision:04d}"
     cursor = m['retained']['arrival_cursor']
     need(type(cursor) is int and 0 <= cursor <= len(ex['task']['arrival_order'])
          and cursor == state['arrival_count']
          and state['arrived_ids'] == ex['task']['arrival_order'][:cursor], 'prefix_cursor')
     public = {key:copy.deepcopy(m['retained'][key]) for key in ('observation','bundle','context')}
-    req_id = observation_request_id or ex['job_id']+'_Q0000'
+    req_id = observation_request_id or f"{ex['job_id']}_Q{decision:04d}"
     public['observation']['request_id'] = req_id
     ctx = public['context']; ctx['local_binding'].update(job_id=ex['job_id'],decision_id=did,
         request_id=req_id,config_digest=digest(ex['config']),runtime_identity=copy.deepcopy(ex['config']['runtime_identity']))
@@ -211,7 +211,7 @@ def build_saved_prefix_checkpoint(ex, *, observation_request_id=None):
     return seal({'version':'jev_checkpoint_v13','job_id':ex['job_id'],'method':'jev_no_memory',
         'task_digest':digest(ex['task']),'config_digest':digest(ex['config']),
         'runtime_identity':copy.deepcopy(ex['config']['runtime_identity']),'state':state,'cursor':cursor,
-        'decision':0,'events':[],'reason':None,'phase':'SELECTED','pending_event':event})
+        'decision':decision,'events':[],'reason':None,'phase':'SELECTED','pending_event':event})
 
 
 def validate_constructed_monitor(row,state,candidate,event,config,*,require_stable=False):
@@ -297,12 +297,12 @@ def validate_checkpoint(cp,ex):
                          validate_constructed_monitor)
 
 
-def _validate_checkpoint(cp,ex,initial,resolve_choice,validate_monitor):
+def _validate_checkpoint(cp,ex,initial,resolve_choice,validate_monitor,*,remote_source='jev'):
     # Cache only independently hashed, already validated content, not caller
     # supplied digests. All disk chains, heads and ledger links are still read
     # and checked. Original evidence and CURRENT identity are rechecked at each
     # batch admission. Resealed changes get a different key and full validation.
-    cache_key = (digest(cp),digest(ex))
+    cache_key = (digest(cp),digest(ex),remote_source)
     if cache_key in _CHECKED_CHECKPOINTS:
         return
     from .packaging_jev_v13 import validate_saved_arrival, validate_saved_place
@@ -313,7 +313,8 @@ def _validate_checkpoint(cp,ex,initial,resolve_choice,validate_monitor):
     need(cp['job_id'] == ex['job_id'] and cp['task_digest'] == digest(ex['task'])
          and cp['config_digest'] == digest(ex['config']) and cp['runtime_identity'] == ex['config']['runtime_identity']
          and cp['method'] == 'jev_no_memory', 'checkpoint_identity')
-    first = initial(ex)['pending_event']; state = copy.deepcopy(first['before']); decision = 0
+    seed = initial(ex)
+    first = seed['pending_event']; state = copy.deepcopy(first['before']); decision = seed['decision']
     all_events = cp['events'] + ([cp['pending_event']] if cp['pending_event'] else [])
     for event in all_events:
         need(event['before'] == state, 'state_chain')
@@ -332,12 +333,12 @@ def _validate_checkpoint(cp,ex,initial,resolve_choice,validate_monitor):
                  context.data['local_binding']['decision_id'] == event['decision_id'], 'context_slot')
             need(context.data['model_state']['memories'] == [] and
                  (context.data['request_body'] is None or context.data['request_body']['state']['memories'] == []), 'memory_forbidden')
-            if decision == 0:
+            if decision == seed['decision']:
                 for key in ('before','observation','bundle','context','selection','proposed_action'):
                     need(event[key] == first[key], 'exact_first_action_or_pool')
             selected = event['selection']
-            if decision and selected is not None and ex['version'] != JM_PAIR_DRIVER_EXECUTION:
-                need(selected['source'] == ('singleton' if event['route'] == 'SINGLETON_BYPASS' else 'jev'),
+            if decision != seed['decision'] and selected is not None and ex['version'] != JM_PAIR_DRIVER_EXECUTION:
+                need(selected['source'] == ('singleton' if event['route'] == 'SINGLETON_BYPASS' else remote_source),
                      'production_selection_source')
             if selected is not None:
                 validate_schema('selection_result',selected)

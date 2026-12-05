@@ -337,10 +337,11 @@ def _run_episode_v2(task, selector, config, *, job_id, method, resume=None,
                 raise JevSelectError('pair_constructed_durable_resume_required')
             validate_checkpoint(resume,training_fork)
         elif jm_d1:
-            from .packaging_d1_production import validate_route
+            from importlib import import_module
             if expected_events is not None or resume is None or not callable(on_checkpoint):
                 raise JevSelectError('d1_durable_resume_required')
-            validate_route(training_fork,task,config,job_id,method,selector,resume)
+            route_module = import_module('.' + JM_D1_PROTOCOLS[training_fork['version']], __package__)
+            route_module.validate_route(training_fork,task,config,job_id,method,selector,resume)
         elif jm_v13:
             from .packaging_jev_v13 import validate_route, validate_saved_checkpoint
             if expected_events is not None or resume is None or not callable(on_checkpoint):

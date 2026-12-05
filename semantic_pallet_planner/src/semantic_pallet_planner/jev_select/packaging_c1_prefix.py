@@ -217,10 +217,8 @@ def _startup(role, candidate_id, state, event, cursor, task, config, import_id):
     return cp
 
 
-def import_prefix(root, namespace):
-    """Build sealed offline startup evidence for exactly the registered A/B pair."""
-    _need(isinstance(namespace, str) and 0 < len(namespace) <= 80
-          and namespace.isascii() and all(c.isalnum() or c in "-_" for c in namespace), "namespace")
+def load_saved_prefix(root):
+    """Validate and return the pinned C1 task, original decision and inherited receipts."""
     raw_registration = REGISTRATION.read_bytes()
     registration = archive.strict_load(raw_registration)
     _need(registration["version"] == "jm_c1_first_pair_registration_v1", "registration_version")
@@ -231,10 +229,17 @@ def import_prefix(root, namespace):
     ex = activation["execution"]
     task_ref, state, event = _target(originals, ex, cp, registration, chain)
     inherited = _inherited(activation, journal, cp, registration["files"])
+    return registration, archive.sha(raw_registration), path, ex, cp, task_ref, state, event, inherited
+
+
+def import_prefix(root, namespace):
+    """Build sealed offline startup evidence for exactly the registered A/B pair."""
+    _need(isinstance(namespace, str) and 0 < len(namespace) <= 80
+          and namespace.isascii() and all(c.isalnum() or c in "-_" for c in namespace), "namespace")
+    registration, registration_digest, path, ex, cp, task_ref, state, event, inherited = load_saved_prefix(root)
     config = v13.load_config(data_identity=ex["config"]["runtime_identity"]["data_identity"],
                             task_digest=cp["task_digest"])
     v13.preflight(config)
-    registration_digest = archive.sha(raw_registration)
     import_id = "JM_C1_OFFLINE_" + digest([registration_digest, namespace, config])[:24]
     starts = {role: _startup(role, candidate_id, state, event, cp["cursor"], ex["task"], config, import_id)
               for role, candidate_id in registration["candidates"].items()}

@@ -131,11 +131,13 @@ def _checkpoint(cp, ex):
 class Journal:
     """Digest chain with an atomic head and at most one unindexed durable append."""
 
-    def __init__(self, path, owner, kind, validate):
+    def __init__(self, path, owner, kind, validate, *, make_record=record, check_record=checked):
         self.path = path
         self.owner = owner
         self.kind = kind
         self.validate = validate
+        self.make_record = make_record
+        self.check_record = check_record
 
     def read(self):
         previous = self.owner
@@ -145,7 +147,7 @@ class Journal:
             if path.name == 'head.json':
                 continue
             number = len(payloads)
-            row = checked('journal', _READ(path))
+            row = self.check_record('journal', _READ(path))
             require(path.name == f'{number:06}.json' and row['kind'] == self.kind
                     and row['owner'] == self.owner and row['sequence'] == number
                     and row['previous_digest'] == previous, 'journal_chain')
@@ -163,18 +165,18 @@ class Journal:
         previous = head['digest'] if head else self.owner
         path = self.path/f'{sequence:06}.json'
         require(not path.exists(), 'journal_overwrite')
-        row = record('journal', kind=self.kind, owner=self.owner, sequence=sequence,
-                     previous_digest=previous, payload=payload)
+        row = self.make_record('journal', kind=self.kind, owner=self.owner, sequence=sequence,
+                               previous_digest=previous, payload=payload)
         write(path, row)
         new_head = {'sequence': sequence, 'digest': digest(row)}
         write(self.path/'head.json', new_head)
         return new_head
 
 
-def _checkpoints(ex):
-    initial = _initial(ex)
+def _checkpoints(ex, *, make_initial=_initial, validate_checkpoint=_checkpoint, journal=Journal):
+    initial = make_initial(ex)
     def validate(before, after):
-        _checkpoint(after, ex)
+        validate_checkpoint(after, ex)
         if before is None:
             require(after == initial, 'prefix_changed')
             return
@@ -190,7 +192,7 @@ def _checkpoints(ex):
                         'incomplete_order_marked_complete')
             else:
                 require(after['events'][-1]['reason'] == after['reason'], 'termination_changed')
-    return Journal(Path(ex['storage_root'])/'checkpoints', digest(ex), 'checkpoint', validate)
+    return journal(Path(ex['storage_root'])/'checkpoints', digest(ex), 'checkpoint', validate)
 
 
 _REQUEST_STATES = {
@@ -202,10 +204,10 @@ _REQUEST_MUTABLE = {'state', 'history', 'send_started', 'transport', 'transport_
                     'selection', 'selection_digest'}
 
 
-def _validate_request_stage(before, after):
+def _validate_request_stage(before, after, *, ledger_version='jev_jm_d1_production_requests_v1', max_sends=17):
     fields = {'version', 'max_sends', 'requests', 'record_digest'}
-    require(set(after) == fields and after['version'] == ProductionLedger.ledger_version
-            and after['max_sends'] == 17 and len(after['requests']) <= 17, 'ledger_shape')
+    require(set(after) == fields and after['version'] == ledger_version
+            and after['max_sends'] == max_sends and len(after['requests']) <= max_sends, 'ledger_shape')
     pair.sealed(after)
     rows = after['requests']
     if before is None:
@@ -228,24 +230,38 @@ def _validate_request_stage(before, after):
 class ProductionLedger(RequestLedger):
     context_version = 'jev_decision_context_v13'
     ledger_version = 'jev_jm_d1_production_requests_v1'
+    max_sends = 17
+    origin = 'jev'
+    anchor_name = 'permit.json'
+    anchor = staticmethod(permit)
+    authority = _AUTHORITY
+    checkpoints = staticmethod(_checkpoints)
+    make_record = staticmethod(record)
 
     def __init__(self, ex, *, hook=None):
         self.execution = ex
         self.root = Path(ex['storage_root'])/'ledger'
-        self.max_sends = 17
         self.hook = hook
-        self.journal = Journal(self.root/'requests', digest(permit(ex)), 'request', _validate_request_stage)
+        self.journal = self.request_journal(self.root, ex)
         self._load()
 
+    @classmethod
+    def request_journal(cls, root, ex):
+        from functools import partial
+        validate = partial(_validate_request_stage, ledger_version=cls.ledger_version, max_sends=cls.max_sends)
+        return cls.make_journal(root/'requests', digest(cls.anchor(ex)), 'request', validate)
+
+    make_journal = staticmethod(Journal)
+
     def _load(self):
-        require(_READ(self.root/'permit.json') == permit(self.execution), 'permit_slot')
+        require(_READ(self.root/self.anchor_name) == self.anchor(self.execution), 'permit_slot')
         self.data, self.head, self.needs_head_repair = self.journal.read()
         for i, row in enumerate(self.data['requests'], 1):
             self._decision(row['job_id'], row['decision_id'])
             identity = self.identity(DecisionContext.from_dict(
                 _READ(self.root/'contexts'/f"{row['decision_id']}.json")), row['job_id'], row['decision_id'])
             require(set(row) == _REQUEST_MUTABLE | set(identity) | {'attempt_id','job_id','decision_id','origin','model'}
-                    and row['attempt_id'] == f'A{i:06d}' and row['origin'] == 'jev'
+                    and row['attempt_id'] == f'A{i:06d}' and row['origin'] == self.origin
                     and row['model'] == self.execution['config']['model']
                     and all(row[k] == v for k, v in identity.items()), 'request_slot')
             history = [e['state'] for e in row['history']]
@@ -255,6 +271,9 @@ class ProductionLedger(RequestLedger):
                     and (row['transport'] is None) == (state in ('INTENT', 'SENDING')), 'request_state')
             if row['transport'] is not None:
                 validate_outcome(row['transport'])
+                if self.origin == 'test_double':
+                    require(row['transport']['network_attempted'] is
+                            (None if state == 'UNKNOWN_SEND' else False), 'fixture_network_outcome')
                 expected = {'FAILED': 'PROVIDER_FAILURE', 'UNKNOWN_SEND': 'UNKNOWN_IN_FLIGHT'}.get(state, 'OK')
                 require(row['transport_digest'] == digest(row['transport'])
                         and row['transport']['status'] == expected, 'request_outcome')
@@ -286,7 +305,7 @@ class ProductionLedger(RequestLedger):
         return super().identity(context, job_id, decision_id)
 
     def admit_request(self, job_id, decision_id):
-        require(_AUTHORITY.get() == digest(self.execution), 'request_admission')
+        require(self.authority.get() == digest(self.execution), 'request_admission')
         require(not any(r['state'] in ('SENDING', 'UNKNOWN_SEND', 'FAILED') or
                         (r['selection'] and r['selection']['status'] != 'selected')
                         for r in self.data['requests']), 'request_after_technical_stop')
@@ -297,9 +316,9 @@ class ProductionLedger(RequestLedger):
 
     def request(self, context, job_id, decision_id, transport):
         self.identity(context, job_id, decision_id)
-        require(_AUTHORITY.get() == digest(self.execution), 'request_admission')
-        _transport_binding(self.execution, transport)
-        cp, _, _ = _checkpoints(self.execution).read()
+        require(self.authority.get() == digest(self.execution), 'request_admission')
+        self.bind_transport(self.execution, transport)
+        cp, _, _ = self.checkpoints(self.execution).read()
         require(cp['phase'] == 'DECISION_READY' and cp['pending_event']['context'] == context.data,
                 'request_without_saved_decision')
         path = self.root/'contexts'/f'{decision_id}.json'
@@ -309,21 +328,24 @@ class ProductionLedger(RequestLedger):
             write(path, context.data)
         return super().request(context, job_id, decision_id, _TimedTransport(transport, self, decision_id))
 
+    @staticmethod
+    def bind_transport(ex, transport):
+        _transport_binding(ex, transport)
+
 
 class _TimedTransport:
-    origin = 'jev'
-
     def __init__(self, transport, ledger, decision_id):
         self.transport, self.ledger, self.decision_id = transport, ledger, decision_id
+        self.origin = ledger.origin
 
     def complete(self, body):
         path = self.ledger.root/'timings'/f'{self.decision_id}.json'
         require(not path.exists(), 'request_timing_overwrite')
         started = time.perf_counter()
         value = self.transport.complete(body)
-        write(path, record('timing', owner=digest(permit(self.ledger.execution)), kind='request',
-                           subject=self.decision_id, duration_s=time.perf_counter()-started,
-                           observed_at=time.time(), outcome_digest=digest(value)))
+        write(path, self.ledger.make_record('timing', owner=digest(self.ledger.anchor(self.ledger.execution)),
+              kind='request', subject=self.decision_id, duration_s=time.perf_counter()-started,
+              observed_at=time.time(), outcome_digest=digest(value)))
         return value
 
 
@@ -387,21 +409,21 @@ def _schedule(root):
     return schedule
 
 
-def _timing(path, *, owner, kind, subject):
+def _timing(path, *, owner, kind, subject, check_record=checked):
     if not path.exists():
         return None
-    value = checked('timing', _READ(path))
+    value = check_record('timing', _READ(path))
     require((value['owner'], value['kind'], value['subject']) == (owner, kind, subject), 'timing_identity')
     return value
 
 
-def _saved(ex):
-    cp, head, repair = _checkpoints(ex).read()
-    ledger = ProductionLedger(ex)
+def _saved(ex, *, ledger_type=ProductionLedger, check_record=checked):
+    cp, head, repair = ledger_type.checkpoints(ex).read()
+    ledger = ledger_type(ex)
     rows = ledger.data['requests']
     slot_root = Path(ex['storage_root'])
-    started = _timing(slot_root/'start.json', owner=digest(ex), kind='slot_start', subject=ex['slot'])
-    ended = _timing(slot_root/'end.json', owner=digest(ex), kind='slot_end', subject=ex['slot'])
+    started = _timing(slot_root/'start.json', owner=digest(ex), kind='slot_start', subject=ex['slot'], check_record=check_record)
+    ended = _timing(slot_root/'end.json', owner=digest(ex), kind='slot_end', subject=ex['slot'], check_record=check_record)
     require(started is not None or (head['sequence'] == 0 and not rows and not ended), 'unstarted_progress')
     if started:
         require(started['duration_s'] is None and started['outcome_digest'] is None, 'slot_start_changed')
@@ -433,7 +455,7 @@ def _saved(ex):
     for path in (ledger.root/'timings').glob('*.json'):
         require(path.stem in by_id, 'orphan_request_timing')
         row = by_id[path.stem]
-        timing = _timing(path, owner=digest(permit(ex)), kind='request', subject=path.stem)
+        timing = _timing(path, owner=digest(ledger.anchor(ex)), kind='request', subject=path.stem, check_record=check_record)
         require(timing['duration_s'] is not None and timing['outcome_digest'] is not None
                 and row['send_started'] and (timing['outcome_digest'] == row['transport_digest']
                 or row['state'] in ('SENDING', 'UNKNOWN_SEND')), 'request_timing_outcome')
@@ -454,10 +476,10 @@ def _stoppoint(ex, saved):
             'request_digest': saved['ledger'].head['digest'], 'started': saved['started']}
 
 
-def _batch(root, schedule):
-    snapshots = [_saved(ex) for ex in schedule['executions']]
+def _batch(root, schedule, *, read_saved=_saved, check_record=checked):
+    snapshots = [read_saved(ex) for ex in schedule['executions']]
     path = root/'stop.json'
-    stop = checked('stop', _READ(path)) if path.exists() else None
+    stop = check_record('stop', _READ(path)) if path.exists() else None
     points = [_stoppoint(ex, saved) for ex, saved in zip(schedule['executions'], snapshots, strict=True)]
     witness = root/'stop_digest.json'
     if witness.exists():
@@ -493,9 +515,9 @@ def _batch(root, schedule):
                       'technical_stop': status == 'STOP_TECHNICAL', 'send_quota_used': sum(row['send_started'] for row in rows),
                       'real_calls': 'UNKNOWN' if unconfirmed else attempts,
                       'confirmed_network_attempts': attempts, 'unconfirmed_send_count': unconfirmed,
-                      'unknown_send_count': unknown, 'inherited_commits': 1,
+                      'unknown_send_count': unknown, 'inherited_commits': ex['material']['retained']['state']['placed_count'],
                       'new_commits': sum(e['event'] == 'PLACE' for e in cp['events']) + int(cp['phase'] == 'COMMITTED')})
-    require(sum(row['send_quota_used'] for row in slots) <= 68, 'global_budget')
+    require(sum(row['send_quota_used'] for row in slots) <= schedule['global_max_sends'], 'global_budget')
     statuses = {row['status'] for row in slots}
     status = next((s for s in ('STOP_TECHNICAL', 'CANCELLED') if s in statuses),
                   'COMPLETE' if statuses == {'TERMINATED'} else 'IN_PROGRESS')
@@ -511,23 +533,24 @@ def _review(path, schedule):
     return review
 
 
-def _stop(root, schedule, batch, slot, status, reason):
+def _stop(root, schedule, batch, slot, status, reason, *, make_record=record):
     require(not (root/'stop.json').exists(), 'stop_overwrite')
-    value = record('stop', schedule_digest=digest(schedule), slot=slot, status=status,
-                   reason=reason, points=batch['stop_points'])
+    value = make_record('stop', schedule_digest=digest(schedule), slot=slot, status=status,
+                        reason=reason, points=batch['stop_points'])
     write(root/'stop.json', value)
     write(root/'stop_digest.json', {'stop_digest': digest(value)})
 
 
-def _run_slot(ex, saved, transport, on_checkpoint, ledger_hook):
+def _run_slot(ex, saved, transport, on_checkpoint, ledger_hook, *, ledger_type=ProductionLedger,
+              validate_checkpoint=_checkpoint, make_record=record):
     from .episode import run_episode
     root = Path(ex['storage_root'])
-    journal = _checkpoints(ex)
+    journal = ledger_type.checkpoints(ex)
     cp, head = saved['checkpoint'], saved['head']
     started = saved['start']
     if started is None:
-        started = record('timing', owner=digest(ex), kind='slot_start', subject=ex['slot'],
-                         duration_s=None, observed_at=time.time(), outcome_digest=None)
+        started = make_record('timing', owner=digest(ex), kind='slot_start', subject=ex['slot'],
+                              duration_s=None, observed_at=time.time(), outcome_digest=None)
         write(root/'start.json', started)
         if on_checkpoint:
             on_checkpoint(ex['slot'], copy.deepcopy(cp))
@@ -536,28 +559,28 @@ def _run_slot(ex, saved, transport, on_checkpoint, ledger_hook):
         nonlocal cp, head
         if cp == after:
             return
-        _checkpoint(after, ex)
+        validate_checkpoint(after, ex)
         pair._transition(cp, after)
         head = journal.append(after, head)
         cp = after
         if on_checkpoint:
             on_checkpoint(ex['slot'], copy.deepcopy(cp))
 
-    ledger = ProductionLedger(ex, hook=ledger_hook)
+    ledger = ledger_type(ex, hook=ledger_hook)
     selector = PackagingRemoteSelector(ex['config'], ledger, ex['job_id'], transport)
     episode = run_episode(ex['task'], selector, ex['config'], job_id=ex['job_id'], method='jev_no_memory',
                           resume=cp, on_checkpoint=persist, training_fork=ex)
     write(root/'episode.json', episode)
-    _finish_slot(ex, started, episode['checkpoint'])
+    _finish_slot(ex, started, episode['checkpoint'], make_record=make_record)
 
 
-def _finish_slot(ex, started, cp):
+def _finish_slot(ex, started, cp, *, make_record=record):
     path = Path(ex['storage_root'])/'end.json'
     if not path.exists():
         now = time.time()
-        write(path, record('timing', owner=digest(ex), kind='slot_end', subject=ex['slot'],
-                           duration_s=max(0, now-started['observed_at']), observed_at=now,
-                           outcome_digest=digest(cp)))
+        write(path, make_record('timing', owner=digest(ex), kind='slot_end', subject=ex['slot'],
+                                duration_s=max(0, now-started['observed_at']), observed_at=now,
+                                outcome_digest=digest(cp)))
 
 
 def _recover_sending(ex, saved):

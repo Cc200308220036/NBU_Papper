@@ -117,7 +117,8 @@ def _production_samples(samples, requests, timings):
         if sample.get('network_attempted') is None:
             sample['network_attempted'] = UNKNOWN
         sample['total_request_s'] = timing['duration_s'] if timing else UNKNOWN
-        sample['total_request_source'] = 'perf_counter around JevTransport.complete' if timing else UNKNOWN
+        source = 'local Choice fixture' if row.get('origin') == 'test_double' else 'JevTransport.complete'
+        sample['total_request_source'] = f'perf_counter around {source}' if timing else UNKNOWN
         sample['actual_cost_usd'] = 0 if transport and transport['network_attempted'] is False else UNKNOWN
         sample['transport_stage_source'] = 'JevTransport' if transport and 'stage_timings' in transport else UNKNOWN
         if transport and transport['status'] == 'OK':
@@ -131,7 +132,7 @@ def _production_samples(samples, requests, timings):
                 pass
 
 
-def _slot(ex, summary, saved, order, *, production=False):
+def _slot(ex, summary, saved, order, *, production=False, c1=False):
     status = summary['status']
     category = STRATEGY.get(summary['reason'], 'TECHNICAL_INVALID') if status == 'TERMINATED' else {
         'STOP_TECHNICAL': 'TECHNICAL_INVALID', 'CANCELLED': 'CANCELLED',
@@ -164,6 +165,10 @@ def _slot(ex, summary, saved, order, *, production=False):
                                               'monitor_result_digest'))
         and inherited['items'] == len(inherited_ids)
     )
+    if c1:
+        proof_ids = [row['item_id'] for row in ex['material']['inherited_commits']]
+        inherited_stable = (proof_ids == [item['item_id'] for item in prefix['placed_items']]
+                            and len(inherited_ids) == inherited['items'] == summary['inherited_commits'] == 3)
     stable_commits = sum((e.get('monitor') or {}).get('status') == 'STABLE' for e in commits)
     stable_evidence = (inherited_stable and stable_commits == len(commits) == new['items']
                        == summary['new_commits'])
@@ -182,6 +187,7 @@ def _slot(ex, summary, saved, order, *, production=False):
                'placed_item_ratio': placed['items'] / order['items'],
                'placed_volume_ratio': placed['volume_mm3'] / order['volume_mm3'],
                'placed_mass_ratio': placed['mass_kg'] / order['mass_kg']}
+    first_decision_id = ex['first_decision_id'] if c1 else ex['job_id'] + '_D0000'
     return {**out, 'completed': completed, 'stable_complete': stable_complete,
             'diagnostics': {
                 'loading': loading, 'inherited': inherited, 'new_commits': new,
@@ -190,8 +196,8 @@ def _slot(ex, summary, saved, order, *, production=False):
                 'actual_height_mm': height, 'envelope_utilization': placed['volume_mm3'] / (area * height) if height else 'NA',
                 'phase': cp['phase'], 'arrival_cursor': cp['cursor'], 'decision_index': cp['decision'],
                 'selected_actions': selected,
-                'first_step_monitor_results': sum(e['decision_id'] == ex['job_id'] + '_D0000' for e, _ in monitors),
-                'suffix_monitor_results': sum(e['decision_id'] != ex['job_id'] + '_D0000' for e, _ in monitors),
+                'first_step_monitor_results': sum(e['decision_id'] == first_decision_id for e, _ in monitors),
+                'suffix_monitor_results': sum(e['decision_id'] != first_decision_id for e, _ in monitors),
                 'monitor_statuses': {s: counts[s] for s in ('STABLE','UNSTABLE','UNASSESSABLE','ERROR','DISABLED')},
                 'assessable_coverage': (counts['STABLE'] + counts['UNSTABLE']) / selected if selected else 'NA',
                 'monitor_stop_reasons': [e.get('reason') or m['status'] for e, m in monitors
@@ -210,12 +216,13 @@ def _sign(value, tolerance):
     return 1 if value > 0 else -1
 
 
-def _pair(repeat, a, b):
+def _pair(repeat, a, b, *, superset='A'):
     valid = all(s['valid_strategy_result'] and type(s['stable_complete']) is bool for s in (a, b))
     result = {'repeat_slot': repeat, 'slots': [a['slot'], b['slot']], 'valid': valid,
               'categories': [a['category'], b['category']]}
+    superset_key = 'delta_superset_a_minus_b' if superset == 'A' else 'delta_superset_b_minus_a'
     if not valid:
-        return {**result, 'delta_b_minus_a': UNKNOWN, 'delta_superset_a_minus_b': UNKNOWN,
+        return {**result, 'delta_b_minus_a': UNKNOWN, superset_key: UNKNOWN,
                 'primary_outcome': UNKNOWN, 'secondary_pareto': UNKNOWN}
 
     def vector(row):
@@ -235,7 +242,7 @@ def _pair(repeat, a, b):
     signs = {_sign(delta[k], TOLERANCE[units.get(k, 'ratio')]) * direction
              for k, direction in SECONDARY.items()} - {0}
     return {**result, 'delta_b_minus_a': delta,
-            'delta_superset_a_minus_b': {k: -v if v != UNKNOWN else UNKNOWN for k, v in delta.items()},
+            superset_key: {k: -v if v != UNKNOWN else UNKNOWN for k, v in delta.items()} if superset == 'A' else delta,
             'primary_outcome': {1: 'B', -1: 'A', 0: 'EQUIVALENT'}[primary],
             'equivalent_within_tolerance': equivalence,
             'secondary_pareto': ('NA' if tier else
@@ -243,28 +250,31 @@ def _pair(repeat, a, b):
                                   frozenset({1, -1}): 'TRADE_OFF'}[frozenset(signs)])}
 
 
-def _adapt(schedule, batch, saved, *, production=False):
+def _adapt(schedule, batch, saved, *, production=False, c1=False):
     """Project validated snapshots. Validation and storage access belong to the reader."""
     task = schedule['executions'][0]['task']
     order = _totals(task['items'], lambda item: item['dimensions_mm'].values())
-    driver.need(order['items'] == 19 and order['volume_mm3'] > 0 and order['mass_kg'] > 0,
+    driver.need(order['items'] == (18 if c1 else 19) and order['volume_mm3'] > 0 and order['mass_kg'] > 0,
                 'd1_whole_order')
-    slots = [_slot(ex, row, snapshot, order, production=production) for ex, row, snapshot in
+    slots = [_slot(ex, row, snapshot, order, production=production, c1=c1) for ex, row, snapshot in
              zip(schedule['executions'], batch['slots'], saved, strict=True)]
     a1, b1, b2, a2 = slots
-    pairs = [_pair('R1', a1, b1), _pair('R2', a2, b2)]
+    superset = 'B' if c1 else 'A'
+    pairs = [_pair('R1', a1, b1, superset=superset), _pair('R2', a2, b2, superset=superset)]
     keys = ('stable_complete', 'placed_volume_ratio')
     valid_deltas = [row['delta_b_minus_a'] for row in pairs if row['valid']]
     ranges = {key: [min(x[key] for x in valid_deltas), max(x[key] for x in valid_deltas)]
               for key in keys} if valid_deltas else UNKNOWN
+    superset_range = ({'range_delta_superset_b_minus_a': ranges} if c1 else
+                      {'range_delta_superset_a_minus_b': {k: [-hi, -lo] for k, (lo, hi) in ranges.items()}
+                       if valid_deltas else UNKNOWN})
     return {'version': VERSION, 'scope': driver.SCOPE, 'task_id': task['task_id'],
             'task_digest': digest(task), 'schedule_digest': digest(schedule),
             'batch_result_digest': digest(batch), 'batch_status': batch['status'],
             'cancellation_digest': batch['cancellation_digest'], 'whole_order': order,
             'planned_slots': 4, 'slots': slots, 'planned_pairs': 2, 'valid_pairs': len(valid_deltas),
             'pairs': pairs, 'range_delta_b_minus_a': ranges,
-            'range_delta_superset_a_minus_b': {k: [-hi, -lo] for k, (lo, hi) in ranges.items()}
-            if valid_deltas else UNKNOWN, 'tolerances': dict(TOLERANCE),
+            **superset_range, 'tolerances': dict(TOLERANCE),
             'real_calls_authorized': 0, 'real_calls': 0, 'formal_metrics': 'NOT_RUN', 'research_result': 'NOT_RUN'}
 
 
@@ -302,4 +312,29 @@ def read_production_metrics_v1(schedule_root):
                  formal_metrics='NOT_RUN' if not any(s['started'] for s in snapshots) else 'PRODUCTION_LEDGER',
                  research_result='REGISTERED_P01_ONLY' if value['valid_pairs'] == 2 else
                  ('NOT_RUN' if not any(s['started'] for s in snapshots) else 'INCOMPLETE'))
+    return value
+
+
+def read_c1_verification_metrics_v1(schedule_root):
+    """Read the C1 production journals in the zero-call verification scope."""
+    from semantic_pallet_planner.jev_select import packaging_c1_production as production
+    schedule, batch, snapshots = production.read_verification(schedule_root)
+    for saved in snapshots:
+        saved['prefix_import_s'] = schedule['prefix_import_s']
+    value = _adapt(schedule, batch, snapshots, production=True, c1=True)
+    for comparison in value['pairs']:
+        if comparison['valid']:
+            outcome = {'B': 'SUPPORTS_B', 'A': 'REVERSE', 'EQUIVALENT': 'NEUTRAL'}[comparison['primary_outcome']]
+        else:
+            categories = comparison['categories']
+            outcome = next((state for state in ('TECHNICAL_INVALID', 'CANCELLED') if state in categories),
+                           'NOT_RUN' if categories == ['NOT_RUN', 'NOT_RUN'] else 'INCOMPLETE')
+        comparison['verification_outcome'] = outcome
+    directions = [row['verification_outcome'] for row in value['pairs']]
+    value.update(version='jev_jm_c1_production_verification_metrics_v1', scope=production.SCOPE,
+                 superset_role='B', verification_direction=(
+                     'CONSISTENT_SUPPORT' if directions == ['SUPPORTS_B', 'SUPPORTS_B'] else
+                     'DIRECTION_CONFLICT' if set(directions) == {'SUPPORTS_B', 'REVERSE'} else
+                     'NO_CONSISTENT_SUPPORT' if value['valid_pairs'] == 2 else 'INCOMPLETE'),
+                 execution_admission='NOT_READY', permits_issued=0, GP6='PAUSED')
     return value

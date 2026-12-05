@@ -180,8 +180,17 @@ def initial_checkpoint(ex):
 
 
 def _prefix_checkpoint(ex, *, observation_request_id=None):
+    need(ex['material']['retained']['arrival_cursor'] == 4, 'prefix_cursor')
+    return build_saved_prefix_checkpoint(ex, observation_request_id=observation_request_id)
+
+
+def build_saved_prefix_checkpoint(ex, *, observation_request_id=None):
     """Import full saved state; no inherited event is a new submission."""
     m = ex['material']; state = copy.deepcopy(m['retained']['state']); did = ex['job_id']+'_D0000'
+    cursor = m['retained']['arrival_cursor']
+    need(type(cursor) is int and 0 <= cursor <= len(ex['task']['arrival_order'])
+         and cursor == state['arrival_count']
+         and state['arrived_ids'] == ex['task']['arrival_order'][:cursor], 'prefix_cursor')
     public = {key:copy.deepcopy(m['retained'][key]) for key in ('observation','bundle','context')}
     req_id = observation_request_id or ex['job_id']+'_Q0000'
     public['observation']['request_id'] = req_id
@@ -201,7 +210,7 @@ def _prefix_checkpoint(ex, *, observation_request_id=None):
         'reference_after':None,'business_after':None,'timings':{}}
     return seal({'version':'jev_checkpoint_v13','job_id':ex['job_id'],'method':'jev_no_memory',
         'task_digest':digest(ex['task']),'config_digest':digest(ex['config']),
-        'runtime_identity':copy.deepcopy(ex['config']['runtime_identity']),'state':state,'cursor':4,
+        'runtime_identity':copy.deepcopy(ex['config']['runtime_identity']),'state':state,'cursor':cursor,
         'decision':0,'events':[],'reason':None,'phase':'SELECTED','pending_event':event})
 
 

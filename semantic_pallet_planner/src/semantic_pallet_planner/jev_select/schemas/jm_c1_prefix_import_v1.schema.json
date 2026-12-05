@@ -1,0 +1,219 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_c1_prefix_import_v1"
+    },
+    "classification": {
+      "const": "NON_EXECUTABLE"
+    },
+    "execution_admission": {
+      "const": "NOT_READY"
+    },
+    "real_calls_authorized": {
+      "const": 0
+    },
+    "registration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "decision_id",
+        "stage",
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "preserved": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "placed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_ref": {
+          "$ref": "#/$defs/original"
+        },
+        "runtime_task_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "historical_runtime_identity_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "historical_event_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "cursor",
+        "placed_count",
+        "state_digest",
+        "task_ref",
+        "runtime_task_digest",
+        "historical_runtime_identity_digest",
+        "historical_event_digest"
+      ],
+      "additionalProperties": false
+    },
+    "startup_config_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "inherited_commits": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "item_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "monitor_result_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "monitor": {
+            "$ref": "#/$defs/original"
+          },
+          "commit": {
+            "$ref": "#/$defs/original"
+          },
+          "ready_state": {
+            "$ref": "#/$defs/original"
+          }
+        },
+        "required": [
+          "decision_id",
+          "item_id",
+          "candidate_id",
+          "monitor_result_digest",
+          "monitor",
+          "commit",
+          "ready_state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "starts": {
+      "type": "object",
+      "properties": {
+        "A": {
+          "$ref": "#/$defs/startup"
+        },
+        "B": {
+          "$ref": "#/$defs/startup"
+        }
+      },
+      "required": [
+        "A",
+        "B"
+      ],
+      "additionalProperties": false
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "version",
+    "classification",
+    "execution_admission",
+    "real_calls_authorized",
+    "registration_sha256",
+    "namespace",
+    "target",
+    "preserved",
+    "startup_config_digest",
+    "inherited_commits",
+    "starts",
+    "record_digest"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "original": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pointer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "pointer"
+      ],
+      "additionalProperties": false
+    },
+    "startup": {
+      "type": "object",
+      "required": [
+        "version",
+        "phase"
+      ],
+      "properties": {
+        "version": {
+          "const": "jev_checkpoint_v13"
+        },
+        "phase": {
+          "const": "SELECTED"
+        }
+      }
+    }
+  }
+}

@@ -238,3 +238,7 @@ JM_D1_SCHEMAS = {
     for kind in ('execution', 'schedule', 'permit', 'journal', 'review', 'stop', 'timing')
 }
 JM_D1_PROTOCOLS = {JM_D1_EXECUTION: 'packaging_d1_production'}
+
+# Offline C1 import. Deliberately absent from the episode execution registries.
+JM_C1_PREFIX_IMPORT = 'jev_jm_c1_prefix_import_v1'
+JM_C1_PREFIX_SCHEMAS = {JM_C1_PREFIX_IMPORT: 'jm_c1_prefix_import_v1'}

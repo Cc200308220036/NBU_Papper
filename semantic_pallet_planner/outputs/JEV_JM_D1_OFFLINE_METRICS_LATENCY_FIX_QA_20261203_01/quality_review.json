@@ -1,0 +1,93 @@
+{
+  "version": "jev_jm_d1_latency_fix_independent_review_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "qa/jm-d1-offline-metrics-20261203",
+  "upstream": "origin/dev/jev-select",
+  "shared_head": "368fec3c48d89b18d761e69150de67a69cc7a7b0",
+  "parent_head": "709509dfecf10e04217b459c57d3b4dea453c580",
+  "reviewed_head": "cdc916d7a2bee890bf1b7a2330691f2331ec8b7f",
+  "github_live_head_at_entry": "cdc916d7a2bee890bf1b7a2330691f2331ec8b7f",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "stop": true,
+  "engineering_status": "PASS_OFFLINE_ONLY",
+  "evidence_readiness": "OFFLINE_ACCEPTANCE_VERIFIED",
+  "research_result": "NOT_RUN",
+  "formal_metrics": "NOT_RUN",
+  "execution_admission": "NOT_READY",
+  "next_stage_admission": "NOT_READY",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "unit": "D1-MET-QA-02 和 D1 离线指标验收",
+  "design": "jm_exposed_descriptive_v1 D1 §6、§7 第 5 项和 §8",
+  "facts": {
+    "developer_claim": {
+      "pytest_passed": 21,
+      "public_probes": 5
+    },
+    "source": "归一化总耗时先检查单阶段边界，保留原账本值及阶段样本；冻结驱动无差异。",
+    "archive": {
+      "manifest_entries": [
+        12,
+        23,
+        10
+      ]
+    },
+    "local": {
+      "pytest": "NOT_RUN_MISSING_DEPENDENCY",
+      "public_probes": 10,
+      "projection": 4,
+      "pure_latency_cases": 4,
+      "solver_calls": 0
+    }
+  },
+  "acceptance": [
+    {
+      "id": "D1-MET-QA-01",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "invalid_reply.log",
+        "provider_failure.log",
+        "unknown_send.log"
+      ]
+    },
+    {
+      "id": "D1-MET-QA-02",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "stage_only.log",
+        "stage_only_unknown.log",
+        "measured_zero.log",
+        "consistent_timed_unknown.log",
+        "unmeasured_zero.log",
+        "unknown_send.log",
+        "evidence.log"
+      ]
+    },
+    {
+      "id": "D1 §6、§7 第 5 项",
+      "status": "PASS",
+      "evidence": [
+        "projection.log",
+        "b_committed.log",
+        "unstable.log"
+      ]
+    },
+    {
+      "id": "真实执行身份及明确四槽许可",
+      "status": "NOT_RUN",
+      "separate_gate": true
+    }
+  ],
+  "issues": [],
+  "limits": [
+    "本机 pytest 缺依赖",
+    "旧 Schema 双零记录不能区分显式总零与默认零，仅确认构造对照",
+    "真实协议与生产身份未验收",
+    "真实发送、真实订单、前缀重放、原池重建、实际监测、LP、GP6 未运行"
+  ]
+}

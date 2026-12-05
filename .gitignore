@@ -41,6 +41,7 @@ ENV/
 *.key
 credentials.json
 secrets.json
+/deepseek_api.md
 
 # ========================================
 # 系统和编辑器临时文件
@@ -61,30 +62,32 @@ Desktop.ini
 /ReMe-main.zip
 /PackLab-main/
 /PackLab-main.zip
-
-# ========================================
-# 外部原始数据
-# 正式整理后的数据集 semantic_pallet_dataset_v1/ 仍会提交
-# ========================================
-/raw/
+/Online-3D-BPP-PCT/
 
 # ========================================
 # 可重新生成的实验产物和日志
 # ========================================
-# 仅保留本轮验证实验，其他历史运行产物继续忽略
+# 一般实验产物默认忽略；下方明确放行两个目标的正式包与开发验收证据。
 /semantic_pallet_planner/outputs/*
-!/semantic_pallet_planner/outputs/EXP_1C_DEEPSEEK_FLASH_VALIDATION/
+/report/开题报告_技术路线框架图_20261101/
+/report/开题报告_研究难点_20261030/
 *.log
 *.tmp
 
-# ========================================
-# 数据集中的可重新生成的大型可视化与演示运行产物
-# 保留 tasks、candidates、annotations、splits、streams、schemas、
-# configs、catalog、provenance、statistics 和 views/vlm_inputs
-# ========================================
-/semantic_pallet_dataset_v1/views/rendered/
-/semantic_pallet_dataset_v1/views/visual_audit_contact_sheet.png
-/semantic_pallet_dataset_v1/runs/
+# 2026-11-02 用户要求：两个目标的全部包装数据/运行交付及验收产物纳入 Git。
+!/semantic_pallet_planner/outputs/ACCEPT_JEV_PACKAGING_RUNTIME_20261102_01/
+!/semantic_pallet_planner/outputs/ACCEPT_JEV_PACKAGING_RUNTIME_20261102_02/
+!/semantic_pallet_planner/outputs/CHECK_JEV_PACKAGING_LOAD_20261102_01/
+!/semantic_pallet_planner/outputs/CHECK_JEV_PACKAGING_LOAD_20261102_02/
+!/semantic_pallet_planner/outputs/CHECK_JEV_PACKAGING_LOAD_20261102_03/
+!/semantic_pallet_planner/outputs/CHECK_JEV_PACKAGING_LOAD_wheel_20261102.log
+!/semantic_pallet_planner/outputs/CHECK_JEV_PACKAGING_LOAD_wheel_final_20261102.log
+!/semantic_pallet_planner/outputs/CHECK_JEV_PACKAGING_RUNTIME_20261102_BASELINE_01/
+!/semantic_pallet_planner/outputs/DATA_JEV_PACKAGING_LOAD_20261102_01/
+!/semantic_pallet_planner/outputs/DATA_JEV_PACKAGING_LOAD_20261102_02/
+!/semantic_pallet_planner/outputs/DATA_JEV_PACKAGING_LOAD_20261102_FREEZE_01/
+!/semantic_pallet_planner/outputs/SMOKE_JEV_PACKAGING_RUNTIME_20261102_01/
+!/semantic_pallet_planner/outputs/SMOKE_JEV_PACKAGING_RUNTIME_20261102_02/
 
 # ========================================
 # 模型权重、检查点和常见大型二进制产物
@@ -100,3 +103,46 @@ Desktop.ini
 *.pkl
 *.pickle
 
+# 2026-11-03 用户要求：P2/P3监测开发的报告引用产物纳入 Git。
+!/semantic_pallet_planner/outputs/VERIFY_JEV_PCT_MONITOR_20261103_01/
+!/semantic_pallet_planner/outputs/VERIFY_JEV_PCT_MONITOR_20261103_01/install/*.log
+# venv、__pycache__、build、egg-info 等可重建中间目录仍按通用规则忽略。
+
+# 2026-11-03 用户要求：本次及后续所有 JN 阶段交付持续纳入 Git。
+# 放行 JEV_JN0_*、JEV_JN1_* 等阶段目录及其运行/测试日志。
+# 源码、文档和测试沿用正常跟踪；凭证、缓存、虚拟环境及构建中间目录
+# 继续受上方通用规则保护。
+!/semantic_pallet_planner/outputs/JEV_JN[0-9]*/
+!/semantic_pallet_planner/outputs/JEV_JN[0-9]*/**/*.log
+
+# 2026-11-11 用户要求：本次及后续 JM 阶段交付持续纳入 Git。
+# 覆盖 JEV_JM0_A_*、JEV_JM_JM0_A_QA_* 等开发与质检交付目录及日志。
+# 凭证、缓存、虚拟环境和构建中间目录继续遵循通用保护规则。
+!/semantic_pallet_planner/outputs/JEV_JM*/
+!/semantic_pallet_planner/outputs/JEV_JM*/**/*.log
+
+# 2026-11-16 用户要求：几何候选器改进各阶段及质检交付持续纳入 Git。
+# 覆盖 GEOM_CANDIDATES_GP0_* 至后续阶段/质检包，保留核查与运行日志。
+# 凭证、缓存、虚拟环境和构建中间目录仍遵循通用保护规则。
+!/semantic_pallet_planner/outputs/GEOM_CANDIDATES_*/
+!/semantic_pallet_planner/outputs/GEOM_CANDIDATES_*/**/*.log
+
+# 2026-11-05 用户要求：原始语料、整理数据集及指定包装数据包完整纳入 Git。
+# raw/ 与 semantic_pallet_dataset_v1/ 不设置目录忽略；数据日志/临时记录也保留。
+# 凭证、缓存、虚拟环境和构建中间目录仍遵循通用保护规则。
+!/raw/**/*.log
+!/raw/**/*.tmp
+!/semantic_pallet_dataset_v1/**/*.log
+!/semantic_pallet_dataset_v1/**/*.tmp
+!/semantic_pallet_planner/outputs/DATA_JEV_PACKAGING_LOAD_20261102_02/**/*.log
+!/semantic_pallet_planner/outputs/DATA_JEV_PACKAGING_LOAD_20261102_02/**/*.tmp
+
+/docs/Jev阶段质检/
+/算法解析/
+
+SKILL/nbu-jm-review/
+
+# 2026-11-25 用户要求：GP6 语言指令固定候选本次及后续准备、执行、质检交付持续纳入 Git。
+# GEOM_CANDIDATES_* 命名的质检包已由上方规则覆盖；同步保留相关运行日志。
+!/semantic_pallet_planner/outputs/GP6_INSTRUCTION_PROBE*/
+!/semantic_pallet_planner/outputs/GP6_INSTRUCTION_PROBE*/**/*.log

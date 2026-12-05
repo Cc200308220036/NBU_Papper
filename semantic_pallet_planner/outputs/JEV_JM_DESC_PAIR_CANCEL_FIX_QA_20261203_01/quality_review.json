@@ -1,0 +1,197 @@
+{
+  "version": "jm_pair_cancel_fix_independent_review_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "reviewed_head": "0c0581346abaf37432a74c0cbb1eaaaf9969d518",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "engineering_status": "PARTIAL",
+  "evidence_readiness": "CONSTRUCTED_RECOVERY_VERIFIED_CONFLICT_OVERWRITE_REPRODUCED",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "formal_metrics": "NOT_RUN",
+  "GP6": "PAUSED",
+  "old_PLAN_01": "BLOCKED",
+  "stop": true,
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "entry_index": "CLEAN",
+  "entry_worktree": "CLEAN",
+  "upstream_head_at_entry": "0c0581346abaf37432a74c0cbb1eaaaf9969d518",
+  "remote_head_at_entry": "0c0581346abaf37432a74c0cbb1eaaaf9969d518",
+  "development_entry_head": "e7f2902b62fc8ae068f09673d6b7198cbbb4929a",
+  "development_source_identity": "617b207f939019eef6bca78bb43be5392206691e4c52fa507e891ff2e480ff42",
+  "design": "docs/02_阶段实施方案/Jev/Jev_JM-D1窄研究问题与前瞻配对比较设计_20261116.md §4、§6、§7 第5项、§8",
+  "scope": "独立本地取消恢复审查及仅 QA 归档",
+  "actual_solver_calls": 0,
+  "source_modified": false,
+  "not_run": [
+    "本机 pytest，既有 NBU 环境缺依赖",
+    "真实凭证、许可、生产、订单或分叉、模型发送",
+    "历史前缀重放、原候选池重建、实际监测及 LP",
+    "满额及全量历史回归、正式指标、GP6"
+  ],
+  "facts": {
+    "developer_claim": {
+      "tests": 66,
+      "targeted": 37,
+      "related": 20,
+      "legacy_guards": 9,
+      "process_recoveries": 2
+    },
+    "implementation": {
+      "changed": [
+        "_cancellation",
+        "batch_result"
+      ],
+      "added": [
+        "_saved_batch"
+      ],
+      "dispatcher": "run_batch",
+      "schemas": [
+        "cancellation_v1",
+        "batch_v2"
+      ],
+      "schema_changes": 0
+    },
+    "archive": {
+      "manifest_files": 280,
+      "previous_qa_manifest_files": 13,
+      "source_files": 664,
+      "raw_cross_process_cases": 2,
+      "raw_missing_fact_cases": 2,
+      "evidence": "archive.log"
+    },
+    "local_verification": {
+      "python": "NBU 3.12.16",
+      "pytest": "NOT_RUN_MISSING_DEPENDENCY",
+      "probes_passing": 18,
+      "conflict_counterexamples": 2,
+      "cross_process_cancel_recoveries": 2,
+      "process_exits": [
+        23,
+        0,
+        23,
+        0
+      ],
+      "journal_interruption_recoveries": 2,
+      "ledger_checks": 4
+    }
+  },
+  "acceptance": [
+    {
+      "id": "DRV-QA-01",
+      "status": "PASS",
+      "evidence": "journal.log",
+      "scope": "日志尾先于 head 时跨进程恢复",
+      "closure": "CLOSED"
+    },
+    {
+      "id": "DRV-QA-02",
+      "status": "PASS",
+      "evidence": "ledger.log",
+      "scope": "响应见证缺失或回退拒绝，完整 INTENT 与 SENDING 按保存语义恢复",
+      "closure": "CLOSED"
+    },
+    {
+      "id": "DRV-QA-03",
+      "status": "PARTIAL",
+      "evidence": [
+        "mutations.log",
+        "process.log"
+      ],
+      "scope": "原单侧丢失反例封堵，合法恢复通过，冲突旧汇总仍覆盖",
+      "closure": "OPEN"
+    },
+    {
+      "id": "DRV-QA-04",
+      "status": "PASS",
+      "evidence": "ledger.log",
+      "scope": "占用1、确认0、实际次数UNKNOWN、不明发送1",
+      "closure": "CLOSED"
+    }
+  ],
+  "issues": [
+    {
+      "id": "DRV-QA-03",
+      "subcase": "CONTRADICTORY_IN_PROGRESS",
+      "status": "OPEN",
+      "severity": "HIGH",
+      "blocking": true,
+      "contract": "D1 §4、§8",
+      "source": [
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:652",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:667",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:731",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:737"
+      ],
+      "evidence": "mutations.log",
+      "observed": [
+        {
+          "actual": "CANCELLED",
+          "b_checkpoint_phase": "SELECTED",
+          "changed": [
+            "batch_state.json"
+          ],
+          "check": "inconsistent_in_progress",
+          "expected": "pair_cancellation_summary_conflict",
+          "extra": {
+            "commit": 0,
+            "double": 0,
+            "inputs": 0,
+            "monitor": 0,
+            "selection": 0
+          },
+          "input_slots": [
+            "TERMINATED",
+            "TERMINATED",
+            "TERMINATED",
+            "TERMINATED"
+          ],
+          "mode": "impossible_old_summary",
+          "output_slots": [
+            "CANCELLED",
+            "NOT_RUN",
+            "NOT_RUN",
+            "NOT_RUN"
+          ],
+          "point": "before_start"
+        },
+        {
+          "actual": "CANCELLED",
+          "b_checkpoint_phase": "MONITORED",
+          "changed": [
+            "batch_state.json"
+          ],
+          "check": "inconsistent_in_progress",
+          "expected": "pair_cancellation_summary_conflict",
+          "extra": {
+            "commit": 0,
+            "double": 0,
+            "inputs": 0,
+            "monitor": 0,
+            "selection": 0
+          },
+          "input_slots": [
+            "TERMINATED",
+            "TERMINATED",
+            "NOT_RUN",
+            "NOT_RUN"
+          ],
+          "mode": "future_progress_summary",
+          "output_slots": [
+            "TERMINATED",
+            "CANCELLED",
+            "NOT_RUN",
+            "NOT_RUN"
+          ],
+          "point": "b_monitored"
+        }
+      ],
+      "impact": "与保存点矛盾的批次汇总被覆写，取消事实仍停批，但原冲突证据丢失",
+      "minimum_remediation": "写入、修复 head 或派发前验证 IN_PROGRESS 汇总可由同 schedule 的更早或同点合法前缀产生，拒绝超前或矛盾，保留原字节"
+    }
+  ]
+}

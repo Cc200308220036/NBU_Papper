@@ -1,0 +1,62 @@
+{
+  "version": "jm_pair_receipt_fix_commands_v1",
+  "cwd": "NBU_Papper/",
+  "environment": "existing python; no dependency installation",
+  "commands": [
+    {
+      "command": "git pull --ff-only",
+      "initial_exit": 1,
+      "initial_reason": "sandbox .git/FETCH_HEAD read-only",
+      "authorized_escalated_retry_exit": 0,
+      "result": "FAST_FORWARD",
+      "head": "f90cdd2411056b71cb098fba34c57dc2a27acbb8"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_QA_20261201_01/recheck.py > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_RECEIPT_FIX_20261201_01/baseline_recheck.json",
+      "exit": 0,
+      "when": "BEFORE_SOURCE_CHANGES",
+      "result": "original two QA findings reproduced; original manifests and bytes verified"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m unittest semantic_pallet_planner.jev_select.tests.test_offline_pair semantic_pallet_planner.jev_select.tests.test_archive_prefix -v > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_RECEIPT_FIX_20261201_01/tests.log 2>&1",
+      "exit": 1,
+      "when": "FIRST_RUN",
+      "preserved_log": "tests_first.log",
+      "tests": 122,
+      "failure_assertions": 2,
+      "cause": "shared identity objects in new negative fixture; fixed independent deep copies"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m unittest semantic_pallet_planner.jev_select.tests.test_offline_pair semantic_pallet_planner.jev_select.tests.test_archive_prefix -v > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_RECEIPT_FIX_20261201_01/tests.log 2>&1",
+      "exit": 0,
+      "when": "FINAL_RUN",
+      "tests": 122,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_RECEIPT_FIX_20261201_01/verify_delivery.py > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_RECEIPT_FIX_20261201_01/recheck.log 2>&1",
+      "exit": 0,
+      "result": "API/CLI chains, original negative cases, fixed A/B, 48 candidates, historical bytes and static isolation verified"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_RECEIPT_FIX_20261201_01/seal_delivery.py",
+      "when": "FIRST_DELIVERY_CHECK",
+      "exit": 1,
+      "record": "delivery_check_first.json"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_RECEIPT_FIX_20261201_01/seal_delivery.py",
+      "verification_record": "delivery_check.json",
+      "exit": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  ],
+  "root_relative_command_paths": true,
+  "historical_builders_run": false,
+  "real_calls_authorized": 0,
+  "real_calls": 0
+}

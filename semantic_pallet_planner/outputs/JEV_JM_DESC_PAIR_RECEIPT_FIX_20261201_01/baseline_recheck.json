@@ -1,0 +1,87 @@
+{
+  "reviewed": "f6dab280bfff6f752da3ef135b623c817155b9a0",
+  "manifest_rows": {
+    "delivery": 36,
+    "parent_QA": 7
+  },
+  "identities": {
+    "constructor_sources": 646,
+    "verifier_sources": 20,
+    "local_environment": {
+      "python": "3.13.5",
+      "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+      "executable_sha256": "611e74790e85189b5a4561f197c9505b33a2f08fa5dc46902430d43ff2c9903d",
+      "jsonschema": "4.23.0",
+      "numpy_metadata": "2.1.3",
+      "scipy_metadata": "1.15.3"
+    }
+  },
+  "protected_bytes_unchanged": 153,
+  "originals_bytes_unchanged": 50,
+  "archive_checks": 1231,
+  "api_pair_status": "VALID",
+  "api_pair_seal": "346b243abb8b0fa5c0924ba7e903b22ced03757fbdda55d96f639c6df1a3e03c",
+  "independent_leaf_differences_each_role": [
+    "/context/local_binding/decision_id",
+    "/context/local_binding/job_id",
+    "/context/local_binding/request_id",
+    "/observation/request_id"
+  ],
+  "resealed_state_refusal": {
+    "code": "PUBLIC_CONTENT_DRIFT",
+    "path": "B",
+    "pointer": "/retained/state/placed_items/0/supported_load_kg"
+  },
+  "cli_probes": {
+    "d2b_cli_exit": 0,
+    "d2b_cli_status": "VALID",
+    "d2b_differing_check_locations": [
+      {
+        "index": 0,
+        "api_path": "<input>",
+        "cli_path": "/tmp/tmppmjq66kl/archive_input.json",
+        "check": "SCHEMA_jev_jm_archive_prefix_input_v1"
+      },
+      {
+        "index": 1,
+        "api_path": "<input>",
+        "cli_path": "/tmp/tmppmjq66kl/archive_input.json",
+        "check": "CURRENT_VALIDATOR_IDENTITY"
+      }
+    ],
+    "pair_cli": {
+      "api_receipt": {
+        "exit": 0,
+        "stdout_empty": false,
+        "stderr_tail": null,
+        "failure": null,
+        "has_materials": true
+      },
+      "cli_receipt": {
+        "exit": 1,
+        "stdout_empty": false,
+        "stderr_tail": null,
+        "failure": {
+          "code": "VALIDATION_RECEIPT_IDENTITY",
+          "path": "<input>",
+          "pointer": "/validation_result_digest"
+        },
+        "has_materials": false
+      },
+      "empty_validation_object": {
+        "exit": 1,
+        "stdout_empty": true,
+        "stderr_tail": "KeyError: 'version'",
+        "failure": null,
+        "has_materials": false
+      },
+      "array_validation_document": {
+        "exit": 1,
+        "stdout_empty": true,
+        "stderr_tail": "TypeError: list indices must be integers or slices, not str",
+        "failure": null,
+        "has_materials": false
+      }
+    }
+  }
+}

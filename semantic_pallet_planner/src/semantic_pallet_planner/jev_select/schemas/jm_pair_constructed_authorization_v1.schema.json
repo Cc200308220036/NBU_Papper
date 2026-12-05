@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_pair_constructed_authorization_v1"
+    },
+    "scope": {
+      "const": "CONSTRUCTED_TEST_DOUBLE_ONLY"
+    },
+    "execution_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "allocation_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "storage_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "maximum_test_double_sends": {
+      "const": 17
+    },
+    "real_calls_authorized": {
+      "const": 0
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "execution_digest",
+    "allocation_id",
+    "slot",
+    "storage_root",
+    "maximum_test_double_sends",
+    "real_calls_authorized",
+    "record_digest"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

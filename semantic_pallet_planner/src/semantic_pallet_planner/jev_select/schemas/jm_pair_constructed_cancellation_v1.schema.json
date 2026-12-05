@@ -1,0 +1,108 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_pair_constructed_cancellation_v1"
+    },
+    "scope": {
+      "const": "CONSTRUCTED_TEST_DOUBLE_ONLY"
+    },
+    "schedule_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slot": {
+      "enum": [
+        "A_R1",
+        "B_R1",
+        "B_R2",
+        "A_R2"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "points": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "enum": [
+              "A_R1",
+              "B_R1",
+              "B_R2",
+              "A_R2"
+            ]
+          },
+          "allocation_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "execution_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "journal_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "checkpoint_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "phase": {
+            "enum": [
+              "SELECTED",
+              "MONITORED",
+              "COMMITTED",
+              "READY",
+              "DECISION_READY",
+              "TERMINATED"
+            ]
+          },
+          "status": {
+            "enum": [
+              "NOT_RUN",
+              "RUNNING",
+              "TERMINATED"
+            ]
+          }
+        },
+        "required": [
+          "slot",
+          "allocation_id",
+          "execution_digest",
+          "sequence",
+          "journal_digest",
+          "checkpoint_digest",
+          "phase",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "schedule_digest",
+    "slot",
+    "reason",
+    "points",
+    "record_digest"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

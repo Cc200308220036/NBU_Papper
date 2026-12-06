@@ -319,6 +319,15 @@ def read_c1_verification_metrics_v1(schedule_root):
     """Read the C1 production journals in the zero-call verification scope."""
     from semantic_pallet_planner.jev_select import packaging_c1_production as production
     schedule, batch, snapshots = production.read_verification(schedule_root)
+    value, direction = _c1_projection(schedule, batch, snapshots, outcome_key='verification_outcome')
+    if direction == 'NOT_RUN':
+        direction = 'INCOMPLETE'
+    value.update(version='jev_jm_c1_production_verification_metrics_v1', scope=production.SCOPE,
+                 verification_direction=direction, execution_admission='NOT_READY', permits_issued=0, GP6='PAUSED')
+    return value
+
+
+def _c1_projection(schedule, batch, snapshots, *, outcome_key):
     for saved in snapshots:
         saved['prefix_import_s'] = schedule['prefix_import_s']
     value = _adapt(schedule, batch, snapshots, production=True, c1=True)
@@ -329,12 +338,70 @@ def read_c1_verification_metrics_v1(schedule_root):
             categories = comparison['categories']
             outcome = next((state for state in ('TECHNICAL_INVALID', 'CANCELLED') if state in categories),
                            'NOT_RUN' if categories == ['NOT_RUN', 'NOT_RUN'] else 'INCOMPLETE')
-        comparison['verification_outcome'] = outcome
-    directions = [row['verification_outcome'] for row in value['pairs']]
-    value.update(version='jev_jm_c1_production_verification_metrics_v1', scope=production.SCOPE,
-                 superset_role='B', verification_direction=(
-                     'CONSISTENT_SUPPORT' if directions == ['SUPPORTS_B', 'SUPPORTS_B'] else
-                     'DIRECTION_CONFLICT' if set(directions) == {'SUPPORTS_B', 'REVERSE'} else
-                     'NO_CONSISTENT_SUPPORT' if value['valid_pairs'] == 2 else 'INCOMPLETE'),
-                 execution_admission='NOT_READY', permits_issued=0, GP6='PAUSED')
+        comparison[outcome_key] = outcome
+    directions = [row[outcome_key] for row in value['pairs']]
+    direction = ('CONSISTENT_SUPPORT' if directions == ['SUPPORTS_B', 'SUPPORTS_B'] else
+                 'DIRECTION_CONFLICT' if set(directions) == {'SUPPORTS_B', 'REVERSE'} else
+                 'NO_CONSISTENT_SUPPORT' if value['valid_pairs'] == 2 else
+                 'NOT_RUN' if directions == ['NOT_RUN', 'NOT_RUN'] else 'INCOMPLETE')
+    value['superset_role'] = 'B'
+    return value, direction
+
+
+def _live_list_price(sample, row, service):
+    from decimal import Decimal
+    from semantic_pallet_planner.jev_select.transport import strict_json, validate_transport
+    transport = row['transport'] or {}
+    if not row['send_started'] or transport.get('network_attempted') is False:
+        return Decimal(0)
+    usage = sample['usage']
+    if transport.get('status') != 'OK' or usage == UNKNOWN:
+        return UNKNOWN
+    try:
+        reply = strict_json(validate_transport(transport))
+    except (ValueError, RecursionError):
+        return UNKNOWN
+    if not isinstance(reply, dict) or reply.get('model') != service['runtime_config']['model']:
+        return UNKNOWN
+    rate = service['pricing_usd_per_million_tokens']
+    return (Decimal(rate['input']) * usage['input_tokens'] +
+            Decimal(rate['output']) * usage['output_tokens']) / 1_000_000
+
+
+def read_c1_live_metrics_v1(schedule_root):
+    """Project formal C1 receipts and journaled attempts in their registered scope."""
+    from semantic_pallet_planner.jev_select import packaging_c1_live as production
+    schedule, batch, snapshots = production.read_live(schedule_root)
+    value, direction = _c1_projection(schedule, batch, snapshots, outcome_key='outcome')
+    service = schedule['identity']['service']
+    estimates = []
+    failed = 0
+    for slot, saved in zip(value['slots'], snapshots, strict=True):
+        cost = slot['cost']
+        if cost == 'NOT_RUN':
+            continue
+        slot_estimates = []
+        for sample, row in zip(cost['request_samples'], saved['requests'], strict=True):
+            estimate = _live_list_price(sample, row, service)
+            sample['list_price_estimate_usd'] = UNKNOWN if estimate == UNKNOWN else float(estimate)
+            slot_estimates.append(estimate)
+        cost['list_price_estimate_usd'] = UNKNOWN if UNKNOWN in slot_estimates else float(sum(slot_estimates))
+        estimates.extend(slot_estimates)
+        failed += cost['failed_requests']
+    started = any(s['started'] for s in snapshots)
+    value.update(version='jev_jm_c1_live_metrics_v1', scope=production.SCOPE,
+                 direction=direction, execution_admission=batch['execution_admission'],
+                 launch_digest=batch['launch_digest'], real_calls_authorized=batch['real_calls_authorized'],
+                 real_calls=batch['real_calls'],
+                 **{key: sum(s[key] for s in batch['slots']) for key in
+                    ('send_quota_used', 'confirmed_network_attempts', 'unconfirmed_send_count', 'unknown_send_count')},
+                 failed_requests=failed, actual_cost_usd='NOT_RUN' if not started else
+                 0 if batch['real_calls'] == 0 else UNKNOWN,
+                 list_price_estimate_usd='NOT_RUN' if not started else
+                 UNKNOWN if UNKNOWN in estimates else float(sum(estimates)),
+                 pricing_basis=service['pricing_basis'],
+                 pricing_reference_sha256=schedule['identity']['service_protocol_sha256'],
+                 formal_metrics='PRODUCTION_LEDGER' if started else 'NOT_RUN',
+                 research_result='REGISTERED_C1_ONLY' if value['valid_pairs'] == 2 else
+                 'INCOMPLETE' if started else 'NOT_RUN', GP6='PAUSED')
     return value

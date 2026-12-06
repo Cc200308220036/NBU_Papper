@@ -86,7 +86,7 @@ def _identity(config):
     }
 
 
-def _assemble(root, prefix_import_s=None):
+def _assemble(root, prefix_import_s=None, *, make_record=record, make_identity=_identity):
     started = time.perf_counter()
     plan = _pinned(PLAN, PLAN_SHA)
     admission = _pinned(QA, QA_SHA)
@@ -110,7 +110,7 @@ def _assemble(root, prefix_import_s=None):
                           for row in plan['subject']['history']['inherited_commits']], 'historical_commit_binding')
     if prefix_import_s is None:
         prefix_import_s = time.perf_counter() - started
-    identity = _identity(config)
+    identity = make_identity(config)
     evidence = {'plan_sha256': PLAN_SHA, 'qa_admission_sha256': QA_SHA, 'registration_sha256': registration_sha,
                 'original_record_digest': cp['record_digest'], 'inherited_commits': inherited}
     pair_id = digest([str(root), evidence, identity])
@@ -125,7 +125,7 @@ def _assemble(root, prefix_import_s=None):
         require(event['context']['display_mapping'][label]['candidate_id'] == cid == reg['candidates'][role]
                 and slot['continuation_send_upper_bound'] == SLOT_CAP and slot['first_step_send_upper_bound'] == 0
                 and slot['authorized_sends'] == slot['actual_sends'] == 0, 'slot_binding')
-        executions.append(record('execution', pair_id=pair_id, slot=slot['slot'], role=role, repeat_slot=repeat,
+        executions.append(make_record('execution', pair_id=pair_id, slot=slot['slot'], role=role, repeat_slot=repeat,
             allocation_id=slot['allocation_id'], storage_root=str(root/'slots'/slot['slot']), job_id=slot['job_id'],
             first_decision_id=slot['first_decision_id'], first_request_id=slot['first_request_id'],
             ledger_id=slot['ledger_id'], max_sends=SLOT_CAP, forced_sends=0,
@@ -133,7 +133,7 @@ def _assemble(root, prefix_import_s=None):
             evidence_digest=digest(evidence), material={'retained': retained,
                 'first_step': {'candidate': candidates[cid], 'selected_display_id': label},
                 'inherited_commits': inherited}))
-    return record('schedule', pair_id=pair_id, storage_root=str(root), plan_id=PLAN_ID,
+    return make_record('schedule', pair_id=pair_id, storage_root=str(root), plan_id=PLAN_ID,
                   global_max_sends=BATCH_CAP, real_calls_authorized=0, permits_issued=0,
                   execution_admission='NOT_READY', sequence=list(pair.SEQUENCE), identity=identity,
                   evidence=evidence, prefix_import_s=prefix_import_s, executions=executions)
@@ -216,24 +216,28 @@ def prepare(root):
     root = Path(root).resolve()
     require(not root.exists() and root.parent.is_dir(), 'new_workspace_required')
     schedule = _assemble(root)
+    _initialize(root, schedule, VerificationLedger, _checkpoint)
+    return schedule
+
+
+def _initialize(root, schedule, ledger_type, validate_checkpoint):
     with tempfile.TemporaryDirectory(prefix='.c1-prepare-', dir=root.parent) as folder:
         staging = Path(folder)/'batch'
         staging.mkdir()
         (staging/'.writer.lock').touch()
         for ex in schedule['executions']:
             cp = _initial(ex)
-            _checkpoint(cp, ex)
+            validate_checkpoint(cp, ex)
             slot = staging/'slots'/ex['slot']
             ledger = slot/'ledger'
-            write(ledger/'binding.json', _anchor(ex))
+            write(ledger/ledger_type.anchor_name, ledger_type.anchor(ex))
             (ledger/'.writer.lock').touch()
-            VerificationLedger.request_journal(ledger, ex).append(pair.seal({
-                'version': VerificationLedger.ledger_version, 'max_sends': SLOT_CAP, 'requests': []}))
-            journal(slot/'checkpoints', digest(ex), 'checkpoint', None).append(cp)
+            ledger_type.request_journal(ledger, ex).append(pair.seal({
+                'version': ledger_type.ledger_version, 'max_sends': ledger_type.max_sends, 'requests': []}))
+            ledger_type.make_journal(slot/'checkpoints', digest(ex), 'checkpoint', None).append(cp)
         write(staging/'schedule.json', schedule)
         require(not root.exists(), 'new_workspace_required')
         staging.rename(root)
-    return schedule
 
 
 def _schedule(root):
@@ -277,46 +281,56 @@ def run_verification(root, *, on_checkpoint=None, ledger_hook=None):
     with exclusive(root):
         schedule = _schedule(root)
         batch, snapshots = _batch(root, schedule)
-        if batch['stop_digest']:
-            if not (root/'stop_digest.json').exists():
-                write(root/'stop_digest.json', {'stop_digest': batch['stop_digest']})
-            return batch
-        # Validate all slots and their ordering before repairing any durable head.
-        for ex, saved in zip(schedule['executions'], snapshots, strict=True):
-            if saved['head_repair']:
-                write(_checkpoints(ex).path/'head.json', saved['head'])
-            ledger = saved['ledger']
-            if ledger.needs_head_repair:
-                write(ledger.journal.path/'head.json', ledger.head)
-            durable._recover_sending(ex, saved)
-        batch, snapshots = _batch(root, schedule)
-        for ex, saved, status in zip(schedule['executions'], snapshots, batch['slots'], strict=True):
-            if status['status'] in ('TERMINATED', 'STOP_TECHNICAL'):
-                if saved['started']:
-                    durable._finish_slot(ex, saved['start'], saved['checkpoint'], make_record=record)
-                if status['status'] == 'STOP_TECHNICAL':
-                    return batch
-                continue
-            token = _ACTIVE.set(digest(ex))
-            try:
-                durable._run_slot(ex, saved, VerificationTransport(), on_checkpoint, ledger_hook,
-                                  ledger_type=VerificationLedger, validate_checkpoint=_checkpoint, make_record=record)
-            except Exception as exc:
-                batch, current = _batch(root, schedule)
-                state = current[pair.SEQUENCE.index(ex['slot'])]
-                durable._recover_sending(ex, state)
-                batch, _ = _batch(root, schedule)
-                if batch['status'] != 'STOP_TECHNICAL':
-                    durable._stop(root, schedule, batch, ex['slot'], 'STOP_TECHNICAL',
-                                  getattr(exc, 'code', 'C1_RUNTIME_ERROR'), make_record=record)
-                if state['started']:
-                    durable._finish_slot(ex, state['start'], state['checkpoint'], make_record=record)
-            finally:
-                _ACTIVE.reset(token)
-            batch, _ = _batch(root, schedule)
-            if batch['status'] == 'STOP_TECHNICAL':
-                break
+        return _dispatch(root, schedule, batch, snapshots, read_batch=_batch,
+                         ledger_type=VerificationLedger, validate_checkpoint=_checkpoint,
+                         make_transport=lambda ex: VerificationTransport(), on_checkpoint=on_checkpoint,
+                         ledger_hook=ledger_hook)
+
+
+def _dispatch(root, schedule, batch, snapshots, *, read_batch, ledger_type, validate_checkpoint,
+              make_transport, on_checkpoint=None, ledger_hook=None):
+    """Dispatch already admitted slots while the caller holds the batch lock."""
+    make_record = ledger_type.make_record
+    if batch['stop_digest']:
+        if not (root/'stop_digest.json').exists():
+            write(root/'stop_digest.json', {'stop_digest': batch['stop_digest']})
         return batch
+    # Validate all slots and their ordering before repairing any durable head.
+    for ex, saved in zip(schedule['executions'], snapshots, strict=True):
+        if saved['head_repair']:
+            write(ledger_type.checkpoints(ex).path/'head.json', saved['head'])
+        ledger = saved['ledger']
+        if ledger.needs_head_repair:
+            write(ledger.journal.path/'head.json', ledger.head)
+        durable._recover_sending(ex, saved)
+    batch, snapshots = read_batch(root, schedule)
+    for ex, saved, status in zip(schedule['executions'], snapshots, batch['slots'], strict=True):
+        if status['status'] in ('TERMINATED', 'STOP_TECHNICAL'):
+            if saved['started']:
+                durable._finish_slot(ex, saved['start'], saved['checkpoint'], make_record=make_record)
+            if status['status'] == 'STOP_TECHNICAL':
+                return batch
+            continue
+        token = ledger_type.authority.set(digest(ex))
+        try:
+            durable._run_slot(ex, saved, make_transport(ex), on_checkpoint, ledger_hook,
+                              ledger_type=ledger_type, validate_checkpoint=validate_checkpoint, make_record=make_record)
+        except Exception as exc:
+            batch, current = read_batch(root, schedule)
+            state = current[pair.SEQUENCE.index(ex['slot'])]
+            durable._recover_sending(ex, state)
+            batch, _ = read_batch(root, schedule)
+            if batch['status'] != 'STOP_TECHNICAL':
+                durable._stop(root, schedule, batch, ex['slot'], 'STOP_TECHNICAL',
+                              getattr(exc, 'code', 'C1_RUNTIME_ERROR'), make_record=make_record)
+            if state['started']:
+                durable._finish_slot(ex, state['start'], state['checkpoint'], make_record=make_record)
+        finally:
+            ledger_type.authority.reset(token)
+        batch, _ = read_batch(root, schedule)
+        if batch['status'] == 'STOP_TECHNICAL':
+            break
+    return batch
 
 
 def cancel(root, reason):

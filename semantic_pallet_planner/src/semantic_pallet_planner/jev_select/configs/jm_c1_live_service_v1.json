@@ -1,0 +1,37 @@
+{
+  "version": "jm_c1_live_service_v1",
+  "documentation_checked_on": "2026-12-05",
+  "official_docs": {
+    "system_one": "https://docs.typesafe.ai/api/system-one",
+    "choice": "https://docs.typesafe.ai/primitives/choice",
+    "models": "https://docs.typesafe.ai/models",
+    "errors": "https://docs.typesafe.ai/api/errors"
+  },
+  "provider": "TypeSafe",
+  "transport": "JevTransport",
+  "method": "POST",
+  "authorization": "Bearer",
+  "media_type": "application/json",
+  "encoding": "UTF-8",
+  "wire_request_fields": ["model", "state", "questions"],
+  "question_id": "next_action",
+  "question_type": "choice",
+  "wire_choice_fields": ["type", "instructions", "criteria"],
+  "wire_response_fields": ["model", "answers", "usage"],
+  "wire_answer_fields": ["type", "choice", "probabilities", "confidence"],
+  "wire_usage_fields": ["input_tokens", "output_tokens"],
+  "pricing_usd_per_million_tokens": {"input": "0.042", "output": "0"},
+  "pricing_basis": "PUBLIC_LIST_RATE_ESTIMATE_ONLY",
+  "provider_rate_or_overload_status": [429, 529],
+  "provider_context_tokens": {"per_request": 64000, "per_question": 32000},
+  "deployment_build_id": "UNKNOWN",
+  "account_availability": "NOT_RUN",
+  "runtime_config": {
+    "model": "jev-1.14.0",
+    "endpoint": "https://api.typesafe.ai/v1/systemone",
+    "timeout_s": 30.0,
+    "max_retries": 0,
+    "max_request_bytes": 96000,
+    "response_max_bytes": 1000000
+  }
+}

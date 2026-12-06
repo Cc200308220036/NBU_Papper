@@ -234,6 +234,7 @@ JM_PAIR_DRIVER_PROTOCOLS = {v:'packaging_pair_driver' for v in JM_PAIR_DRIVER_SC
 # D1 production receipts use the unchanged v13 physical/runtime wire types.
 JM_D1_EXECUTION = 'jev_jm_d1_production_execution_v1'
 JM_C1_EXECUTION = 'jev_jm_c1_production_execution_v1'
+JM_C1_LIVE_EXECUTION = 'jev_jm_c1_live_execution_v1'
 JM_D1_SCHEMAS = {
     'jev_jm_d1_production_' + kind + '_v1': 'jm_d1_production_' + kind + '_v1'
     for kind in ('execution', 'schedule', 'permit', 'journal', 'review', 'stop', 'timing')
@@ -242,8 +243,13 @@ JM_D1_SCHEMAS.update({
     'jev_jm_c1_production_' + kind + '_v1': 'jm_c1_production_' + kind + '_v1'
     for kind in ('execution', 'schedule', 'journal', 'stop', 'timing')
 })
+JM_D1_SCHEMAS.update({
+    'jev_jm_c1_live_' + kind + '_v1': 'jm_c1_live_' + kind + '_v1'
+    for kind in ('execution', 'schedule', 'journal', 'stop', 'timing', 'authorization', 'permit', 'launch')
+})
 JM_D1_PROTOCOLS = {JM_D1_EXECUTION: 'packaging_d1_production',
-                   JM_C1_EXECUTION: 'packaging_c1_production'}
+                   JM_C1_EXECUTION: 'packaging_c1_production',
+                   JM_C1_LIVE_EXECUTION: 'packaging_c1_live'}
 
 # Offline C1 import. Deliberately absent from the episode execution registries.
 JM_C1_PREFIX_IMPORT = 'jev_jm_c1_prefix_import_v1'

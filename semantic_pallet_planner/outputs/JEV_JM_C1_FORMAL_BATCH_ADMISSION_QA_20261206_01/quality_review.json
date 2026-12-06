@@ -1,0 +1,92 @@
+{
+  "version": "jm_c1_formal_batch_admission_qa_v1",
+  "date": "2026-12-06",
+  "unit": "JM-D1 C1 首对正式批次制备与启动条件",
+  "plan": "docs/02_阶段实施方案/Jev/Jev_JM-D1_C1首对AB离线方案冻结_20261205.md",
+  "repository": {
+    "reviewed_head": "b5d6b939850a0efb0aa9caaeccac841bafa0e3b1",
+    "operator_preparation_head": "e7c85a5983cbfe1033527dd0e5d4365490b2938d",
+    "live_upstream_at_review": "b5d6b939850a0efb0aa9caaeccac841bafa0e3b1",
+    "branch": "dev/jev-select",
+    "upstream": "origin/dev/jev-select",
+    "isolated_fast_forward": true,
+    "shared_checkout_baseline": "b946a5449",
+    "shared_checkout_untouched": true
+  },
+  "approval": {
+    "user_statement": "开发端已交回制备回执，我授权此批次每槽最多14次、全批56次，请复核并确认能否启动。",
+    "user_authorization_ref": "CURRENT_INDEPENDENT_QA_REVIEW_CONVERSATION/2026-12-06/C1/14-per-slot/56-total",
+    "schedule_digest": "4cabe7ab50361b6c8d3a4758640510a2d53f8a96c69a1c3c1bb5813a005254c9",
+    "identity_digest": "96e10f73294b38a6e83a3fe71ee7a8377e8f0d464bdfd89a4f5290c4636e2ec1",
+    "pair_id": "a415ede35fc9a28f42c41bc2b9fcff0ceda740f945fad4fcb8c7f58c061d3572",
+    "service_protocol_sha256": "6cc7950364e28ac404f7a38d4caacc14ae7f70ac62334fb376836b0d934075df",
+    "approval_file_delivery": "INDEPENDENT_QA_CHANNEL_OUTSIDE_GIT",
+    "operator_filename": "authorization-4cabe7ab.json",
+    "authorization_sha256": "68d902768f8cfbe3a0381b9dae077218919bb20cdede036f93b52ac2cc2b2be7",
+    "permit_count": 4,
+    "per_slot_limit": 14,
+    "batch_limit": 56,
+    "fixed_first_step_sends": 0
+  },
+  "operator": {
+    "operator_host": "cyw-R7000P",
+    "original_root": "/home/cyw/NBU_Papper/semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_FORMAL_RUN",
+    "operator_interpreter": "/home/cyw/anaconda3/bin/python3",
+    "archived_schedule_file_sha256": "f1ea746a9d05235c4e805f97645162b1976dd4d83ff12eade1dee3553faaf44d",
+    "slot_status": {
+      "A_R1": "NOT_RUN",
+      "B_R1": "NOT_RUN",
+      "B_R2": "NOT_RUN",
+      "A_R2": "NOT_RUN"
+    }
+  },
+  "report_claim": "操作端归档声称 prepare/validate/metrics 已完成，preflight/run/resume 未运行。",
+  "source_behavior": "preflight 只读核对操作端身份、保存状态、授权摘要及四份许可。首次 run 还要求未启动、IN_PROGRESS 和全槽 NOT_RUN。",
+  "archived_evidence": "Git 中 5 份制备回执，prepare 与 validate 原始 stdout 二进制一致，指标与 QA 复读均记四槽未运行和零发送。",
+  "local_recheck": "独立复算冻结输入、源码、identity、pair 和逐槽账本摘要，校验授权文件 Schema、记录摘要和文件 SHA-256。原 Linux 根不可从本机访问。",
+  "acceptance": [
+    {
+      "id": "C1-PRE-01",
+      "status": "PASS",
+      "requirement": "固定正式操作端和原作业根，完整四槽及未启动状态",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_FORMAL_PRESEND_20261206_01/qa_readback.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_FORMAL_PRESEND_20261206_01/prepare.stdout.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_FORMAL_PRESEND_20261206_01/validate.stdout.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_FORMAL_PRESEND_20261206_01/metrics.stdout.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_BATCH_ADMISSION_QA_20261206_01/receipt_check.log"
+      ],
+      "limitation": "原 Linux 持久化文件与实际操作端身份待同根复核"
+    },
+    {
+      "id": "C1-AUTH-02",
+      "status": "PASS",
+      "requirement": "用户的同批 14/56 授权及四份逐槽许可",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_BATCH_ADMISSION_QA_20261206_01/receipt_check.log"
+      ],
+      "authorization_sha256": "68d902768f8cfbe3a0381b9dae077218919bb20cdede036f93b52ac2cc2b2be7"
+    },
+    {
+      "id": "C1-PRE-03",
+      "status": "NOT_RUN",
+      "blocking": true,
+      "requirement": "同一原根、环境及授权摘要的正式零调用预检和未启动状态回读",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_FORMAL_PRESEND_20261206_01/qa_readback.json"
+      ],
+      "impact": "真实首次启动 NOT_READY"
+    }
+  ],
+  "engineering_status": "PASS_SCOPED_FORMAL_PREPARATION_AND_APPROVAL_BINDING",
+  "evidence_readiness": "PARTIAL_PENDING_SAME_ROOT_PREFLIGHT",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "NOT_READY",
+  "formal_metrics": "NOT_RUN",
+  "real_sends_this_review": 0,
+  "credential_reads_this_review": 0,
+  "api_account_availability": "NOT_RUN",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "stop": true
+}

@@ -1,0 +1,72 @@
+{
+  "version": "jm_c1_expansion_freeze_admission_v1",
+  "status": "READY",
+  "next_unit": "两状态版本化接线与零调用验证",
+  "engineering_status": "PASS_OFFLINE_EXPANSION_FREEZE",
+  "evidence_readiness": "READY_FOR_ZERO_CALL_WIRING",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "future_live_execution": "NOT_READY",
+  "scope": {
+    "states": [
+      "baseline_3/D0004",
+      "baseline_6/D0004"
+    ],
+    "original_order": "00100150",
+    "independent_unseen_sources": 0,
+    "slots": 8,
+    "comparisons": 4,
+    "inherited_per_state": 4,
+    "cursor": 7,
+    "original_pool_per_state": 48,
+    "fixed_first_step_sends": 0,
+    "proposed_caps": {
+      "per_slot": 13,
+      "per_state": 52,
+      "total": 104
+    },
+    "real_calls_authorized": 0
+  },
+  "prerequisites": [
+    {
+      "id": "C1-FRZ-01",
+      "status": "PASS",
+      "evidence": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FREEZE_QA_20261206_01/operator_readback.json",
+      "scope": "6 exact delivery paths and 96 original hashes"
+    },
+    {
+      "id": "C1-FRZ-02",
+      "status": "PASS",
+      "evidence": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FREEZE_QA_20261206_01/verification.log",
+      "scope": "two saved pre-states and source binding"
+    },
+    {
+      "id": "C1-FRZ-03",
+      "status": "PASS",
+      "evidence": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FREEZE_QA_20261206_01/verification.log",
+      "scope": "8/4 offline matrix, 13/52/104, send/permit 0"
+    },
+    {
+      "id": "C1-FRZ-04",
+      "status": "PASS",
+      "evidence": "docs/03_阶段产出分析/Jev/Jev_JM-D1_C1两状态扩围冻结独立验收与零调用接线准入_20261206_06.md",
+      "scope": "planned version wiring and test recipe only; implementation and behavior NOT_RUN"
+    }
+  ],
+  "allowed_now": [
+    "冻结输入的新版封闭前缀/八槽执行及路由",
+    "隔离替身接线和授权门/恢复/停批测试",
+    "只读指标与固定 8/4 聚合",
+    "原 v1 身份同根只读回归"
+  ],
+  "live_release_requires": [
+    "零调用工程独立 QA",
+    "对应实际新作业根与操作端运行身份",
+    "两状态分别批准、逐槽许可及同根预检"
+  ],
+  "real_calls_authorized": 0,
+  "permits_issued": 0,
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "stop": true
+}

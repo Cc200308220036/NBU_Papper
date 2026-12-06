@@ -1,0 +1,87 @@
+{
+  "version": "jm_c1_expansion_freeze_review_v1",
+  "date": "2026-12-06",
+  "unit": "C1 两个 D0004 离线扩围冻结",
+  "engineering_status": "PASS_OFFLINE_EXPANSION_FREEZE",
+  "evidence_readiness": "READY_FOR_ZERO_CALL_WIRING",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "future_live_execution": "NOT_READY",
+  "scope": {
+    "states": [
+      "baseline_3/D0004",
+      "baseline_6/D0004"
+    ],
+    "original_order": "00100150",
+    "independent_unseen_sources": 0,
+    "slots": 8,
+    "comparisons": 4,
+    "inherited_per_state": 4,
+    "cursor": 7,
+    "original_pool_per_state": 48,
+    "fixed_first_step_sends": 0,
+    "proposed_caps": {
+      "per_slot": 13,
+      "per_state": 52,
+      "total": 104
+    },
+    "real_calls_authorized": 0
+  },
+  "development_origin": {
+    "host": "cyw-R7000P",
+    "worktree": "/home/cyw/orca/workspaces/NBU_Papper/lanternfish",
+    "local_branch": "cyw/sync-dev-jev-select",
+    "head": "0730b756fb46037da5c6f406676411264cac67ba",
+    "prior_live_upstream": "0730b756fb46037da5c6f406676411264cac67ba",
+    "delivery_committed": false,
+    "dev_zip_sha256": "ddc10af66ec5a093a1110d2716d0b0610c2b3e5f9ebd73a33e80f53f6be9d568",
+    "handoff": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_PLAN_FREEZE_20261206_01/handoff.json",
+    "matrix": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_PLAN_FREEZE_20261206_01/matrix.json",
+    "matrix_sha256": "23f5dca0b07337b5080c0b34170e00d4fa985259aeec658d47f8f78fbb185300",
+    "archive_transfer": "Original ZIP through Orca mail msg_b1edd8107c28; all six live file SHAs matched.",
+    "old_c1_pinned_head": "7fcb9000dabf7ffcf8997ce7317589ec6863b1b2"
+  },
+  "developer_claim": "96 份原件、八槽四对、两个固定前缀和零真实发送；未提交或推送。",
+  "code_behavior": "当前 C1 live/prefix 与指标仍固定旧首对；新版协议及恢复和许可门仅为方案。",
+  "archived_evidence": [
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_REVIEW_QA_20261206_01/handoff.json",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/handoff.json",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FREEZE_QA_20261206_01/operator_readback.json"
+  ],
+  "independent_recheck": [
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FREEZE_QA_20261206_01/check_frozen_expansion.py",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FREEZE_QA_20261206_01/verification.log"
+  ],
+  "acceptance": [
+    {
+      "id": "C1-FRZ-01",
+      "status": "PASS",
+      "evidence": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FREEZE_QA_20261206_01/operator_readback.json",
+      "scope": "6 exact delivery paths and 96 original hashes"
+    },
+    {
+      "id": "C1-FRZ-02",
+      "status": "PASS",
+      "evidence": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FREEZE_QA_20261206_01/verification.log",
+      "scope": "two saved pre-states and source binding"
+    },
+    {
+      "id": "C1-FRZ-03",
+      "status": "PASS",
+      "evidence": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FREEZE_QA_20261206_01/verification.log",
+      "scope": "8/4 offline matrix, 13/52/104, send/permit 0"
+    },
+    {
+      "id": "C1-FRZ-04",
+      "status": "PASS",
+      "evidence": "docs/03_阶段产出分析/Jev/Jev_JM-D1_C1两状态扩围冻结独立验收与零调用接线准入_20261206_06.md",
+      "scope": "planned version wiring and test recipe only; implementation and behavior NOT_RUN"
+    }
+  ],
+  "qa_sends": 0,
+  "qa_credential_reads": 0,
+  "old_live_root_regression_this_review": "NOT_RUN",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "stop": true
+}

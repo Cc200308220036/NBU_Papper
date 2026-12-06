@@ -1,0 +1,114 @@
+{
+  "version": "jm_c1_formal_launch_next_stage_admission_v1",
+  "next_unit": "原 Linux 作业根固定首对正式 A/B 初次启动",
+  "status": "READY",
+  "engineering_status": "PASS_FORMAL_SAME_ROOT_PREFLIGHT",
+  "evidence_readiness": "READY_FOR_FIRST_LAUNCH",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "approval": {
+    "user_statement": "开发端已交回制备回执，我授权此批次每槽最多14次、全批56次，请复核并确认能否启动。",
+    "user_authorization_ref": "CURRENT_INDEPENDENT_QA_REVIEW_CONVERSATION/2026-12-06/C1/14-per-slot/56-total",
+    "schedule_digest": "4cabe7ab50361b6c8d3a4758640510a2d53f8a96c69a1c3c1bb5813a005254c9",
+    "identity_digest": "96e10f73294b38a6e83a3fe71ee7a8377e8f0d464bdfd89a4f5290c4636e2ec1",
+    "pair_id": "a415ede35fc9a28f42c41bc2b9fcff0ceda740f945fad4fcb8c7f58c061d3572",
+    "service_protocol_sha256": "6cc7950364e28ac404f7a38d4caacc14ae7f70ac62334fb376836b0d934075df",
+    "approval_file_delivery": "INDEPENDENT_QA_CHANNEL_OUTSIDE_GIT",
+    "operator_filename": "authorization-4cabe7ab.json",
+    "authorization_sha256": "68d902768f8cfbe3a0381b9dae077218919bb20cdede036f93b52ac2cc2b2be7",
+    "permit_count": 4,
+    "per_slot_limit": 14,
+    "batch_limit": 56,
+    "fixed_first_step_sends": 0
+  },
+  "scope": {
+    "plan_id": "JM_D1_C1_FIRST_PAIR_20261205_01",
+    "baseline": "baseline_3",
+    "decision": "D0003",
+    "actions": {
+      "A": "C11",
+      "B": "C25"
+    },
+    "slots": [
+      "A_R1",
+      "B_R1",
+      "B_R2",
+      "A_R2"
+    ],
+    "pairs": 2,
+    "whole_order_items": 18,
+    "candidate_count": 48,
+    "inherited_commits": 3,
+    "first_step_sends_per_slot": 0,
+    "max_sends_per_slot": 14,
+    "max_sends_per_batch": 56
+  },
+  "operator": {
+    "operator_host": "cyw-R7000P",
+    "original_root": "/home/cyw/NBU_Papper/semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_FORMAL_RUN",
+    "operator_interpreter": "/home/cyw/anaconda3/bin/python3",
+    "archived_schedule_file_sha256": "f1ea746a9d05235c4e805f97645162b1976dd4d83ff12eade1dee3553faaf44d",
+    "slot_status": {
+      "A_R1": "NOT_RUN",
+      "B_R1": "NOT_RUN",
+      "B_R2": "NOT_RUN",
+      "A_R2": "NOT_RUN"
+    },
+    "head_at_qualification": "cf0fb4a72781cfd0d4ab4642f6a01b21faab9e6f",
+    "authorization_path": "/home/cyw/.local/state/nbu-papper/JEV_JM_C1_FIRST_PAIR_FORMAL_RUN/authorization-4cabe7ab.json"
+  },
+  "prerequisites": [
+    {
+      "id": "C1-PRE-01",
+      "status": "PASS",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_LAUNCH_QA_20261206_01/preflight.stdout.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_LAUNCH_QA_20261206_01/operator_readback.json"
+      ],
+      "result": "同一正式操作端、保存根、冻结身份和调度"
+    },
+    {
+      "id": "C1-AUTH-02",
+      "status": "PASS",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_LAUNCH_QA_20261206_01/preflight.stdout.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_LAUNCH_QA_20261206_01/operator_readback.json"
+      ],
+      "result": "原授权字节和四槽许可通过原根公共预检"
+    },
+    {
+      "id": "C1-PRE-03",
+      "status": "PASS",
+      "closes_prior_blocker": true,
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_LAUNCH_QA_20261206_01/preflight.stdout.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_LAUNCH_QA_20261206_01/metrics.stdout.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_LAUNCH_QA_20261206_01/operator_readback.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_LAUNCH_QA_20261206_01/verification.log"
+      ],
+      "result": "两命令退出码 0，26 个持久化文件不变，无启动或取消，四槽 NOT_RUN，零发送"
+    }
+  ],
+  "authorized_scope": {
+    "allowed": "按已确认原授权，在原冻结作业根首次 run 一次",
+    "real_calls_authorized": 56,
+    "real_calls_authorized_in_qa": 0
+  },
+  "before_first_run": {
+    "batch_status": "IN_PROGRESS",
+    "launch_file_present": false,
+    "slot_status": {
+      "A_R1": "NOT_RUN",
+      "B_R1": "NOT_RUN",
+      "B_R2": "NOT_RUN",
+      "A_R2": "NOT_RUN"
+    },
+    "actual_sends": 0
+  },
+  "stop_when": "批次正常结束或出现取消、技术停批、发送不明，交回独立 QA。此次交接限定首次运行。",
+  "provider_account_availability": "NOT_RUN",
+  "formal_metrics": "NOT_RUN",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "stop": true
+}

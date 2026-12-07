@@ -1,0 +1,104 @@
+{
+  "version": "jm_c1_formal_sender_qa_handoff_v1",
+  "parent": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/handoff.json",
+  "parent_manifest": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/delivery_manifest.json",
+  "report": "docs/03_阶段产出分析/Jev/Jev_JM-D1_C1两状态正式发送入口独立复验与未签发制备准入_20261207_11.md",
+  "development_origin": {
+    "host": "R7000P",
+    "worktree": "/home/cyw/orca/workspaces/NBU_Papper/lanternfish",
+    "branch": "cyw/sync-dev-jev-select",
+    "upstream": null,
+    "head": "51cdef0cc2d05bba662b454aebc44768a37e54fc",
+    "staged": [],
+    "qa_fetched_commit": "32ca56749caf694eebed13f12f78e126596a1066",
+    "head_contains_qa_commit": false,
+    "dispatch_id": "ctx_d95ba862cc49",
+    "fast_forward": "BLOCKED_BY_PRESERVED_WORKTREE_INDEX_CHANGES",
+    "qa_readback_approval": "msg_4c803a74e7b7",
+    "worktree_only": true,
+    "committed": false,
+    "pushed": false,
+    "handoff": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_20261207_01/handoff.json",
+    "manifest": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_20261207_01/manifest.json",
+    "archive": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_20261207_01/delivery.zip",
+    "archive_sha256": "20ac0e30a6a468d72c92f86673a3786946ce516f4825147f62cb702b8b20ba6f",
+    "new_source": {
+      "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_c1_expansion_live.py",
+      "sha256": "8be9c43e7194ade4d187a6ba4caa5864b021f4eb4184d655db4fbfaabd0ff524",
+      "bytes": 21143
+    },
+    "source_overlay_count": 26,
+    "test_source": {
+      "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_c1_expansion_live.py",
+      "sha256": "94f47ae8354321ad11af797434e579360d93433bdaf88257f5b68365adc61df9",
+      "bytes": 20898
+    },
+    "frozen_matrix_sha256": "23f5dca0b07337b5080c0b34170e00d4fa985259aeec658d47f8f78fbb185300",
+    "protected_v2_source_sha256": "74d232071abb8c1520f398efae7c7d5973043b5d9d66168c7ba05aa7ce75c84d"
+  },
+  "scope": {
+    "states": [
+      "C1_EXP_B3_D0004",
+      "C1_EXP_B6_D0004"
+    ],
+    "registered_slots": 8,
+    "registered_pairs": 4,
+    "original_order": "00100150",
+    "items_per_state": [
+      18,
+      18
+    ],
+    "independent_unseen_sources": 0,
+    "inherited_stable_per_state": 4,
+    "cursor": 7,
+    "original_pool_per_state": 48,
+    "first_step_sends": 0,
+    "proposed_caps": {
+      "per_slot": 13,
+      "per_state": 52,
+      "total": 104
+    }
+  },
+  "quality_review": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/quality_review.json",
+  "admission": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/next_stage_admission.json",
+  "manifest": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/delivery_manifest.json",
+  "evidence": [
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_default.json",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_tests.json",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_source.json",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/fixture_archive_sample.json",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/development_readback.json",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/verification.log",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/check_default_presend.py",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/check_targeted_tests.py",
+    "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/check_fixture_archive.py"
+  ],
+  "limitations": [
+    "QA 在最终源码上独立选测 12 项，完整 27 项是开发归档。15 项未被本轮独立选测。",
+    "构造中的许可及启动和账本记录是受控 fixture。真实模型服务、账户可用性、实际监测/求解及正式许可未验证。",
+    "当前只准入两个新正式作业根的无授权制备和零调用同根预检。",
+    "开发只存在于 R7000P 工作树。审查精确绑定开发包、源码和已取回的 QA 文档 Git 对象。",
+    "正式额度仍待用户授权。两个状态同源，独立未见来源为 0。"
+  ],
+  "live_release_requires": [
+    "为两个状态分别制备正式作业根并交回调度和环境身份摘要、四槽绑定及无授权预检回执。",
+    "独立核对正式同根预检、完整起始账本和同一封存源码。",
+    "用户分别批准状态及额度，四份逐槽许可对应每个状态并独立核对，正式启动另审。"
+  ],
+  "engineering_status": "PASS_VERSIONED_FORMAL_SENDER_ZERO_CALL_ONLY",
+  "evidence_readiness": "READY_FOR_UNSIGNED_OPERATOR_PREPARATION_AND_PREFLIGHT",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "future_live_execution": "NOT_READY",
+  "formal_slots": "NOT_RUN",
+  "formal_comparisons": "NOT_RUN",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "model_credential_reads": 0,
+  "formal_permits_issued": 0,
+  "return_to": "INDEPENDENT_QA",
+  "prompt_delivery": "INLINE_FINAL_ONLY",
+  "stop": true
+}

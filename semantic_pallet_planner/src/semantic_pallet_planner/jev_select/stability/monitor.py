@@ -5,7 +5,7 @@ monitor identity, exact-action credentials and validation without reassessment.
 """
 from __future__ import annotations
 from ..packaging_versions import GEOMETRY_JEV_VERSIONS, GEOMETRY_ORDER_CONFIGS, GEOMETRY_NATIVE_VERSION, GEOMETRY_JEV_VERSION
-from ..packaging_versions import EXACT_VERSION, GEOMETRY_RUN_VERSION, GEOMETRY_ORDER_VERSION, GEOMETRY_EXECUTABLE_CONFIGS
+from ..packaging_versions import GEOMETRY_RUN_VERSION, GEOMETRY_ORDER_VERSION, GEOMETRY_EXECUTABLE_CONFIGS
 
 import copy
 import time
@@ -19,7 +19,7 @@ TERMINATIONS = {'UNSTABLE':'PREDICTED_STATIC_INSTABILITY',
 
 
 def is_monitored(config):
-    return config.get('version') in (*GEOMETRY_ORDER_CONFIGS,*GEOMETRY_JEV_VERSIONS,GEOMETRY_RUN_VERSION,'jev_packaging_jm_no_memory_v13', VERSION, 'jev_packaging_remote_v6','jev_packaging_memory_v7','jev_packaging_contrast_v8','jev_packaging_memory_orders_v9','jev_packaging_evaluation_v10','jev_packaging_synthetic_v11', EXACT_VERSION)
+    return config.get('version') in (*GEOMETRY_ORDER_CONFIGS,*GEOMETRY_JEV_VERSIONS,GEOMETRY_RUN_VERSION,'jev_packaging_jm_no_memory_v13', VERSION, 'jev_packaging_remote_v6','jev_packaging_memory_v7','jev_packaging_contrast_v8','jev_packaging_memory_orders_v9')
 
 
 def freeze(enabled=False):
@@ -77,18 +77,6 @@ def preflight(config):
     if config['version']=='jev_packaging_jm_no_memory_v13':
         from ..packaging_jev_v13 import preflight
         preflight(config)
-        return
-    if config['version']==EXACT_VERSION:
-        from ..packaging_exact_protocol import preflight_exact
-        preflight_exact(config)
-        return
-    if config['version']=='jev_packaging_synthetic_v11':
-        from ..packaging_synthetic_protocol import preflight_synthetic
-        preflight_synthetic(config)
-        return
-    if config['version']=='jev_packaging_evaluation_v10':
-        from ..packaging_evaluation_protocol import preflight_evaluation
-        preflight_evaluation(config)
         return
     if config['version']=='jev_packaging_memory_orders_v9':
         from ..packaging_pilot_protocol import preflight_pilot
@@ -244,7 +232,7 @@ def validate_checkpoint(cp, task, config, job_id, method):
     from ..selector import SelectionResult
     from ..execution import commit_physical
     from ..packaging_runtime import validate_runtime_context,evaluate_state
-    if config['version'] in ('jev_packaging_remote_v6','jev_packaging_memory_v7','jev_packaging_contrast_v8','jev_packaging_memory_orders_v9','jev_packaging_evaluation_v10','jev_packaging_synthetic_v11', EXACT_VERSION):
+    if config['version'] in ('jev_packaging_remote_v6','jev_packaging_memory_v7','jev_packaging_contrast_v8','jev_packaging_memory_orders_v9'):
         from ..packaging_experiment import validate_saved_checkpoint
         return validate_saved_checkpoint(cp, task, config, job_id)
     validate_schema('checkpoint_v5',cp)

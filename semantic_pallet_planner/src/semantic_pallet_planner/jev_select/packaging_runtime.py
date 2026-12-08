@@ -7,7 +7,7 @@ from __future__ import annotations
 from .packaging_versions import GEOMETRY_JEV_VERSIONS, GEOMETRY_JEV_SWITCH_VERSION
 from .packaging_versions import GEOMETRY_ORDER_CONFIGS, GEOMETRY_NATIVE_VERSION
 from .packaging_versions import GEOMETRY_CONFIGS, GEOMETRY_BUNDLES, GEOMETRY_CONTEXTS, GEOMETRY_RUN_VERSION
-from .packaging_versions import EXACT_CONTEXT, EXACT_VERSION, GEOMETRY_VERSION, GEOMETRY_CONTEXT
+from .packaging_versions import GEOMETRY_VERSION, GEOMETRY_CONTEXT
 import copy
 import math
 import random
@@ -40,7 +40,7 @@ def request_rules(config=None, state=None):
 
 
 def is_packaging(config):
-    return config.get('version') in (*GEOMETRY_CONFIGS,'jev_packaging_jm_no_memory_v13', VERSION, 'jev_packaging_monitored_v5', 'jev_packaging_remote_v6', 'jev_packaging_memory_v7','jev_packaging_contrast_v8','jev_packaging_memory_orders_v9','jev_packaging_evaluation_v10','jev_packaging_synthetic_v11', EXACT_VERSION)
+    return config.get('version') in (*GEOMETRY_CONFIGS,'jev_packaging_jm_no_memory_v13', VERSION, 'jev_packaging_monitored_v5', 'jev_packaging_remote_v6', 'jev_packaging_memory_v7','jev_packaging_contrast_v8','jev_packaging_memory_orders_v9')
 
 
 def no_policy(observation):
@@ -51,7 +51,7 @@ def no_policy(observation):
 
 
 def runtime_task(frozen):
-    validate_schema('evaluation_packaging_task_v1' if frozen.get('version')=='jev_evaluation_packaging_task_v1' else 'packaging_load_task_v1',frozen)
+    validate_schema('packaging_load_task_v1',frozen)
     task = copy.deepcopy(frozen)
     task['frozen_task_digest'] = digest(frozen)
     task['instruction_text'] = INSTRUCTION
@@ -324,7 +324,7 @@ def validate_runtime_context(context,observation=None,bundle=None,config=None):
     if value['version'] in ('jev_decision_context_v13',*GEOMETRY_CONTEXTS):
         require(value['model_state']['memories']==[] and not any(k in value for k in ('memory_view','retrieval_receipt')), 'jm_v13_memory_forbidden')
         if bundle is not None: require(bundle.data['selectable_candidates']==bundle.data['physical_candidates'],'jm_v13_full_physical_pool_required')
-    if value['version'] in ('jev_decision_context_v9','jev_decision_context_v10','jev_decision_context_v11', EXACT_CONTEXT):
+    if value['version'] == 'jev_decision_context_v9':
         interface=driven_memory(config['version']);MemoryView,validate_receipt=interface.PilotMemoryView,interface.validate_receipt
         require(config is not None,'pilot_config_required_for_context_validation')
         saved=value['retrieval_receipt'];view=MemoryView.from_dict(value['memory_view'])
@@ -380,7 +380,7 @@ def validate_runtime_context(context,observation=None,bundle=None,config=None):
         require(binding['physical_digest']==b['physical_digest'] and binding['selectable_digest']==b['selectable_digest'] and
             route==decision_route(bundle),'runtime_stale_pool')
         # Deterministic reconstruction checks all public facts, deltas and private mapping.
-        extras=({'memory_view':MemoryView.from_dict(value['memory_view']),'retrieval_receipt':value['retrieval_receipt']} if value['version'] in ('jev_decision_context_v9','jev_decision_context_v10','jev_decision_context_v11', EXACT_CONTEXT) else {'memory_view':MemoryView.from_dict(value['memory_view'])} if value['version'] in ('jev_decision_context_v7','jev_decision_context_v8') else {})
+        extras=({'memory_view':MemoryView.from_dict(value['memory_view']),'retrieval_receipt':value['retrieval_receipt']} if value['version'] == 'jev_decision_context_v9' else {'memory_view':MemoryView.from_dict(value['memory_view'])} if value['version'] in ('jev_decision_context_v7','jev_decision_context_v8') else {})
         rebuilt=build_context(config,observation,bundle,no_policy(observation),**extras).data
         for key in ('job_id','decision_id'):
             if key in binding:rebuilt['local_binding'][key]=binding[key]
@@ -476,9 +476,9 @@ def summary(task,config,method,state,events,reason):
             monitor_statistics=statistics(config,events,row))
         if is_driven(config):
             from .packaging_remote import event_cost
-            row.update(version='jev_packaging_evaluation_metrics_v1' if config['version'] in ('jev_packaging_evaluation_v10','jev_packaging_synthetic_v11', EXACT_VERSION) else 'jev_packaging_memory_order_metrics_v1',origin='LOCAL_TEST_DOUBLE_NOT_JEV' if method in METHODS else 'jev',memory_snapshot_digest=config['memory_snapshot_digest'])
+            row.update(version='jev_packaging_memory_order_metrics_v1',origin='LOCAL_TEST_DOUBLE_NOT_JEV' if method in METHODS else 'jev',memory_snapshot_digest=config['memory_snapshot_digest'])
             row['cost'].update(event_cost(events))
-            validate_schema('evaluation_episode_metrics_v1' if config['version'] in ('jev_packaging_evaluation_v10','jev_packaging_synthetic_v11', EXACT_VERSION) else 'pilot_order_metrics_v1',row)
+            validate_schema('pilot_order_metrics_v1',row)
         elif config['version']==GEOMETRY_RUN_VERSION:
             row.update(version='jev_geometry_fixture_metrics_v1',stability_algorithm=config['stability_monitor']['algorithm'] if config['stability_monitor']['enabled'] else 'DISABLED',
                 candidate_backend=config['candidate_backend'],numerical_profile=config['numerical_profile'],

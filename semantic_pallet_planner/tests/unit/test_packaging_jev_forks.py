@@ -50,11 +50,6 @@ def archived(tmp_path, monkeypatch, request):
     task = data['task']; state = data['state']; candidates = data['candidates']
     if variant=='singleton':candidates=candidates[:1]
     config = load_remote_config(data_identity=digest('CONSTRUCTED_ONLY'),task_digest=digest(task),enabled=True)
-    if variant=='v12':
-        from semantic_pallet_planner.jev_select.packaging_exact_protocol import load_exact_config
-        from semantic_pallet_planner.jev_select.packaging_synthetic_data import MEMORY_SCOPE
-        config=load_exact_config(data_identity=digest('CONSTRUCTED_ONLY'),task_digest=digest(task),method='jev_no_memory',
-            relation={'memory_scope_version':MEMORY_SCOPE,'order_related_source_groups':[],'excluded_fork_digests':[]},purpose='SYNTHETIC_ENGINEERING')
     suffix=config['version'].rsplit('_',1)[1]
     req = observation(state,task['instruction_text'],[]); policy = no_policy(req)
     pool = {'version':'jev_candidate_bundle_'+suffix,'observation_digest':req['observation_digest'],
@@ -64,12 +59,6 @@ def archived(tmp_path, monkeypatch, request):
         'selectable_candidates':copy.deepcopy(candidates),'selectable_digest':digest(candidates),
         'policy_digest':digest(policy.data),'experiment_protocol':config['experiment_protocol'],'business_mode':config['business_mode']}
     extras={}
-    if variant=='v12':
-        from semantic_pallet_planner.jev_select.packaging_runtime import public_facts
-        from semantic_pallet_planner.jev_select.packaging_evaluation_memory import MemoryDriver
-        _,public,criteria,_,_=public_facts(config,req,CandidateBundle.from_dict(pool),policy)
-        view,receipt=MemoryDriver(config).resolve(public,criteria)
-        extras={'memory_view':view,'retrieval_receipt':receipt}
     ctx = bind_decision(build_context(config,req,CandidateBundle.from_dict(pool),policy,**extras),'P','P_D0000',config=config)
     label = next(k for k,v in ctx.data['display_mapping'].items() if v['candidate_id']==candidates[0]['candidate_id'])
     selected = result(ctx,status='singleton' if variant=='singleton' else 'selected',source='singleton' if variant=='singleton' else 'jev',label=label).data
@@ -223,7 +212,7 @@ def test_registration_and_legacy_closed_selection(archived):
     with pytest.raises(JevSelectError):old.bootstrap(b,task,cfg,'B')
 
 
-@pytest.mark.parametrize('archived',['singleton','nonempty','v12'],indirect=True)
+@pytest.mark.parametrize('archived',['singleton','nonempty'],indirect=True)
 def test_extra_saved_envelopes_first_step_only(archived,monkeypatch):
     start,task,cfg=archived
     calls=stub_monitor(monkeypatch,'STABLE')

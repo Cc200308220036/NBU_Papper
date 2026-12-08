@@ -23,14 +23,12 @@ def guards(monkeypatch):
     from semantic_pallet_planner.jev_select.candidates import CandidateProvider
     from semantic_pallet_planner.jev_select.stability import balance_adapter, exact_adapter
     from semantic_pallet_planner.jev_select.packaging_runtime import LocalPackagingDouble
-    from semantic_pallet_planner.jev_select.packaging_evaluation_memory import MemoryDriver
     monkeypatch.setattr(socket.socket, 'connect', no)
     monkeypatch.setattr(transport, 'credential', no)
     monkeypatch.setattr(CandidateProvider, 'build', no)
     monkeypatch.setattr(balance_adapter, 'assess_candidate', no)
     monkeypatch.setattr(exact_adapter, 'assess_candidate', no)
     monkeypatch.setattr(LocalPackagingDouble, 'select', no)
-    monkeypatch.setattr(MemoryDriver, 'resolve', no)
 
 
 class FakeTransport:

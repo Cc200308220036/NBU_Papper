@@ -28,10 +28,9 @@ def setup(tmp_path,monkeypatch):
     from semantic_pallet_planner.jev_select import transport,episode
     from semantic_pallet_planner.jev_select.candidates import CandidateProvider
     from semantic_pallet_planner.jev_select.stability import balance_adapter,exact_adapter
-    from semantic_pallet_planner.jev_select.packaging_evaluation_memory import MemoryDriver
     monkeypatch.setattr(socket.socket,'connect',no);monkeypatch.setattr(transport,'credential',no)
     monkeypatch.setattr(CandidateProvider,'build',no);monkeypatch.setattr(balance_adapter,'assess_candidate',no)
-    monkeypatch.setattr(exact_adapter,'assess_candidate',no);monkeypatch.setattr(MemoryDriver,'resolve',no)
+    monkeypatch.setattr(exact_adapter,'assess_candidate',no)
     data=read(Path(__file__).parents[1]/'fixtures/jm_a1_frozen_pool.json');task=data['task']
     pool_stages=read(Path(__file__).parents[1]/'fixtures/jm_a2_suffix_pool.json')['stages']
     cfg=v13.load_config(data_identity=digest('CONSTRUCTED_ONLY_V13'),task_digest=digest(task))

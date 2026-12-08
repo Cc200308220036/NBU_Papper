@@ -208,12 +208,10 @@ class GeometryTests(unittest.TestCase):
 
     def test_output_schema_and_old_interfaces(self):
         from semantic_pallet_planner.jev_select import contracts
-        from semantic_pallet_planner.jev_select import packaging_experience_contract as e
         s=run(fixture());g.validate_schema(s,'jm_fs_result_v1')
         contracts.validate_schema('jm_fs_result_v1',s)
         with self.assertRaises(Exception):
             contracts.validate_schema('jm_fs_input_v1',dict(fixture(),future=[]))
-        self.assertEqual(e.rules_contract()['real_admission'],'CLOSED_IN_THIS_LIMITED_UNIT')
         self.assertEqual(guard.m.bind_contrast(guard.fixture(),'a0','a1')['scope'],guard.m.SCOPE)
         self.assertFalse(any(name.startswith(p) for p in guard.BLOCKED for name in sys.modules))
 

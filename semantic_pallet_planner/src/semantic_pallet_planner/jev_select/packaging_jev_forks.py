@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .contracts import CandidateBundle, DecisionContext, JevSelectError, digest, validate_schema
 from .ledger import read
-from .packaging_versions import JM_FORK_VERSION, EXACT_VERSION
+from .packaging_versions import JM_FORK_VERSION
 
 REPO = Path(__file__).resolve().parents[4]
 SOURCE = 'FORCED_FROM_FROZEN_POOL'
@@ -98,7 +98,7 @@ def validate_start(start):
     require(snapshot['source_group'] == task['source_group_id'] and
             event['context']['local_binding']['job_id'] == snapshot['parent_job_id'] and
             event['context']['local_binding']['decision_id'] == snapshot['decision_id'], 'jm_parent_identity_changed')
-    require(task['partition'] == 'train' and config['version'] in ('jev_packaging_remote_v6', EXACT_VERSION),
+    require(task['partition'] == 'train' and config['version'] == 'jev_packaging_remote_v6',
             'jm_start_protocol_or_partition')
     require(config['selector'] in ('jev_no_memory',) and config.get('memory_mode','none') == 'none',
             'jm_start_requires_no_memory')

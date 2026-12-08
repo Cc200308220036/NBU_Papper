@@ -3,7 +3,6 @@ from __future__ import annotations
 from .packaging_versions import GEOMETRY_JEV_VERSIONS, GEOMETRY_JEV_SWITCH_VERSION
 from .packaging_versions import GEOMETRY_ORDER_CONFIGS, GEOMETRY_NATIVE_VERSION, GEOMETRY_JEV_VERSION
 from .packaging_versions import GEOMETRY_CONFIGS, GEOMETRY_RUN_VERSION, GEOMETRY_ORDER_VERSION, GEOMETRY_EXECUTABLE_CONFIGS
-from .packaging_versions import EXACT_VERSION
 
 import copy
 import time
@@ -96,7 +95,7 @@ def run_episode(task, selector, config, *, job_id, method, resume=None, on_check
         raise JevSelectError('jm13_explicit_execution_route_required')
     if memory_driver is not None and not is_driven(config):
         raise JevSelectError('pilot_driver_protocol_incompatible')
-    if config.get('version') in ('jev_packaging_jm_no_memory_v13','jev_packaging_monitored_v5','jev_packaging_remote_v6','jev_packaging_memory_v7','jev_packaging_contrast_v8','jev_packaging_memory_orders_v9','jev_packaging_evaluation_v10','jev_packaging_synthetic_v11', EXACT_VERSION):
+    if config.get('version') in ('jev_packaging_jm_no_memory_v13','jev_packaging_monitored_v5','jev_packaging_remote_v6','jev_packaging_memory_v7','jev_packaging_contrast_v8','jev_packaging_memory_orders_v9'):
         config = copy.deepcopy(config)
     if is_packaging(config):
         if config.get('version') in ('jev_packaging_remote_v6','jev_packaging_jm_no_memory_v13'):
@@ -104,8 +103,6 @@ def run_episode(task, selector, config, *, job_id, method, resume=None, on_check
             METHODS = tuple(REGISTRY)
         if is_driven(config):
             from .packaging_pilot_protocol import METHODS
-            if config['version'] in ('jev_packaging_evaluation_v10','jev_packaging_synthetic_v11', EXACT_VERSION):
-                from .packaging_evaluation_protocol import METHODS
             if memory_view is not None:raise JevSelectError('pilot_requires_per_decision_driver')
         elif config.get('version') in ('jev_packaging_memory_v7','jev_packaging_contrast_v8'):
             from .packaging_memory_protocol import memory_interface
@@ -114,7 +111,7 @@ def run_episode(task, selector, config, *, job_id, method, resume=None, on_check
             if memory_view is not None:interface.validate_view(memory_view,config['memory_snapshot_digest'])
         elif memory_view is not None:
             raise JevSelectError('packaging_memory_protocol_incompatible')
-        if (memory_snapshot is not None or task.get('version') not in ((DATA_VERSION,'jev_evaluation_packaging_task_v1') if config['version'] in ('jev_packaging_evaluation_v10','jev_packaging_synthetic_v11', EXACT_VERSION) else (DATA_VERSION,)) or
+        if (memory_snapshot is not None or task.get('version') != DATA_VERSION or
             task.get('reference_policy') != {'version':DATA_VERSION,'rules':[]} or
             task.get('regions') != [] or method != config['selector'] or method not in METHODS or
             config['runtime_identity']['task_identity'] != digest(task)):

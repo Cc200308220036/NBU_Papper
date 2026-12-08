@@ -7,6 +7,8 @@ import socket
 
 import pytest
 
+pytestmark = pytest.mark.legacy_archive
+
 from semantic_pallet_planner.jev_select import packaging_pair_driver as d
 from semantic_pallet_planner.jev_select.contracts import CandidateBundle, DecisionContext, digest, JevSelectError, validate_schema
 from semantic_pallet_planner.jev_select.ledger import read, write

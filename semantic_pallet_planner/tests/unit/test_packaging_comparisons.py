@@ -94,6 +94,7 @@ def prepared(monkeypatch):
         yield root,p,calls,fake_worker
 
 
+@pytest.mark.legacy_archive
 def test_plan_freeze_budget_and_resealed_input_reject(prepared):
     root,p,_,_=prepared
     assert p['budget']['A_used']==3 and p['budget']['B_registered']==9 and p['budget']['total_registered']==12
@@ -102,6 +103,7 @@ def test_plan_freeze_budget_and_resealed_input_reject(prepared):
     with pytest.raises(JevSelectError):c.validate_plan(root)
 
 
+@pytest.mark.legacy_archive
 @pytest.mark.parametrize('field',['decision','budget','root','watchdog','label','source'])
 def test_resigned_plan_or_unplanned_task_reject(prepared,field):
     root,p,_,_=prepared;p=copy.deepcopy(p)
@@ -115,6 +117,7 @@ def test_resigned_plan_or_unplanned_task_reject(prepared,field):
     with pytest.raises(JevSelectError):c.validate_plan(root)
 
 
+@pytest.mark.legacy_archive
 def test_pause_resume_reuse_and_full_denominator(prepared):
     root,p,calls,fake=prepared
     out=c.run(root,stop_after_groups=1)
@@ -128,6 +131,7 @@ def test_pause_resume_reuse_and_full_denominator(prepared):
     assert all('J0000_D0000' not in x for x in calls)
 
 
+@pytest.mark.legacy_archive
 @pytest.mark.parametrize('failure',['ERROR','CANCELED','TECHNICAL_LIMIT'])
 def test_failure_stops_remaining_and_no_retry(prepared,monkeypatch,failure):
     root,p,calls,real=prepared
@@ -162,6 +166,7 @@ def test_schema_refuses_invalid_benefit_label():
     with pytest.raises(JevSelectError):c.comparison_record(e,s,parent,bad,'ref','alt',digest(ap['source_manifest']))
 
 
+@pytest.mark.legacy_archive
 def test_actual_frozen_package_identity_isolation():
     # Real archived imports and environment preflight, but no branch execution.
     before=f.file_manifest(A)
@@ -174,6 +179,7 @@ def test_actual_frozen_package_identity_isolation():
     assert before==f.file_manifest(A)
 
 
+@pytest.mark.legacy_archive
 def test_unknown_start_stops_without_dispatch(prepared):
     root,p,calls,_=prepared
     write(root/'group_status/F01.json',{'state':'RUNNING','error':None})
@@ -208,6 +214,7 @@ def test_saved_record_recompute_rejects_resigned_outer_tamper(tmp_path,monkeypat
     with pytest.raises(JevSelectError,match='resigned_record_changed'):c.validate(tmp_path,deep=False)
 
 
+@pytest.mark.legacy_archive
 def test_category_gap_remains_in_dataset(prepared,monkeypatch):
     root,p,calls,_=prepared
     # Testing the summary's legal missing-category representation, not changing

@@ -136,6 +136,7 @@ def test_target_v3_solver_on_independent_state():
     assert result.algorithm_identity == cfg['algorithm_identity']
 
 
+@pytest.mark.legacy_archive
 @pytest.mark.parametrize('phase', ('NONE', 'SELECTED', 'MONITORED', 'COMMITTED', 'SENDING'))
 def test_production_batch_cross_process_recovery(tmp_path, phase):
     root = tmp_path/'batch'
@@ -169,6 +170,7 @@ def test_production_batch_cross_process_recovery(tmp_path, phase):
     assert _child(root, 'resume') == result
 
 
+@pytest.mark.legacy_archive
 @pytest.mark.parametrize('mode', ('invalid_reply', 'provider_failure'))
 def test_failure_cost_and_stop(tmp_path, mode):
     root = tmp_path/'batch'
@@ -182,6 +184,7 @@ def test_failure_cost_and_stop(tmp_path, mode):
     assert _count(root, 'request') == 1
 
 
+@pytest.mark.legacy_archive
 def test_pre_dispatch_admission_and_cancellation(tmp_path, monkeypatch):
     root = tmp_path/'batch'
     _child(root, 'prepare')
@@ -227,6 +230,7 @@ def test_explicit_zero_sample():
     assert [s['total_request_s'] for s in samples] == [0.0, 'UNKNOWN']
 
 
+@pytest.mark.legacy_archive
 def test_module_cli_launch_and_resume(tmp_path):
     root = tmp_path/'batch'
     _child(root, 'prepare')

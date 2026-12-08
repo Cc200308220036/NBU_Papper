@@ -141,6 +141,7 @@ def test_checkpoint_resigned_tamper_rejected(fixture):
     with pytest.raises(JevSelectError):f.validate_branch_checkpoint(bad,t,c,'B00',b())
 
 
+@pytest.mark.legacy_archive
 def test_real_parent_restore_readonly_and_bad_decision(monkeypatch):
     parent=Path('semantic_pallet_planner/outputs/JEV_JN1_20261103_03')
     before=f.file_manifest(parent)

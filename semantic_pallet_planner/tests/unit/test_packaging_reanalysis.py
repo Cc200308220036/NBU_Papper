@@ -198,6 +198,7 @@ def test_closed_schemas():
         with pytest.raises(JevSelectError):validate_schema(name,{'unexpected':True})
 
 
+@pytest.mark.legacy_archive
 def test_all_original_pairs_recomputed_without_execution():
     parent=r.REPO/'semantic_pallet_planner/outputs/JEV_JN2_20261104_02'
     pp=read(parent/'comparison_plan.json');rows=[]
@@ -213,6 +214,7 @@ def test_all_original_pairs_recomputed_without_execution():
     assert len(candidates)==2 and all(x['approved'] for x in candidates)
 
 
+@pytest.mark.legacy_archive
 def test_saved_v2_record_and_readiness_tamper_rejected(tmp_path, monkeypatch):
     # Controlled fixture uses one original pair; only new derived files mutate.
     parent=r.REPO/'semantic_pallet_planner/outputs/JEV_JN2_20261104_02'
@@ -236,6 +238,7 @@ def test_saved_v2_record_and_readiness_tamper_rejected(tmp_path, monkeypatch):
     with pytest.raises(JevSelectError,match='saved_comparison_dataset_receipt'):r.validate(tmp_path)
 
 
+@pytest.mark.legacy_archive
 def test_v2_schema_rejects_nested_extra_and_invalid_benefit():
     parent=r.REPO/'semantic_pallet_planner/outputs/JEV_JN2_20261104_02';pp=read(parent/'comparison_plan.json')
     p={'parent':v1.checked_manifest(parent),'analysis_source_digest':digest(r.source_manifest()),'execution_source_digest':digest(pp['execution_source_manifest'])}

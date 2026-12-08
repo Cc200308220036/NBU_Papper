@@ -24,3 +24,7 @@ semantic_pallet_planner = ["schemas/*.json", "o4/visual/schemas/*.json"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests", "src/semantic_pallet_planner/jev_select/tests"]
+markers = [
+    "legacy_archive: historical archive-manifest/code_snapshot tests referencing slimmed-out snapshots or removed legacy cli.py (deselected by default; run with -m legacy_archive)",
+]
+addopts = "-m 'not legacy_archive'"

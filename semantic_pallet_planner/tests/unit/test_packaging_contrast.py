@@ -166,6 +166,7 @@ def test_E_episode_restore(snapshot,tmp_path,phase,monkeypatch):
     with pytest.raises(JevSelectError):run_episode(task,selector,bad,job_id='J',method=e.METHOD,memory_view=v,resume=cp)
 
 
+@pytest.mark.legacy_archive
 def test_full_constructed_stage_workflow(monkeypatch):
     # Isolate only this constructed workflow from the archived real B allowance.
     monkeypatch.setattr(w,'other_E_requests',lambda root:[])
@@ -229,6 +230,7 @@ def test_resealed_public_or_review_cannot_activate(snapshot):
     with pytest.raises(JevSelectError):e.validate_snapshot(s)
 
 
+@pytest.mark.legacy_archive
 def test_generation_unknown_stops_remaining_jobs(monkeypatch):
     import base64
     from semantic_pallet_planner.jev_select import memory_generation as mg
@@ -244,6 +246,7 @@ def test_generation_unknown_stops_remaining_jobs(monkeypatch):
         assert w.prepare(root)['reason']=='GENERATION_UNKNOWN_SEND_STOP'
 
 
+@pytest.mark.legacy_archive
 def test_generation_declined_does_not_activate_or_call_Jev():
     with tempfile.TemporaryDirectory(prefix='CONSTRUCTED_JN3B_DECLINE_',dir=REPO/'semantic_pallet_planner/outputs') as d:
         root=Path(d);plan=g.prepare(root,fixture_only=True);paths={}

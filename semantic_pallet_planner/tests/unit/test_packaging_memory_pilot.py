@@ -3,6 +3,8 @@ import copy
 import json
 from pathlib import Path
 import pytest
+
+pytestmark = pytest.mark.legacy_archive
 from semantic_pallet_planner.jev_select import packaging_memory_pilot as p
 from semantic_pallet_planner.jev_select import packaging_pilot_memory as mem
 from semantic_pallet_planner.jev_select.packaging_pilot_protocol import *

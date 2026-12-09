@@ -179,6 +179,9 @@ def validate_fork(binding, task, config):
 
 
 def bootstrap(binding, task, config, job_id):
+    if binding.get('version') == 'jev_tier_e_saved_prefix_v1':
+        from .packaging_tier_e_e3_episode import saved_prefix_checkpoint
+        return saved_prefix_checkpoint(binding, task, config, job_id)
     validate_fork(binding, task, config)
     require(binding['job_id'] == job_id, 'fork_job_changed')
     s = binding['snapshot']; e = copy.deepcopy(s['event'])
@@ -206,6 +209,10 @@ def bootstrap(binding, task, config, job_id):
 
 
 def validate_branch_checkpoint(cp, task, config, job_id, binding):
+    if binding.get('version') == 'jev_tier_e_saved_prefix_v1':
+        from .packaging_tier_e_e3_episode import saved_prefix_checkpoint
+        seed = saved_prefix_checkpoint(binding, task, config, job_id)
+        return common.validate_saved_checkpoint(cp, task, config, job_id, fork_origin=seed)
     # bootstrap validates parent identity. No prefix commit, selector or LP calls.
     require(binding['job_id']==job_id,'fork_job_changed')
     common.validate_saved_checkpoint(cp,task,config,job_id,fork_origin=binding['snapshot'])

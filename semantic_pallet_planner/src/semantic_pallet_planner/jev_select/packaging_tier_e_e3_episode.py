@@ -1628,6 +1628,14 @@ def _render_e3_exp_card_markdown(
     ])
 
 
+def _git_worktree_state_note(env_meta: dict[str, Any]) -> str:
+    status_sb = str(env_meta.get("git_status_sb") or "").strip()
+    if not status_sb or status_sb == "UNKNOWN":
+        return "工作区状态未知"
+    dirty_lines = [ln for ln in status_sb.splitlines() if ln.strip() and not ln.startswith("##")]
+    return "工作区含未提交改动" if dirty_lines else "干净工作区"
+
+
 def _render_prefix_exp_card(config, env_meta, dataset_bundle, analysis):
     sources = dataset_bundle["task_metadata"]
     lines = [
@@ -1638,7 +1646,7 @@ def _render_prefix_exp_card(config, env_meta, dataset_bundle, analysis):
         f"起点以后两臂共用 `{config.get('shared_continuation', 'M0_F0_N')}`。"
         "重新采样的 M0 起点逐重复标记是否重选历史原动作。",
         "",
-        f"基础提交 `{env_meta['git_short_commit']}`（运行器含未提交改动）。"
+        f"基础提交 `{env_meta['git_short_commit']}`（{_git_worktree_state_note(env_meta)}）。"
         f"模型 `{config['model']}`，范围 `{config['library_scope']}`，"
         f"{config.get('repeats', 1)} 次重复，{analysis['denominator_planned_episodes']} 个计划后缀。",
         "样本为 `EXPOSED_EXPLORATION`，包装承载为合成属性，可满足性为 `UNKNOWN`。",
@@ -2023,6 +2031,7 @@ def main(argv: list[str] | None = None) -> int:
             max_sends=args.max_sends,
             exclude_same_source=not args.allow_same_source,
             library_scope=args.library_scope,
+            dry_run_local_selector=args.dry_run_local_selector,
         )
         summary = run_e3_episodes(args.repo_root, args.output, cfg, api_key_file=getattr(args, "api_key_file", None))
         print(json.dumps(summary, ensure_ascii=False, indent=2))

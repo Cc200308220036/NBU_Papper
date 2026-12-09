@@ -770,6 +770,60 @@ class TierEE3BSavedPrefixTests(unittest.TestCase):
         self.assertIn("UNKNOWN_IN_FLIGHT", m["stop_reason"])
         self.assertEqual(m["denominator_planned_episodes"], 4)
 
+    def test_cli_dry_run_passes_local_selector_and_prefix_exp_card_reflects_git_status(self):
+        # 1. _render_prefix_exp_card dynamically renders clean / dirty / unknown git worktree status
+        plan = e3.load_e3_dataset_bundle(REPO_ROOT, self.cfg)
+        task = plan["selected_tasks"][0]
+        rt = e3.remote_mod.load_remote_config(
+            data_identity=plan["data_identity"], task_digest=digest(task), enabled=True,
+        )
+        prefix = e3.load_saved_prefix(REPO_ROOT, "baseline_4", task, rt)
+        plan["task_metadata"][self.tid]["saved_prefix"] = {**prefix["evidence"], "exclude_same_source": True}
+        stub_analysis = {"denominator_planned_episodes": 6, "total_choice_required_steps": 18}
+
+        clean_md = e3._render_prefix_exp_card(
+            self.cfg,
+            {"git_short_commit": "1cf48e80e", "git_status_sb": "## dev/jev-select...origin/dev/jev-select"},
+            plan,
+            stub_analysis,
+        )
+        self.assertIn("`1cf48e80e`（干净工作区）", clean_md)
+        self.assertNotIn("运行器含未提交改动", clean_md)
+
+        dirty_md = e3._render_prefix_exp_card(
+            self.cfg,
+            {"git_short_commit": "1cf48e80e", "git_status_sb": "## dev/jev-select...origin/dev/jev-select\n M a.py"},
+            plan,
+            stub_analysis,
+        )
+        self.assertIn("`1cf48e80e`（工作区含未提交改动）", dirty_md)
+
+        unknown_md = e3._render_prefix_exp_card(
+            self.cfg,
+            {"git_short_commit": "1cf48e80e", "git_status_sb": "UNKNOWN"},
+            plan,
+            stub_analysis,
+        )
+        self.assertIn("`1cf48e80e`（工作区状态未知）", unknown_md)
+
+        # 2. CLI main() passes through --dry-run-local-selector into saved config.json and runtime
+        cli_out = self.out / "cli_selector_check"
+        with patch("builtins.print"):
+            rc = e3.main([
+                "dry-run",
+                "--repo-root", str(REPO_ROOT),
+                "--output", str(cli_out),
+                "--prefix-starts", "baseline_4",
+                "--methods", "M0_F0_N",
+                "--library-scope", "fs_only",
+                "--repeats", "1",
+                "--dry-run-local-selector", "local_first_test_double",
+            ])
+        self.assertEqual(rc, 0)
+        saved_cfg = json.loads((cli_out / "config.json").read_bytes())
+        self.assertEqual(saved_cfg["e3_config"]["dry_run_local_selector"], "local_first_test_double")
+        self.assertIn("local_first_test_double", (cli_out / "raw" / "README.txt").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

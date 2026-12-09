@@ -53,6 +53,7 @@ SUPPORTED_METHODS = (*E3_METHODS_ORDER, GATED_F1_METHOD)
 MEMORY_METHODS = ("M2_F1_GatedE", GATED_F1_METHOD)
 PREFIX_TASKS = {
     "baseline_4": ("NEW_00100027_source_difficult", 2, "000016.json"),
+    "baseline_2": ("NEW_00100090_controlled_capacity_tight", 0, "000004.json"),
     "baseline_3": ("NEW_00100150_controlled_heterogeneous", 5, "000034.json"),
 }
 PREFIX_PROTOCOL = "jev_tier_e_saved_prefix_v1"
@@ -1638,10 +1639,12 @@ def _git_worktree_state_note(env_meta: dict[str, Any]) -> str:
 
 def _render_prefix_exp_card(config, env_meta, dataset_bundle, analysis):
     sources = dataset_bundle["task_metadata"]
+    e3e = "baseline_2" in config["prefix_starts"]
     lines = [
-        "# Tier-E E3b｜共享真实前缀闭环",
+        "# Tier-E E3e｜跨来源紧凑度配对" if e3e else "# Tier-E E3b｜共享真实前缀闭环",
         "",
-        "检验门控联动能否在真实 F-S 误选起点触发改选，并在同一后续策略下改善终止指标。",
+        "在多个已暴露来源比较起点的门控改选，以及共用后续策略下的垛高与包络利用率。"
+        if e3e else "检验门控联动能否在真实 F-S 误选起点触发改选，并在同一后续策略下改善终止指标。",
         "起点对照为 M0 的 F0+N 与 M3 的命中联动 F1+E。M3 未命中使用与原生 F0 字节等价的请求。",
         f"起点以后两臂共用 `{config.get('shared_continuation', 'M0_F0_N')}`。"
         "重新采样的 M0 起点逐重复标记是否重选历史原动作。",
@@ -1673,14 +1676,19 @@ def _render_prefix_exp_card(config, env_meta, dataset_bundle, analysis):
         f"本次{'本地预检' if config['dry_run'] else '运行'}走过 {analysis['total_choice_required_steps']} 个多候选步。"
         "技术故障、发送不明或达到预算后需要再发时立即停批，保留未运行分母。",
         "",
-        "| 待授权实跑选项（M0/M3 起点，fs_only，后续共用 M0） | 计划后缀 | 理论最坏 | 发送硬上限 |",
-        "|---|---:|---:|---:|",
-        "| A：仅 baseline_4，3 次，严格跨源 | 6 | (19−2) × 2 × 3 = 102 | 60 |",
-        "| B：baseline_4 与 baseline_3，各 3 次；后者显式允许同源 | 12 | ((19−2)+(18−5)) × 2 × 3 = 180 | 60 |",
-        "",
-        "两套三重复配置都可能因封顶而留有未运行后缀。若必须在数学最坏情形下覆盖双起点，"
-        "每个起点做 1 对恰为 60 次；该规模仅能核对链路。baseline_3 历史起点的 v2 已知有不可评价风险，单列该终止。",
-        "",
+    ])
+    if not e3e:
+        lines.extend([
+            "| 待授权实跑选项（M0/M3 起点，fs_only，后续共用 M0） | 计划后缀 | 理论最坏 | 发送硬上限 |",
+            "|---|---:|---:|---:|",
+            "| A：仅 baseline_4，3 次，严格跨源 | 6 | (19−2) × 2 × 3 = 102 | 60 |",
+            "| B：baseline_4 与 baseline_3，各 3 次；后者显式允许同源 | 12 | ((19−2)+(18−5)) × 2 × 3 = 180 | 60 |",
+            "",
+            "两套三重复配置都可能因封顶而留有未运行后缀。若必须在数学最坏情形下覆盖双起点，"
+            "每个起点做 1 对恰为 60 次；该规模仅能核对链路。baseline_3 历史起点的 v2 已知有不可评价风险，单列该终止。",
+            "",
+        ])
+    lines.extend([
         "先比较同池起点的动作与后续配对终值。命中后无稳定改选、后缀指标退化，或出现预测静态失稳时，"
         "优先复查具体轨迹。不可评价单独报告。干跑使用本地选择器，仅验证工程路径。",
         "",

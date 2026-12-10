@@ -640,6 +640,26 @@ class TierEE3BSavedPrefixTests(unittest.TestCase):
     def read(self, filename):
         return json.loads((self.out / filename).read_bytes())
 
+    def test_baseline_2_registration_and_e3e_experiment_card(self):
+        task_id, ordinal, stage = e3.PREFIX_TASKS["baseline_2"]
+        self.assertEqual((task_id, ordinal, stage), (
+            "NEW_00100090_controlled_capacity_tight", 0, "000004.json",
+        ))
+        config = dict(self.cfg, prefix_starts=["baseline_2"])
+        plan = {"task_metadata": {task_id: {"saved_prefix": {
+            "baseline": "baseline_2", "historical_decision_id": "C1_D0000",
+            "prefix_placed_items": 0, "candidate_count": 24,
+            "exclude_same_source": True, "max_choice_sends_per_repeat_method": 14,
+        }}}}
+        card = e3._render_prefix_exp_card(
+            config, {"git_short_commit": "fixture", "git_status_sb": "## dev"}, plan,
+            {"denominator_planned_episodes": 4, "total_choice_required_steps": 20},
+        )
+        self.assertTrue(card.startswith("# Tier-E E3e"))
+        self.assertIn("baseline_2/D0000", card)
+        self.assertIn("exclude_same_source=True", card)
+        self.assertNotIn("待授权实跑选项", card)
+
     def test_paired_starts_hit_nonhit_unique_slots_and_readback(self):
         for library_scope in ("fs_only", "full_tier_e"):
             with self.subTest(library_scope=library_scope):

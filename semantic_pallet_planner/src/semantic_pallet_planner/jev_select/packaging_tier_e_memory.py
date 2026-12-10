@@ -30,6 +30,8 @@ from . import packaging_scenario_features as scenario
 from .contracts import JevSelectError, canonical, digest
 
 MODULE_VERSION = "jev_tier_e_gated_memory_v1"
+ALIGNED_TEMPLATE = "compact_aligned_v2"
+ALIGNED_FLOOR_KEYS = ("floor_fit_deficit_vs_box_best", "is_floor_fit_dominated")
 
 PUBLIC_ONLINE_STATE_KEYS = frozenset({
     "units",
@@ -371,7 +373,15 @@ def validate_retrieval_config(config: dict[str, Any]) -> dict[str, Any]:
         "legacy_verbose_json",
         "compact_structured_v1",
         "compact_with_public_pool_cue_v1",
+        ALIGNED_TEMPLATE,
     ), "UNKNOWN_INJECTION_TEMPLATE")
+    if cfg["injection_template"] == ALIGNED_TEMPLATE:
+        require(cfg.get("library_scope") == "fs_only" and cfg.get("exclude_same_source") is True
+                and cfg.get("max_upper_geometry_advantage") == 0.0 and cfg["min_score"] == 0.86
+                and cfg.get("scoring_mode") == "tier_e_weighted"
+                and cfg.get("enable_stage_gate") is True and cfg.get("enable_tradeoff_gate") is True
+                and cfg.get("enable_fs_geometry") is True and cfg.get("max_injected_bytes", 1601) <= 1600,
+                "ALIGNED_FLOOR_GATE_CONTRACT_REQUIRED")
     return cfg
 
 
@@ -1151,6 +1161,14 @@ def render_injection_entry(card: dict[str, Any], query: dict[str, Any], template
         "evidence": card["facts"]["outcome_summary"],
         "boundary": card["counterexamples_and_limits"]["counterexamples"],
     }
+    if template == ALIGNED_TEMPLATE:
+        require(card["family_id"] == "F_S_FLOOR_FIT", "ALIGNED_TEMPLATE_REQUIRES_FS")
+        entry["rule"] = (
+            "Strongly avoid floor poses with is_floor_fit_dominated=true "
+            "(floor_fit_deficit_vs_box_best > 0). For comparable floor poses with "
+            "is_floor_fit_dominated=false, favor higher geometry_score and shorter min_wall_clearance_mm."
+        )
+        entry["boundary"] = "Apply only at z_base_mm=0 with a same-box floor fit difference."
     if template == "compact_with_public_pool_cue_v1":
         ind = query["structural_indicators"]
         if card["family_id"] == "F_S_FLOOR_FIT":
@@ -1454,6 +1472,71 @@ def inject_into_public_request_state(
     }
     require(len(canonical(body).encode("utf-8")) <= max_request_bytes, "REQUEST_BODY_TOO_LARGE")
     return body
+
+
+def add_public_floor_fit_relations(criteria: dict[str, Any]) -> dict[str, Any]:
+    """Compare each floor pose with the best public fit count for the same box, across yaws."""
+    best_by_box: dict[str, int] = {}
+    floor_rows = [row for row in criteria.values() if row["pose"]["z_base_mm"] == 0]
+    for row in floor_rows:
+        box, count = row["pick_object"], row["features"]["visible_buffer_floor_fit_count"]
+        require(type(count) is int and count >= 0, "INVALID_PUBLIC_FLOOR_FIT_COUNT")
+        best_by_box[box] = max(best_by_box.get(box, 0), count)
+
+    aligned = copy.deepcopy(criteria)
+    for row in aligned.values():
+        require(not set(ALIGNED_FLOOR_KEYS) & row["features"].keys(), "ALIGNED_FEATURES_ALREADY_PRESENT")
+        if row["pose"]["z_base_mm"] == 0:
+            deficit = best_by_box[row["pick_object"]] - row["features"]["visible_buffer_floor_fit_count"]
+            row["features"].update(zip(ALIGNED_FLOOR_KEYS, (deficit, deficit > 0)))
+    return aligned
+
+
+def build_aligned_fs_request(
+    base_body: dict[str, Any],
+    library: dict[str, Any],
+    config: dict[str, Any],
+    *,
+    excluded_sources: set[str],
+    max_request_bytes: int = 120000,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Build the opt-in M3-v2 request; a gate miss returns exactly the M0 body."""
+    from . import packaging_tier_e_probe as probe
+
+    require(config.get("injection_template") == ALIGNED_TEMPLATE, "ALIGNED_TEMPLATE_OPT_IN_REQUIRED")
+    require(bool(excluded_sources), "ALIGNED_SOURCE_TAGS_REQUIRED")
+    state = base_body["state"]
+    question = base_body["questions"]["next_action"]
+    criteria = question["criteria"]
+    require(not state["memories"] and question["type"] == "choice", "ALIGNED_M0_ANCHOR_REQUIRED")
+    query = query_from_online_public(state, criteria, route="CHOICE_REQUIRED")
+    entries, retrieval = retrieve_experience(query, library, config, excluded_sources=excluded_sources,
+                                             public_criteria=criteria)
+    kwargs = {"expected_criteria_labels": list(criteria), "max_request_bytes": max_request_bytes}
+    if not entries:
+        audit = probe.audit_request_body_zero_leakage(base_body, reference_no_memory_body=base_body, **kwargs)
+        return copy.deepcopy(base_body), {"retrieval": retrieval, "leakage": audit, "relation_count": 0}
+
+    f1 = probe.enrich_public_criteria_with_2d_floor_features(state, criteria)
+    f1_anchor = copy.deepcopy(base_body)
+    f1_anchor["questions"]["next_action"]["criteria"] = f1
+    body = copy.deepcopy(f1_anchor)
+    body["state"]["memories"] = entries
+    # Keep the historical F1 auditor strict. The new fields are exclusively computed
+    # from its validated public facts; caller-supplied fields never enter this path.
+    audit = probe.audit_request_body_zero_leakage(
+        body, reference_no_memory_body=f1_anchor, base_f0_body=base_body, **kwargs,
+    )
+    aligned = add_public_floor_fit_relations(f1)
+    body["questions"]["next_action"]["criteria"] = aligned
+    payload = canonical(body).encode("utf-8")
+    require(len(payload) <= max_request_bytes, "REQUEST_BODY_TOO_LARGE")
+    require(tuple(aligned) == tuple(criteria), "ALIGNED_DISPLAY_ORDER_CHANGED")
+    probe.assert_desensitized_artifact(body)
+    audit.update(request_body_sha256=hashlib.sha256(payload).hexdigest(), request_body_utf8_bytes=len(payload),
+                 checks=[*audit["checks"], "deterministic_public_same_box_floor_fit_relations"])
+    return body, {"retrieval": retrieval, "leakage": audit,
+                  "relation_count": sum(row["pose"]["z_base_mm"] == 0 for row in aligned.values())}
 
 
 def _git_environment_metadata(repo_root: Path) -> dict[str, Any]:

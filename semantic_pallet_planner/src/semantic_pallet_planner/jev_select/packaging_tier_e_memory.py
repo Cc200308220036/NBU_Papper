@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import copy
 from datetime import datetime, timezone
+from decimal import Decimal
 import hashlib
 import json
 import math
@@ -360,6 +361,10 @@ def validate_retrieval_config(config: dict[str, Any]) -> dict[str, Any]:
         gap is None or (type(gap) in (int, float) and math.isfinite(gap) and 0.0 < gap <= 1.0),
         "INVALID_MAX_KEY_GAP",
     )
+    upper_advantage = cfg.get("max_upper_geometry_advantage")
+    require(upper_advantage is None or (
+        type(upper_advantage) in (int, float) and math.isfinite(upper_advantage) and upper_advantage >= 0
+    ), "INVALID_MAX_UPPER_GEOMETRY_ADVANTAGE")
     top_k = cfg.get("top_k", 1)
     require(type(top_k) is int and 1 <= top_k <= 3, "INVALID_TOP_K")
     require(cfg.get("injection_template") in (
@@ -1206,12 +1211,35 @@ def _score_card(
     return 1.0 / (1.0 + alpha * dist), dist, max_gap
 
 
+def floor_geometry_competitiveness(public_criteria: dict[str, Any]) -> dict[str, Any]:
+    """Read only the current public candidate heights and geometry scores."""
+    maxima: dict[str, Decimal] = {}
+    for candidate in public_criteria.values():
+        height = candidate["pose"]["z_base_mm"]
+        score = candidate["features"]["geometry_score"]
+        require(
+            type(height) in (int, float) and math.isfinite(height) and height >= 0
+            and type(score) in (int, float) and math.isfinite(score),
+            "INVALID_PUBLIC_GEOMETRY_SCORE_OR_HEIGHT",
+        )
+        stratum = "floor" if height == 0 else "upper"
+        value = Decimal(str(score))
+        maxima[stratum] = max(value, maxima.get(stratum, value))
+    floor, upper = maxima.get("floor"), maxima.get("upper")
+    return {
+        "floor_max": float(floor) if floor is not None else None,
+        "upper_max": float(upper) if upper is not None else None,
+        "upper_advantage": float(upper - floor) if upper is not None and floor is not None else None,
+    }
+
+
 def retrieve_experience(
     query: dict[str, Any],
     library: dict[str, Any],
     config: dict[str, Any],
     *,
     excluded_sources: set[str] | list[str] | tuple[str, ...] = (),
+    public_criteria: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Run parameterized two-stage gated retrieval and return (injected_entries, audit_record).
 
@@ -1243,6 +1271,17 @@ def retrieve_experience(
         }
 
     ind = query["structural_indicators"]
+    geometry = None
+    upper_limit = cfg.get("max_upper_geometry_advantage")
+    if upper_limit is not None and any(
+        card["family_id"] == "F_S_FLOOR_FIT" for card in active_cards
+    ):
+        require(isinstance(public_criteria, dict) and len(public_criteria) == ind["candidate_count"],
+                "MISSING_OR_INCOMPLETE_PUBLIC_GEOMETRY_POOL")
+        geometry = floor_geometry_competitiveness(public_criteria)
+        geometry["passed"] = geometry["floor_max"] is not None and (
+            geometry["upper_max"] is None or geometry["upper_advantage"] <= upper_limit
+        )
     eval_rows = []
     for card in active_cards:
         prov = card["private_provenance"]
@@ -1272,6 +1311,8 @@ def retrieve_experience(
             reject_reason = "REJECTED_STAGE_GATE"
         elif not tradeoff_ok:
             reject_reason = "REJECTED_TRADEOFF_GATE"
+        elif geometry is not None and card["family_id"] == "F_S_FLOOR_FIT" and not geometry["passed"]:
+            reject_reason = "REJECTED_FLOOR_GEOMETRY_GATE"
         elif not gap_ok:
             reject_reason = "REJECTED_KEY_FEATURE_GAP"
         elif not score_ok:
@@ -1293,6 +1334,8 @@ def retrieve_experience(
             "qualified": reject_reason is None,
             "reject_reason": reject_reason,
         })
+        if geometry is not None and card["family_id"] == "F_S_FLOOR_FIT":
+            eval_rows[-1]["floor_geometry_gate_ok"] = geometry["passed"]
 
     eval_rows.sort(key=lambda r: (-r["score"], r["card_id"]))
     card_by_id = {c["card_id"]: c for c in active_cards}
@@ -1334,6 +1377,7 @@ def retrieve_experience(
         priority = (
             "REJECTED_LOW_SIMILARITY",
             "REJECTED_KEY_FEATURE_GAP",
+            "REJECTED_FLOOR_GEOMETRY_GATE",
             "REJECTED_TRADEOFF_GATE",
             "REJECTED_STAGE_GATE",
             "REJECTED_SOURCE_EXCLUDED",
@@ -1356,6 +1400,7 @@ def retrieve_experience(
         "injected_chars": len(rendered_str),
         "injected_utf8_bytes": len(rendered_str.encode("utf-8")),
         "candidates": eval_rows,
+        **({"floor_geometry_gate": geometry} if geometry is not None else {}),
     }
 
 

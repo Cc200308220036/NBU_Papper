@@ -286,6 +286,7 @@ def build_live_e3_transport(
     config: dict[str, Any],
     *,
     api_key_file: Path | str | None = None,
+    capture_http_error_body: bool = False,
 ) -> JevTransport:
     """Build a credential-redacting JevTransport; strictly refused unless live network is authorized."""
     cfg = validate_e3_config(config)
@@ -307,6 +308,7 @@ def build_live_e3_transport(
         remote_cfg,
         api_key_file=api_key_file,
         redact_response_credentials=True,
+        capture_http_error_body=capture_http_error_body,
     )
 
 

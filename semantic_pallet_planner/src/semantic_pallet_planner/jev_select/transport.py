@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import base64
+from contextlib import suppress
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -65,6 +67,84 @@ def _contains_secret(value, key):
     return False
 
 
+HTTP_ERROR_BODY_LIMIT = 2048
+HTTP_ERROR_CODES = frozenset({
+    "context_length_exceeded", "context_window_exceeded", "per_question_context_exceeded",
+    "input_too_long", "request_too_large", "rate_limit_exceeded", "rate_limited", "too_many_requests",
+    "invalid_request", "invalid_request_error", "validation_error", "bad_request",
+    "unauthorized", "forbidden", "insufficient_quota", "overloaded", "service_unavailable",
+    "internal_server_error", "gateway_timeout",
+})
+HTTP_ERROR_DETAILS = ("input_tokens", "max_input_tokens", "context_limit", "limit_tokens", "retry_after_seconds")
+HTTP_ERROR_CATEGORIES = {
+    "CONTEXT_LIMIT": ("context length", "context window", "per question context", "input too long"),
+    "RATE_LIMIT": ("rate limit", "too many requests"),
+    "INVALID_REQUEST": ("invalid request", "validation error", "bad request"),
+    "PROVIDER_UNAVAILABLE": ("internal server error", "service unavailable", "gateway timeout"),
+}
+
+
+def sanitized_http_error_body(raw, *, credential_value):
+    """Extract bounded diagnostic values without retaining provider-controlled text."""
+    clipped = len(raw) > HTTP_ERROR_BODY_LIMIT
+    prefix = raw[:HTTP_ERROR_BODY_LIMIT]
+    try:
+        decoded = strict_json(prefix)
+    except (ValueError, RecursionError):
+        decoded = None
+    detail = decoded.get("error") if isinstance(decoded, dict) else None
+    if not isinstance(detail, dict):
+        detail = decoded
+    diagnostic = {"version": "jev_http_error_body_v1", "truncated": clipped,
+                  "provider_code": None, "category": "UNRECOGNIZED"}
+    if isinstance(detail, dict):
+        for field in ("code", "type", "error_code"):
+            value = detail.get(field)
+            if (isinstance(value, str) and value in HTTP_ERROR_CODES
+                    and credential_value not in value):
+                diagnostic["provider_code"] = value
+                break
+        for field in HTTP_ERROR_DETAILS:
+            value = detail.get(field)
+            if (type(value) is int and 0 <= value <= 100_000_000
+                    and credential_value not in str(value)):
+                diagnostic[field] = value
+
+    prefix_text = prefix.decode("utf-8", errors="replace")
+    if diagnostic["provider_code"] is None:
+        codes = re.findall(r'"(?:code|type|error_code)"\s*:\s*"([a-z_]{1,48})"', prefix_text)
+        diagnostic["provider_code"] = next((code for code in codes if code in HTTP_ERROR_CODES
+                                              and credential_value not in code), None)
+    text = re.sub(r"[^a-z0-9]+", " ", prefix_text.lower())
+    for category, clues in HTTP_ERROR_CATEGORIES.items():
+        if any(clue in text for clue in clues):
+            diagnostic["category"] = category
+            break
+    return canonical(diagnostic).encode("utf-8")
+
+
+def read_sanitized_http_error_body(raw):
+    if not raw or len(raw) > HTTP_ERROR_BODY_LIMIT:
+        return None
+    try:
+        body = strict_json(raw)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(body, dict):
+        return None
+    fixed = {"version", "truncated", "provider_code", "category"}
+    if (not fixed <= body.keys() or body["version"] != "jev_http_error_body_v1"
+            or type(body["truncated"]) is not bool
+            or (body["provider_code"] is not None and
+                (not isinstance(body["provider_code"], str) or body["provider_code"] not in HTTP_ERROR_CODES))
+            or body["category"] not in (*HTTP_ERROR_CATEGORIES, "UNRECOGNIZED")):
+        return None
+    if any(key not in HTTP_ERROR_DETAILS or type(body[key]) is not int or not 0 <= body[key] <= 100_000_000
+           for key in body.keys() - fixed):
+        return None
+    return body
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -92,12 +172,14 @@ def credential(api_key_env, api_key_file=None):
 class JevTransport:
     origin = "jev"
 
-    def __init__(self, config, *, api_key_file=None, redact_response_credentials=False):
+    def __init__(self, config, *, api_key_file=None, redact_response_credentials=False,
+                 capture_http_error_body=False):
         from .contracts import validate_schema
         validate_schema("config", config)
         self.config = dict(config)
         self.api_key_file = api_key_file
         self.redact_response_credentials = redact_response_credentials
+        self.capture_http_error_body = capture_http_error_body
 
     def build_body(self, context):
         value = validate_context(context, config=self.config)
@@ -150,8 +232,16 @@ class JevTransport:
                                    network_attempted=True, stage_timings=timings)
             return outcome("OK", raw, http_status=code, latency_s=time.perf_counter()-start, network_attempted=True, stage_timings=timings)
         except urllib.error.HTTPError as exc:
-            # Do not persist error bodies: a provider/proxy might echo authentication.
-            return outcome("PROVIDER_FAILURE", http_status=exc.code, latency_s=time.perf_counter()-start,
+            safe = b""
+            if self.capture_http_error_body and 400 <= exc.code < 600:
+                try:
+                    safe = sanitized_http_error_body(exc.read(HTTP_ERROR_BODY_LIMIT + 1), credential_value=key)
+                except (ValueError, OSError, EOFError, http.client.HTTPException):
+                    safe = b""
+                finally:
+                    with suppress(OSError):
+                        exc.close()
+            return outcome("PROVIDER_FAILURE", safe, http_status=exc.code, latency_s=time.perf_counter()-start,
                            error=f"HTTP_{exc.code}", network_attempted=True,
                            error_stage=stage, error_code=f"HTTP_{exc.code}", stage_timings=timings)
         except (TimeoutError, socket.timeout, urllib.error.URLError, OSError) as exc:

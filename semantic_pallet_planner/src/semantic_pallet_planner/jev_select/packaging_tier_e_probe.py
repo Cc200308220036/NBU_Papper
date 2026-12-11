@@ -31,7 +31,7 @@ from . import packaging_runtime as runtime
 from . import packaging_tier_e_memory as mem
 from .contracts import JevSelectError, canonical, digest
 from .selector import probability_sum_valid
-from .transport import JevTransport, strict_json, validate_transport
+from .transport import JevTransport, read_sanitized_http_error_body, strict_json, validate_transport
 
 PROBE_MODULE_VERSION = "jev_tier_e_e2_probe_v1"
 TIER_E_HARD_BUDGET_CEILING = 60
@@ -940,6 +940,11 @@ def parse_choice_transport_outcome(
         "raw_response_json": None,
     }
     if t_status != "OK":
+        status = transport_outcome.get("http_status")
+        if raw and t_status == "PROVIDER_FAILURE" and type(status) is int and 400 <= status < 600:
+            diagnostic = read_sanitized_http_error_body(raw)
+            if diagnostic is not None:
+                base["http_error_body"] = diagnostic
         return {
             **base,
             "parse_status": "unknown_in_flight" if t_status == "UNKNOWN_IN_FLIGHT" else "provider_failure",

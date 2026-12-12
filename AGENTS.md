@@ -134,6 +134,10 @@
   - 允许在已暴露来源上快速验证局部规律与提示遵循率，报告显式标注 `EXPOSED_EXPLORATION`，不包装为未见泛化。
 - **正式档（Tier-P，仅在探索档验证出稳定机制后用于论文主表、消融与冻结评估）**：
   - 采用 **4 步闭环**（预注册矩阵冻结 → 核心回归验证 → 授权整批执行 → 整批结束后**集中 1 次**独立复核与交付），严格执行来源分组隔离，源码同样依托 Git Commit/Tag 追溯而不重复拷贝整库 `.py` 文件。
+- **代码卫生与落位护栏（2026-12-12 增量生效，历史模块冻结不动）**：
+  - 一次性探索、诊断、审计及论文出图/汇总脚本统一放 `semantic_pallet_planner/scripts/tier_e/`（或 `scripts/paper/`），禁止继续向 `semantic_pallet_planner/src/semantic_pallet_planner/jev_select/` 根目录平铺新实验文件；新增单测统一放 `semantic_pallet_planner/tests/unit/`。
+  - 禁止新脚本链式 `import` 历史一次性实验脚本（只允许依赖核心模块或共享底座）；`src/` 生产代码禁止引入 `unittest.mock.patch`；新模块建议 ≤ 400 行、单函数 ≤ 80 行。
+  - Tier-E 审查命中架构卫生问题仅输出非阻断 `ARCH_WARNING`（不打回、不制造 QA 乒乓）；Tier-P 准入时正式核查上述三项硬边界。
 
 ## 8. 实验、凭证及产物保护
 

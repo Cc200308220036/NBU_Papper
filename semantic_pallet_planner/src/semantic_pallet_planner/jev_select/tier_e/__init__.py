@@ -53,6 +53,7 @@ from .reporting import (
     write_text,
     write_tier_e_bundle,
 )
+from .posterior import aligned_floor_features, project_same_object
 
 __all__ = [
     "COMPACT_ANCESTORS",
@@ -73,6 +74,7 @@ __all__ = [
     "PUBLIC_ONLINE_STATE_KEYS",
     "RAW_BEDBPP_REL",
     "assert_desensitized_text",
+    "aligned_floor_features",
     "assert_disjoint_pools",
     "assert_no_action_leakage",
     "audit_request_body_zero_leakage",
@@ -88,6 +90,7 @@ __all__ = [
     "load_pool_manifest",
     "offline_archive_guard",
     "pool1_isolation_guard",
+    "project_same_object",
     "read_git_head",
     "redact_mapping",
     "render_exp_card",

@@ -1,0 +1,259 @@
+{
+  "version": "jm_pair_driver_independent_review_v1",
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "reviewed_head": "1992bdfd9094801e7daafb5f8ad29333a2d10d05",
+  "remote_head_at_entry": "1992bdfd9094801e7daafb5f8ad29333a2d10d05",
+  "upstream_at_entry": "1992bdfd9094801e7daafb5f8ad29333a2d10d05",
+  "entry_worktree": "CLEAN",
+  "entry_index": "CLEAN",
+  "development_entry_head": "827d8c25d4def584ae10354f16463e0415fc02fe",
+  "parent_offline_reviewed_head": "14737f78ef6014cd331a645a750885efbfc43cb8",
+  "design": {
+    "D1": "jm_exposed_descriptive_v1 §4、5、7、8",
+    "D2A": "jm_d2a_archive_bridge_design_v1",
+    "parent": "JM-plan-v2"
+  },
+  "scope": "只读验证与本地替身驱动、四槽隔离、停批和恢复",
+  "facts": {
+    "developer_claim": {
+      "pytest_driver": 49,
+      "pytest_legacy": 9,
+      "offline_unittest": 122,
+      "status": "LOCAL_DEVELOPMENT_CLAIM"
+    },
+    "implementation": {
+      "code": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py",
+      "driver": "run_batch → run_episode → _run_episode_v2",
+      "ledger": "PairLedger → RequestLedger",
+      "registered_outer_protocols": 6
+    },
+    "archived_evidence": {
+      "manifest_records": 597,
+      "parent_qa_manifest_records": 7,
+      "runtime_source_records": 655,
+      "protected_files": 230,
+      "constructed_cases": 4,
+      "runtime_identity_digest": "da27c5132b7a7c20a569aca1d64a5416f863fe8f710b3508b8e8b1581e69e18a",
+      "parent_offline_verified_tests": 122
+    },
+    "current_verification": {
+      "python": "3.12.16",
+      "numpy": "2.3.5",
+      "scipy": "1.15.3",
+      "jsonschema": "4.23.0",
+      "local_constructed_runtime_identity": "c4eb698a8c343a1ecf1ace7ca8c259d2b4f15aaf00866ab7f27094debde6b45b",
+      "saved_original_checks": 1231,
+      "developer_pytest": "NOT_RUN_MISSING_PYTEST",
+      "process_recovery": "COMMITTED 退出 23，另进程恢复退出 0，首槽选择和监测摘要不变",
+      "protected_check_mode": "SHA256 and byte count; developer navigation pinned to reviewed Git blob",
+      "full_budget": {
+        "per_slot": [
+          17,
+          17,
+          17,
+          17
+        ],
+        "total": 68,
+        "monitor_double_calls": 72,
+        "commit_double_calls": 72
+      },
+      "lost_saved_request": {
+        "before_test_double_calls": 1,
+        "additional_test_double_calls": 4,
+        "first_slot_resent": true
+      },
+      "split_journal_head": {
+        "disk_phase": "COMMITTED",
+        "head_sequence": 1,
+        "recovery_error": "pair_journal_head",
+        "additional_calls": 0
+      }
+    }
+  },
+  "first_decision": {
+    "role_candidates": {
+      "A": "E2_00986aa3a14df465",
+      "B": "E2_2aeba209df8e7121"
+    },
+    "stage": 10,
+    "pool": 48,
+    "arrival_cursor": 4,
+    "inherited_commit_count": 1,
+    "first_selection_sends": 0
+  },
+  "design_budget": {
+    "order": [
+      "A_R1",
+      "B_R1",
+      "B_R2",
+      "A_R2"
+    ],
+    "per_slot": 17,
+    "total": 68
+  },
+  "acceptance": [
+    {
+      "id": "DRV-01",
+      "status": "PASS",
+      "reason": "完整归档/保存证据核验和新身份拒绝",
+      "evidence": [
+        "archive.log",
+        "behavior.log"
+      ]
+    },
+    {
+      "id": "DRV-02",
+      "status": "PARTIAL",
+      "reason": "四槽和上限隔离成立，缺取消分母",
+      "evidence": [
+        "archive.log",
+        "behavior.log",
+        "budget.log"
+      ]
+    },
+    {
+      "id": "DRV-03",
+      "status": "PASS",
+      "reason": "固定 P01 stage 10 的 A/B、48 池和首步零发送、面积载荷及继承分账",
+      "evidence": [
+        "archive.log",
+        "behavior.log"
+      ]
+    },
+    {
+      "id": "DRV-04",
+      "status": "PASS",
+      "reason": "稳定提交、失稳停槽、不可评价及错误停批",
+      "evidence": [
+        "behavior.log"
+      ]
+    },
+    {
+      "id": "DRV-05",
+      "status": "FAIL",
+      "reason": "通常三种保存点及进程退出恢复成立，写入间隙失败，缺请求行恢复可重发",
+      "evidence": [
+        "behavior.log",
+        "process.log"
+      ]
+    },
+    {
+      "id": "DRV-06",
+      "status": "PARTIAL",
+      "reason": "SENDING 持久化转 UNKNOWN_SEND，无重发；占用和触发计数混用",
+      "evidence": [
+        "archive.log",
+        "behavior.log"
+      ]
+    },
+    {
+      "id": "DRV-07",
+      "status": "FAIL",
+      "reason": "异身份、异动作、异根、跨槽和旧协议拒绝；删除已响应请求行后重发",
+      "evidence": [
+        "behavior.log"
+      ]
+    },
+    {
+      "id": "DRV-08",
+      "status": "PASS",
+      "reason": "构造范围内旧启动/许可和真实 origin 拒绝，全部本机验证为替身或只读",
+      "evidence": [
+        "archive.log",
+        "behavior.log",
+        "pytest_availability.log"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "DRV-QA-01",
+      "severity": "HIGH",
+      "blocking": true,
+      "acceptance": [
+        "DRV-05"
+      ],
+      "locations": [
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:445",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:534"
+      ],
+      "actual_and_impact": "COMMITTED 日志已写成，head 仍指向前一条，恢复返回 pair_journal_head；没有新增调用，批次无法完成。",
+      "minimum_remediation": "保证日志提交/头推进可恢复，恢复有效 MONITORED 和 COMMITTED 尾记录且不重复副作用，拒绝真正缺失、断链和错身份。",
+      "evidence": "behavior.log#split_journal_head"
+    },
+    {
+      "id": "DRV-QA-02",
+      "severity": "HIGH",
+      "blocking": true,
+      "acceptance": [
+        "DRV-05",
+        "DRV-07"
+      ],
+      "locations": [
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:469",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_remote.py:128"
+      ],
+      "actual_and_impact": "临时根保留当前 DECISION_READY、context、reservation，清除已有 RESPONSE_SAVED 请求行并重算封印，A_R1 相同决策可再触发替身调用。",
+      "minimum_remediation": "持久化可双向验证的发送阶段证据，识别曾发送的行丢失/回退，拒绝重发；继续支持合法未发送 INTENT 恢复和 SENDING 转 UNKNOWN_SEND。",
+      "evidence": "behavior.log#lost_saved_request"
+    },
+    {
+      "id": "DRV-QA-03",
+      "severity": "MEDIUM",
+      "blocking": true,
+      "acceptance": [
+        "DRV-02"
+      ],
+      "locations": [
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:579",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/schemas/jm_pair_constructed_batch_v1.schema.json:14"
+      ],
+      "actual_and_impact": "批次入口和结果 Schema 缺取消合同。中断可以恢复继续运行，无法表达取消并封存完整四槽。",
+      "minimum_remediation": "新增与 schedule/slot 绑定的构造取消记录，验证运行前与安全保存点取消，保持四槽分母及已完成证据，后续不续跑。",
+      "evidence": "D1 §4、构造入口签名和 batch Schema"
+    },
+    {
+      "id": "DRV-QA-04",
+      "severity": "MEDIUM",
+      "blocking": true,
+      "acceptance": [
+        "DRV-06"
+      ],
+      "locations": [
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:569",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_remote.py:157"
+      ],
+      "actual_and_impact": "SENDING 占用额度后在触发 transport.complete 之前中断。结果 test_double_sends=1，本机实际替身调用=0。",
+      "minimum_remediation": "分别登记额度占用、可证实际替身交互和未知发送。不可知的实际次数写 UNKNOWN，额度保持 17/68，真实发送为 0。",
+      "evidence": "behavior.log#unknown_send_recovery"
+    }
+  ],
+  "engineering_status": "PARTIAL",
+  "evidence_readiness": "CONSTRUCTED_POSITIVE_AND_BLOCKING_COUNTEREXAMPLES_VERIFIED",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "formal_metrics": "NOT_RUN",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "actual_solver_calls": 0,
+  "limitations": [
+    "开发 pytest 驱动与旧 v13 组（现有环境缺 pytest）",
+    "本轮 122 项离线回归全组（保留父 QA 已验收）",
+    "凭证、模型、真实许可、生产启动、真实订单或分叉",
+    "实际监测和 LP、历史前缀重放、原候选池重建",
+    "GP6 文本指令测试（继续暂停）",
+    "正式指标及研究结果、旧业务全量回归"
+  ],
+  "historical_whitespace": "2 条开发中断日志尾空白，原样保留",
+  "qa_script_initial_failures": [
+    "archive_initial.log",
+    "behavior_initial.log",
+    "behavior_fixture_initial.log"
+  ],
+  "stop": true
+}

@@ -1,0 +1,167 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_pair_constructed_batch_v2"
+    },
+    "scope": {
+      "const": "CONSTRUCTED_TEST_DOUBLE_ONLY"
+    },
+    "schedule_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "IN_PROGRESS",
+        "COMPLETE",
+        "STOP_TECHNICAL",
+        "CANCELLED"
+      ]
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allocation_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "status": {
+            "enum": [
+              "NOT_RUN",
+              "RUNNING",
+              "TERMINATED",
+              "STOP_TECHNICAL",
+              "CANCELLED"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "technical_stop": {
+            "type": "boolean"
+          },
+          "proposed_max_sends": {
+            "const": 17
+          },
+          "inherited_commits": {
+            "const": 1
+          },
+          "new_commits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "real_calls": {
+            "const": 0
+          },
+          "send_quota_used": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 17
+          },
+          "confirmed_test_double_calls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 17
+          },
+          "unknown_send_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 17
+          },
+          "unconfirmed_send_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 17
+          },
+          "test_double_calls": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 17
+              },
+              {
+                "const": "UNKNOWN"
+              }
+            ]
+          }
+        },
+        "required": [
+          "slot",
+          "allocation_id",
+          "status",
+          "reason",
+          "technical_stop",
+          "proposed_max_sends",
+          "inherited_commits",
+          "new_commits",
+          "real_calls",
+          "send_quota_used",
+          "confirmed_test_double_calls",
+          "unknown_send_count",
+          "unconfirmed_send_count",
+          "test_double_calls"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "planned_slots": {
+      "const": 4
+    },
+    "proposed_max_sends": {
+      "const": 68
+    },
+    "real_calls_authorized": {
+      "const": 0
+    },
+    "real_calls": {
+      "const": 0
+    },
+    "formal_metrics": {
+      "const": "NOT_RUN"
+    },
+    "research_result": {
+      "const": "NOT_RUN"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "cancellation_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "schedule_digest",
+    "status",
+    "slots",
+    "planned_slots",
+    "proposed_max_sends",
+    "real_calls_authorized",
+    "real_calls",
+    "formal_metrics",
+    "research_result",
+    "record_digest",
+    "cancellation_digest"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,381 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_d1_production_schedule_v1"
+    },
+    "scope": {
+      "const": "P01_REGISTERED_PRODUCTION"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "storage_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pair_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sequence": {
+      "const": [
+        "A_R1",
+        "B_R1",
+        "B_R2",
+        "A_R2"
+      ]
+    },
+    "global_max_sends": {
+      "const": 68
+    },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "git_head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "source_files": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "metrics_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "python_executable_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "physical_files": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "runtime": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "python": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dependencies": {
+              "type": "object",
+              "properties": {
+                "jsonschema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "numpy": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "scipy": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "jsonschema",
+                "numpy",
+                "scipy"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "source",
+            "python",
+            "dependencies"
+          ],
+          "additionalProperties": false
+        },
+        "service": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "const": "typesafe"
+            },
+            "protocol": {
+              "const": "TypeSafe_System_One_native_Choice_v1"
+            },
+            "model": {
+              "const": "jev-1.14.0"
+            },
+            "endpoint": {
+              "const": "https://api.typesafe.ai/v1/systemone"
+            },
+            "display_seed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_retries": {
+              "const": 0
+            },
+            "documentation": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "documentation_checked_on": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "provider",
+            "protocol",
+            "model",
+            "endpoint",
+            "display_seed",
+            "max_retries",
+            "documentation",
+            "documentation_checked_on"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "git_head",
+        "source_files",
+        "metrics_sha256",
+        "python_executable_sha256",
+        "physical_files",
+        "runtime",
+        "service"
+      ],
+      "additionalProperties": false
+    },
+    "prefix_import_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "executions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/execution"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "permits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/permit"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "record_digest",
+    "storage_root",
+    "pair_id",
+    "sequence",
+    "global_max_sends",
+    "identity",
+    "prefix_import_s",
+    "executions",
+    "permits"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "execution": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "jev_jm_d1_production_execution_v1"
+        },
+        "scope": {
+          "const": "P01_REGISTERED_PRODUCTION"
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pair_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "slot": {
+          "enum": [
+            "A_R1",
+            "B_R1",
+            "B_R2",
+            "A_R2"
+          ]
+        },
+        "role": {
+          "enum": [
+            "A",
+            "B"
+          ]
+        },
+        "repeat_slot": {
+          "enum": [
+            "R1",
+            "R2"
+          ]
+        },
+        "allocation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "storage_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_sends": {
+          "const": 17
+        },
+        "forced_sends": {
+          "const": 0
+        },
+        "task": {
+          "type": "object"
+        },
+        "config": {
+          "type": "object"
+        },
+        "runtime_identity_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "material": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "version",
+        "scope",
+        "record_digest",
+        "pair_id",
+        "slot",
+        "role",
+        "repeat_slot",
+        "allocation_id",
+        "storage_root",
+        "job_id",
+        "max_sends",
+        "forced_sends",
+        "task",
+        "config",
+        "runtime_identity_digest",
+        "evidence_digest",
+        "material"
+      ],
+      "additionalProperties": false,
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "permit": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "jev_jm_d1_production_permit_v1"
+        },
+        "scope": {
+          "const": "P01_REGISTERED_PRODUCTION"
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pair_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "slot": {
+          "enum": [
+            "A_R1",
+            "B_R1",
+            "B_R2",
+            "A_R2"
+          ]
+        },
+        "allocation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "execution_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "storage_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ledger_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision_namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request_protocol": {
+          "const": "TypeSafe_System_One_native_Choice_v1"
+        },
+        "max_sends": {
+          "const": 17
+        },
+        "forced_sends": {
+          "const": 0
+        },
+        "authorization_source": {
+          "const": "CURRENT_USER_D1_P01_FOUR_SLOTS"
+        }
+      },
+      "required": [
+        "version",
+        "scope",
+        "record_digest",
+        "pair_id",
+        "slot",
+        "allocation_id",
+        "execution_digest",
+        "storage_root",
+        "ledger_root",
+        "job_id",
+        "decision_namespace",
+        "request_protocol",
+        "max_sends",
+        "forced_sends",
+        "authorization_source"
+      ],
+      "additionalProperties": false,
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

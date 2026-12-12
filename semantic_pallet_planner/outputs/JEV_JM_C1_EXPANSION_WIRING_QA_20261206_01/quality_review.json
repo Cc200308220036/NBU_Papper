@@ -1,0 +1,194 @@
+{
+  "version": "jm_c1_expansion_wiring_quality_review_v1",
+  "review_date": "2026-12-06",
+  "unit": "JM-D1 C1 两状态零调用接线及写锁修复",
+  "plan": {
+    "handoff": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_PLAN_FREEZE_20261206_01/handoff.json",
+    "matrix": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_PLAN_FREEZE_20261206_01/matrix.json",
+    "matrix_sha256": "23f5dca0b07337b5080c0b34170e00d4fa985259aeec658d47f8f78fbb185300"
+  },
+  "git_review_baseline": {
+    "branch": "dev/jev-select",
+    "upstream": "origin/dev/jev-select",
+    "head": "51cdef0cc2d05bba662b454aebc44768a37e54fc",
+    "live_sha_at_start": "51cdef0cc2d05bba662b454aebc44768a37e54fc",
+    "isolated_checkout": true
+  },
+  "authorized_review_scope": "只读原件和源码，隔离替身验证，写独立 QA 交付",
+  "scope": {
+    "states": [
+      "baseline_3/D0004",
+      "baseline_6/D0004"
+    ],
+    "state_ids": [
+      "C1_EXP_B3_D0004",
+      "C1_EXP_B6_D0004"
+    ],
+    "original_order": "00100150",
+    "independent_unseen_sources": 0,
+    "slots": 8,
+    "comparisons": 4,
+    "original_pool_per_state": 48,
+    "inherited_stable_per_state": 4,
+    "cursor": 7,
+    "fixed_first_step_sends": 0,
+    "proposed_caps": {
+      "per_slot": 13,
+      "per_state": 52,
+      "total": 104
+    }
+  },
+  "development_origin": {
+    "host": "cyw-R7000P",
+    "worktree": "/home/cyw/orca/workspaces/NBU_Papper/lanternfish",
+    "local_branch": "cyw/sync-dev-jev-select",
+    "local_upstream": null,
+    "head": "51cdef0cc2d05bba662b454aebc44768a37e54fc",
+    "delivery_committed": false,
+    "delivery_pushed": false,
+    "initial": {
+      "handoff": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_20261206_01/handoff.json",
+      "manifest": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_20261206_01/manifest.json",
+      "archive": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_20261206_01/delivery.zip",
+      "sha256": "1ea34b9934a21cb1b4983d2d0bee15b7fe62ec98914af89d8b8ce28ee9e3daf1",
+      "manifested_files": 53,
+      "dispatch_id": "ctx_76a41b0d45a2"
+    },
+    "lock_fix": {
+      "handoff": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_LOCK_FIX_20261206_01/handoff.json",
+      "manifest": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_LOCK_FIX_20261206_01/manifest.json",
+      "archive": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_LOCK_FIX_20261206_01/delivery.zip",
+      "sha256": "fed926f077bfc01771427110379971103cc6ce661774ee128c07f1ff3d2e9a26",
+      "manifested_files": 16,
+      "dispatch_id": "ctx_831d257b86f7"
+    },
+    "source": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_c1_expansion.py",
+    "source_initial_sha256": "0921eb746c1c682ff048c873f84e4c63b6a8630ce60e9474b47a51b2c99bd4b4",
+    "source_fixed_sha256": "74d232071abb8c1520f398efae7c7d5973043b5d9d66168c7ba05aa7ce75c84d",
+    "scope": "C1_D0004_EXPANSION_ZERO_CALL_V2"
+  },
+  "facts": {
+    "developer_reports": {
+      "original_passed": 34,
+      "lock_fix_lock_tests_passed": 16,
+      "lock_fix_targeted_regressions_passed": 2,
+      "archived_fake_reservations": 104
+    },
+    "source_behavior": {
+      "fixture_scope": "C1_D0004_EXPANSION_ZERO_CALL_V2",
+      "writer_entries": [
+        "run_verification",
+        "cancel"
+      ],
+      "fixed_lock_before_schedule_writes_or_dispatch": true,
+      "formal_sender_implemented": false
+    },
+    "archive_evidence": {
+      "initial": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/development_readback_initial.json",
+      "lock_fix": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/development_readback_fix.json"
+    },
+    "independent_checks": {
+      "original_selected_passed": 7,
+      "fixed_selected_regressions_passed": 2,
+      "fixed_refusal_probes": 4,
+      "fixed_cancellation_positive_probe": 1,
+      "original_run_readonly_historical_calls": 12,
+      "post_fix_full_suite": "NOT_RUN"
+    }
+  },
+  "acceptance": [
+    {
+      "id": "C1-WIRE-01",
+      "status": "PASS",
+      "scope": "两个原始保存点的继承前缀、游标、原池及固定首步零发送",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/independent_tests_initial.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/development_readback_initial.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-02",
+      "status": "PASS",
+      "scope": "显式替身、错根和跨状态、槽或版本拒绝",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/independent_tests_initial.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-03",
+      "status": "PASS",
+      "scope": "每状态四槽两对、构造指标、状态方向和第14次拒绝",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/independent_tests_initial.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/development_readback_initial.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-04",
+      "status": "PASS",
+      "scope": "单候选、取消、跨进程持久化及 SENDING 技术停单的限定验证",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/independent_tests_initial.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/independent_tests_post.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-QA-01",
+      "status": "CLOSED",
+      "scope": "两个写入口缺锁或被独立进程占锁均拒绝且文件树不变，释放后可正常取消",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/missing_lock_before.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/writer_lock_after.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/development_readback_fix.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-05",
+      "status": "PASS",
+      "scope": "原冻结六文件、旧 v1 字节保护与原作业根只读指标回归",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/development_readback_fix.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/old_root_independent.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-06",
+      "status": "NOT_RUN",
+      "scope": "正式发送、正式预检、正式成效",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/verification.log"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1-WIRE-QA-01",
+      "previous_status": "FAIL",
+      "status": "CLOSED",
+      "before": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/missing_lock_before.json",
+      "after": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/writer_lock_after.json",
+      "impact": "原锁路径缺失时可重建新 inode，写入口会绕开仍可能持有旧 inode 的写者。初版取消还会落盘。",
+      "closure": "以不创建文件方式打开既有锁、确认普通文件、非阻塞独占并核对当前路径身份。缺锁或占锁在业务读取、写入及派发前拒绝。"
+    }
+  ],
+  "engineering_status": "PASS_ZERO_CALL_WIRING_LOCK_FIX",
+  "evidence_readiness": "READY_FOR_VERSIONED_FORMAL_SENDER_ENGINEERING_AND_ZERO_CALL_PREFLIGHT",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "future_live_execution": "NOT_READY",
+  "formal_slots": "NOT_RUN",
+  "formal_comparisons": "NOT_RUN",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "credential_reads": 0,
+  "formal_permits_issued": 0,
+  "limitations": [
+    "修复后全量套件的独立复跑为 NOT_RUN，旧 34 项归档只对应初版。",
+    "两次发版文件保存在 R7000P 操作端，Git 仅归档本轮 QA。接线审查绑定所列源码与交付字节。",
+    "正式发送入口和实际扩围为 NOT_RUN，现有历史首批的真实授权不延伸至两个 D0004。",
+    "两状态共用原订单，独立未见来源数为 0。"
+  ],
+  "stop": true
+}

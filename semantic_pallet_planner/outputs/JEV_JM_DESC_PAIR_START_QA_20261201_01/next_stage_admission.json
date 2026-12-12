@@ -1,0 +1,36 @@
+{
+  "version": "jm_pair_offline_independent_admission_v1",
+  "date": "2026-12-01",
+  "target": "新配对执行接线、四槽许可和独立账本、恢复及正式指标",
+  "status": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "real_calls_authorized": 0,
+  "prerequisites": [
+    {
+      "condition": "固定 A/B、历史状态、公开边界与非执行属性",
+      "status": "PASS",
+      "evidence": "recheck_result.json; tests.log"
+    },
+    {
+      "condition": "收据跨入口闭环和准备层结构化拒绝",
+      "status": "PARTIAL",
+      "evidence": [
+        "PAIR-QA-01",
+        "PAIR-QA-02"
+      ]
+    },
+    {
+      "condition": "驱动、四槽许可、恢复、正式指标和真实实验",
+      "status": "NOT_RUN",
+      "evidence": "未来独立审查。"
+    }
+  ],
+  "only_next_work": "修复离线构造的收据交接和准备拒绝，并交回独立 QA。",
+  "release_condition": "关闭 PAIR-QA-01/02 并重验固定原件、A/B 与生产隔离；后续范围另行评估。",
+  "D1_proposed": {
+    "branches": 4,
+    "maximum_sends": 68
+  },
+  "GP6_instruction_test": "PAUSED",
+  "stop": true
+}

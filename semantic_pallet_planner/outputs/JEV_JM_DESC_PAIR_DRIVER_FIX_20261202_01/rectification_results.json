@@ -1,0 +1,64 @@
+{
+  "version": "jm_pair_driver_rectification_results_v1",
+  "date": "2026-12-02",
+  "baseline_head": "6186862c08f201e64469da86c5195301e846f6ef",
+  "items": [
+    {
+      "id": "DRV-QA-01",
+      "development_status": "PASS",
+      "independent_status": "PENDING",
+      "evidence": [
+        "qa_tests_iter01.log",
+        "process.log",
+        "process_choice.log",
+        "cases/process_monitored",
+        "cases/process_committed",
+        "cases/process_choice_monitored",
+        "cases/process_choice_committed"
+      ],
+      "result": "MONITORED/COMMITTED 持久尾记录领先 head 一条可恢复；完整链校验后推进 head，选择与监测不改写，无重复提交。"
+    },
+    {
+      "id": "DRV-QA-02",
+      "development_status": "PASS",
+      "independent_status": "PENDING",
+      "evidence": [
+        "qa_tests_iter01.log",
+        "driver_regression.log",
+        "cases.log",
+        "cases/delete_request",
+        "cases/reset_intent"
+      ],
+      "result": "独立发送阶段见证与 requests 严格双向一致；已响应请求行丢失/回退在替身前拒绝；保留 INTENT 首发与 UNKNOWN_SEND 零重发。"
+    },
+    {
+      "id": "DRV-QA-03",
+      "development_status": "PASS",
+      "independent_status": "PENDING",
+      "evidence": [
+        "qa_tests_iter01.log",
+        "cases.log",
+        "cases/cancel_before_start",
+        "cases/cancel_safe_point"
+      ],
+      "result": "启动前及安全保存点取消绑定 schedule、slot 和四槽保存事实；完整四槽，重复读取及恢复无派发。"
+    },
+    {
+      "id": "DRV-QA-04",
+      "development_status": "PASS",
+      "independent_status": "PENDING",
+      "evidence": [
+        "qa_tests_iter01.log",
+        "driver_regression.log",
+        "cases.log",
+        "cases/sending_before_entry"
+      ],
+      "result": "额度1、可证替身0、未知发送1、持久化实际次数 UNKNOWN；探针观测替身入口0。逐槽17、总68，真实授权及发送0。"
+    }
+  ],
+  "engineering_status": "DEVELOPMENT_VERIFIED_PENDING_INDEPENDENT_QA",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "formal_metrics": "NOT_RUN",
+  "research_result": "NOT_RUN"
+}

@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_offline_pair_result_v1"
+    },
+    "classification": {
+      "const": "NON_EXECUTABLE"
+    },
+    "status": {
+      "enum": [
+        "VALID",
+        "REJECTED"
+      ]
+    },
+    "execution_admission": {
+      "const": "NOT_READY"
+    },
+    "real_calls_authorized": {
+      "const": 0
+    },
+    "input_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "input_digest_status": {
+      "enum": [
+        "CANONICAL",
+        "UNAVAILABLE"
+      ]
+    },
+    "constructor_identity": {
+      "$ref": "#/$defs/S003"
+    },
+    "materials_digests": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "A": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "B": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "A",
+            "B"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "failure": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "pointer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "path",
+            "pointer"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "record_digest": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "classification",
+    "status",
+    "execution_admission",
+    "real_calls_authorized",
+    "input_digest",
+    "input_digest_status",
+    "constructor_identity",
+    "materials_digests",
+    "failure",
+    "record_digest"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "S000": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "S001": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "#/$defs/S000"
+      }
+    },
+    "S002": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "executable_sha256": {
+          "type": "string"
+        },
+        "jsonschema": {
+          "type": "string"
+        },
+        "numpy_metadata": {
+          "type": "string"
+        },
+        "scipy_metadata": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "python",
+        "platform",
+        "executable_sha256",
+        "jsonschema",
+        "numpy_metadata",
+        "scipy_metadata"
+      ],
+      "additionalProperties": false
+    },
+    "S003": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "const": "OFFLINE_PAIR_CONSTRUCTOR_ONLY"
+        },
+        "source_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source_digest": {
+          "type": "string"
+        },
+        "policy_digest": {
+          "type": "string"
+        },
+        "validator_identity_digest": {
+          "type": "string"
+        },
+        "environment": {
+          "$ref": "#/$defs/S002"
+        },
+        "runtime_environment_status": {
+          "const": "NOT_FROZEN_FOR_EXECUTION"
+        }
+      },
+      "required": [
+        "role",
+        "source_files",
+        "source_digest",
+        "policy_digest",
+        "validator_identity_digest",
+        "environment",
+        "runtime_environment_status"
+      ],
+      "additionalProperties": false
+    },
+    "S004": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "classification": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "execution_admission": {
+          "type": "string"
+        },
+        "real_calls_authorized": {
+          "type": "number"
+        },
+        "input_digest": {
+          "type": "null"
+        },
+        "input_digest_status": {
+          "type": "string"
+        },
+        "constructor_identity": {
+          "$ref": "#/$defs/S003"
+        },
+        "materials_digests": {
+          "type": "null"
+        },
+        "failure": {
+          "type": "null"
+        },
+        "record_digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "classification",
+        "status",
+        "execution_admission",
+        "real_calls_authorized",
+        "input_digest",
+        "input_digest_status",
+        "constructor_identity",
+        "materials_digests",
+        "failure",
+        "record_digest"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "VALID"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failure": {
+            "type": "null"
+          },
+          "materials_digests": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "input_digest_status": {
+            "const": "CANONICAL"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "failure": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "materials_digests": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "input_digest_status": {
+            "const": "CANONICAL"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "input_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "input_digest": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

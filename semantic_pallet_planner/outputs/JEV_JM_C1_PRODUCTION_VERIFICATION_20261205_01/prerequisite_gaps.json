@@ -1,0 +1,85 @@
+{
+  "version": "jm_c1_production_prerequisites_v1",
+  "baseline": "a131484b663dac33f4e6a1ba937bbb6ef9c27c6a",
+  "execution_admission": "NOT_READY",
+  "formal_slots": {
+    "A_R1": "NOT_RUN",
+    "B_R1": "NOT_RUN",
+    "B_R2": "NOT_RUN",
+    "A_R2": "NOT_RUN"
+  },
+  "formal_repeat_pairs": {
+    "r1": "NOT_RUN",
+    "r2": "NOT_RUN"
+  },
+  "research_result": "NOT_RUN",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "credential_reads": 0,
+  "permits_issued": 0,
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "gaps": [
+    {
+      "id": "C1-G02",
+      "requirement": "C1 生产路由与新封包",
+      "status": "IMPLEMENTED_PENDING_INDEPENDENT_QA",
+      "evidence": "版本化 C1 接线、封闭 Schema、当前操作环境指纹与同身份回读通过。",
+      "release_condition": "独立验收源码、配置、原件、选后与精确提交合同。"
+    },
+    {
+      "id": "C1-G03",
+      "requirement": "四槽独立账本、恢复与停批",
+      "status": "VERIFIED_ZERO_CALL_PENDING_INDEPENDENT_QA",
+      "evidence": "真实 v3/提交接线验证，以及跨进程恢复、防重发、取消、预测失稳停槽与技术停批。",
+      "release_condition": "独立复验所有四槽和守卫。"
+    },
+    {
+      "id": "C1-G04",
+      "requirement": "QA-C1-01 操作端封包",
+      "status": "PARTIAL",
+      "evidence": "当前 Linux 验证环境的新包同身份回读通过，解释器路径漂移拒绝。原开发封包及历史拒绝保留。",
+      "release_condition": "在实际生产操作端按最终服务与权限配置冻结新封包，独立回读与漂移验收。"
+    },
+    {
+      "id": "C1-G05",
+      "requirement": "正式操作环境与部署身份",
+      "status": "PENDING",
+      "evidence": "当前用于零调用验证的 Python、NumPy、SciPy、HiGHS、源文件、物理与监测身份已有记录。",
+      "release_condition": "确认正式生产执行环境与部署版本，保存对应依赖与运行身份。"
+    },
+    {
+      "id": "C1-G06",
+      "requirement": "当前真实服务身份与合同",
+      "status": "UNKNOWN",
+      "evidence": "沿用冻结计划所列模型及接口标识。当前服务版本、参数行为及访问条件未核。",
+      "release_condition": "以正式授权任务查验官方服务合同、操作端可达性与真实请求协议。"
+    },
+    {
+      "id": "C1-G07",
+      "requirement": "真实执行入口、用户授权和四槽许可",
+      "status": "PENDING",
+      "evidence": "当前路由接入了公共执行链，验证模式仅准入本地替身。真实调用授权与许可签发为 0。",
+      "release_condition": "另行验收绑定确切新批次、生产服务、用户授权和逐槽发送许可的真实准入入口。"
+    },
+    {
+      "id": "C1-G08",
+      "requirement": "18 件与 B−A 指标",
+      "status": "VERIFIED_ZERO_CALL_PENDING_INDEPENDENT_QA",
+      "evidence": "四槽本地工程验证与端点边界构造通过，正式结果 NOT_RUN。",
+      "release_condition": "独立核验指标及完整分母，正式指标仅来自另行授权的原计划四槽。"
+    },
+    {
+      "id": "QA-C1-PLAN-01",
+      "requirement": "冻结原生校验脚本的提交后限制",
+      "status": "PARTIAL",
+      "evidence": "冻结脚本保持原样，本轮使用 QA 已归档的交付 Git 对象核验脚本。",
+      "release_condition": "原脚本缺陷保留在冻结报告，以独立 QA 的校验结果作为原件核查证据。"
+    }
+  ],
+  "operator_readback": {
+    "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/operator_readback.json",
+    "sha256": "d0b50f3f5d09f6e41579427fa39351ace05ad2ac2bb8ef28959823a5b6a9e328",
+    "bytes": 9774
+  }
+}

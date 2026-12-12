@@ -1,0 +1,82 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_d1_production_permit_v1"
+    },
+    "scope": {
+      "const": "P01_REGISTERED_PRODUCTION"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pair_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slot": {
+      "enum": [
+        "A_R1",
+        "B_R1",
+        "B_R2",
+        "A_R2"
+      ]
+    },
+    "allocation_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "execution_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "storage_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ledger_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision_namespace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_protocol": {
+      "const": "TypeSafe_System_One_native_Choice_v1"
+    },
+    "max_sends": {
+      "const": 17
+    },
+    "forced_sends": {
+      "const": 0
+    },
+    "authorization_source": {
+      "const": "CURRENT_USER_D1_P01_FOUR_SLOTS"
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "record_digest",
+    "pair_id",
+    "slot",
+    "allocation_id",
+    "execution_digest",
+    "storage_root",
+    "ledger_root",
+    "job_id",
+    "decision_namespace",
+    "request_protocol",
+    "max_sends",
+    "forced_sends",
+    "authorization_source"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

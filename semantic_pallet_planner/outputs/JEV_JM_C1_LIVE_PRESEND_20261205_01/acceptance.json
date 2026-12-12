@@ -1,0 +1,102 @@
+{
+  "version": "jm_c1_live_presend_acceptance_v1",
+  "baseline": "253c30a8cd30b56a55d788a8e60a85fb71c74567",
+  "execution_admission": "NOT_READY",
+  "formal_slots": {
+    "A_R1": "NOT_RUN",
+    "B_R1": "NOT_RUN",
+    "B_R2": "NOT_RUN",
+    "A_R2": "NOT_RUN"
+  },
+  "formal_repeat_pairs": {
+    "r1": "NOT_RUN",
+    "r2": "NOT_RUN"
+  },
+  "research_result": "NOT_RUN",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "credential_reads": 0,
+  "permits_issued": 0,
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "checks": [
+    {
+      "id": "C1-LIVE-01",
+      "status": "PASS",
+      "result": "原冻结首对及历史提交，正式批次和独立账本，原零调用入口保留。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_LIVE_PRESEND_20261205_01/verification_regression.log",
+        "sha256": "0b23cf2a58e0d7668880c0ad058010c583c5d4758ebdc1d8caca6f8a82029ce7",
+        "bytes": 508
+      }
+    },
+    {
+      "id": "C1-LIVE-02",
+      "status": "PASS_LOCAL_ENVIRONMENT",
+      "result": "当前操作端身份冻结；同身份跨进程回读，解释器路径漂移拒绝。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_LIVE_PRESEND_20261205_01/operator_readback.json",
+        "sha256": "4875ca0c26a08a1b2e8feeb9443849c0fb6480de2eb9fa6ce045a66ae6b1cde8",
+        "bytes": 10246
+      }
+    },
+    {
+      "id": "C1-LIVE-03",
+      "status": "PASS_OFFICIAL_DOCS",
+      "result": "官方 System One/Choice、模型、公开定价及错误协议已核对和封存。",
+      "evidence": {
+        "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/configs/jm_c1_live_service_v1.json",
+        "sha256": "6cc7950364e28ac404f7a38d4caacc14ae7f70ac62334fb376836b0d934075df",
+        "bytes": 1413
+      }
+    },
+    {
+      "id": "C1-LIVE-04",
+      "status": "PASS_OFFLINE_GUARDS",
+      "result": "缺许可、错批次、串槽、超额及达到14次的发送门拒绝。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_LIVE_PRESEND_20261205_01/live_qualification.log",
+        "sha256": "78f79a49e39a39b6ac8fb8d3fcefea803c28a895bcc52c8466580cc3e61eb12e",
+        "bytes": 1010
+      }
+    },
+    {
+      "id": "C1-LIVE-05",
+      "status": "PASS_SYNTHETIC_HTTP",
+      "result": "正式传输与账本在本地替身验证恢复防重发、未知发送和429技术停批。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_LIVE_PRESEND_20261205_01/live_qualification.log",
+        "sha256": "78f79a49e39a39b6ac8fb8d3fcefea803c28a895bcc52c8466580cc3e61eb12e",
+        "bytes": 1010
+      }
+    },
+    {
+      "id": "C1-LIVE-06",
+      "status": "PASS_SYNTHETIC_HTTP",
+      "result": "整单18件、三继承、B−A、请求尝试、失败、时延及公开价格估算。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_LIVE_PRESEND_20261205_01/live_qualification.log",
+        "sha256": "78f79a49e39a39b6ac8fb8d3fcefea803c28a895bcc52c8466580cc3e61eb12e",
+        "bytes": 1010
+      }
+    },
+    {
+      "id": "C1-LIVE-07",
+      "status": "NOT_READY",
+      "result": "真实服务账户、正式部署签认、独立 QA 及显式批次授权与四槽许可尚未完成。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_INDEPENDENT_QA_20261205_01/next_stage_admission.json",
+        "sha256": "c00b554d863c34deff7ab266c456a6a36b274d74b1eb30ab39492f00ffaf3043",
+        "bytes": 1261
+      }
+    }
+  ],
+  "verification_counts": {
+    "formal_route_offline_tests": 6,
+    "prefix_regression_tests": 4,
+    "previous_zero_call_probe": "PASS",
+    "frozen_plan_archive_check": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "fixture_boundary": "隔离目录、本地HTTP与合成凭证、合成许可；不调用真实服务，不产生正式许可与数据。"
+}

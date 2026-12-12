@@ -1,0 +1,155 @@
+{
+  "version": "jm_c1_production_acceptance_v1",
+  "baseline": "a131484b663dac33f4e6a1ba937bbb6ef9c27c6a",
+  "execution_admission": "NOT_READY",
+  "formal_slots": {
+    "A_R1": "NOT_RUN",
+    "B_R1": "NOT_RUN",
+    "B_R2": "NOT_RUN",
+    "A_R2": "NOT_RUN"
+  },
+  "formal_repeat_pairs": {
+    "r1": "NOT_RUN",
+    "r2": "NOT_RUN"
+  },
+  "research_result": "NOT_RUN",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "credential_reads": 0,
+  "permits_issued": 0,
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "readiness": "PENDING_INDEPENDENT_QA",
+  "zero_call_verification": {
+    "c1_tests": 7,
+    "prefix_tests": 4,
+    "relevant_offline_metric_tests": 22,
+    "git_diff_check": "PASS",
+    "check_scope": "ZERO_CALL_ENGINEERING_ONLY"
+  },
+  "checks": [
+    {
+      "id": "C1-PROD-01",
+      "status": "PASS",
+      "finding": "原冻结对象、32 份注册原件和 48 项原池及映射；未重选首对。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/frozen_archive.log",
+        "sha256": "d4db8e2628a66beb355388fff990a38972845739e225a5198236aab2fef95192",
+        "bytes": 326
+      }
+    },
+    {
+      "id": "C1-PROD-02",
+      "status": "PASS",
+      "finding": "版本化 C1 路由，四槽 SELECTED、独立身份与空账本；跨槽绑定拒绝。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/qualification.log",
+        "sha256": "ce57b906cfff352ab5e51f838ce3de11083802ef33ce4ae05519355f3c56dedc",
+        "bytes": 21258
+      }
+    },
+    {
+      "id": "C1-PROD-03",
+      "status": "PASS",
+      "finding": "四个固定首步用真实公共 v3 与公共精确提交各一次；候选首步生成和发送意图均 0。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/qualification.log",
+        "sha256": "ce57b906cfff352ab5e51f838ce3de11083802ef33ce4ae05519355f3c56dedc",
+        "bytes": 21258
+      }
+    },
+    {
+      "id": "C1-PROD-04",
+      "status": "PASS",
+      "finding": "跨进程恢复监测、提交及已存选择，检查点 head 间隙修复，未重发替身请求。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/qualification.log",
+        "sha256": "ce57b906cfff352ab5e51f838ce3de11083802ef33ce4ae05519355f3c56dedc",
+        "bytes": 21258
+      }
+    },
+    {
+      "id": "C1-PROD-05",
+      "status": "PASS",
+      "finding": "已存取消、替身 UNKNOWN_SEND、受控 UNASSESSABLE 停批，受控预测失稳仅停槽。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/qualification.log",
+        "sha256": "ce57b906cfff352ab5e51f838ce3de11083802ef33ce4ae05519355f3c56dedc",
+        "bytes": 21258
+      }
+    },
+    {
+      "id": "C1-PROD-06",
+      "status": "PASS",
+      "finding": "18 件整单分母，三次继承与新增量分账，稳定层级优先及 B−A 严格阈值。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/qualification.log",
+        "sha256": "ce57b906cfff352ab5e51f838ce3de11083802ef33ce4ae05519355f3c56dedc",
+        "bytes": 21258
+      }
+    },
+    {
+      "id": "C1-PROD-07",
+      "status": "PASS_LOCAL_ENVIRONMENT",
+      "finding": "同身份独立进程读回，解释器路径变化拒绝。正式操作环境待确认。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/operator_readback.json",
+        "sha256": "d0b50f3f5d09f6e41579427fa39351ace05ad2ac2bb8ef28959823a5b6a9e328",
+        "bytes": 9774
+      }
+    },
+    {
+      "id": "C1-PROD-08",
+      "status": "NOT_READY",
+      "finding": "正式生产服务、带许可的真实准入入口及真实四槽均未运行。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/qualification.log",
+        "sha256": "ce57b906cfff352ab5e51f838ce3de11083802ef33ce4ae05519355f3c56dedc",
+        "bytes": 21258
+      }
+    }
+  ],
+  "archived_constraints": [
+    "QA-C1-01 原件跨环境回读 PARTIAL",
+    "QA-C1-PLAN-01 原校验器提交后 PARTIAL"
+  ],
+  "preserved": {
+    "prior_plan": {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_FREEZE_20261205_01/manifest.json",
+      "sha256": "95eabbe5fb2665f97dba8944a6226f75127ef6989ab051706122917a291d74fb",
+      "bytes": 7458
+    },
+    "prior_qa": {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_INDEPENDENT_QA_20261205_01/delivery_manifest.json",
+      "sha256": "2bc6522c40109c036b358fba2c0a7bbfaecedc8150a4b08be5a939a66cd88ba6",
+      "bytes": 3863
+    },
+    "original_startup": {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_STARTUP_VALIDATION_20261205_01/startup_material.json",
+      "sha256": "865f0ff09b09c0ba0abfd8bf2be294b5f032f6d1437a0aad8c47133a2384aa9d",
+      "bytes": 293258
+    }
+  },
+  "logs": [
+    {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/qualification.log",
+      "sha256": "ce57b906cfff352ab5e51f838ce3de11083802ef33ce4ae05519355f3c56dedc",
+      "bytes": 21258
+    },
+    {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/prefix_regression.log",
+      "sha256": "9b3ca928dab7c8387fcf12f8d727b276c6f29671fcd219e573a5d3e1d316a72a",
+      "bytes": 862
+    },
+    {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/metrics_regression.log",
+      "sha256": "3921f1f7280ea0c3c4cd10c83c219577529e2a74d2a225ff721f5c2e129bd7d6",
+      "bytes": 111
+    },
+    {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PRODUCTION_VERIFICATION_20261205_01/frozen_archive.log",
+      "sha256": "d4db8e2628a66beb355388fff990a38972845739e225a5198236aab2fef95192",
+      "bytes": 326
+    }
+  ]
+}

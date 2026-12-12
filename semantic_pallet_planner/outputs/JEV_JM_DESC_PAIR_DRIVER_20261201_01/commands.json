@@ -1,0 +1,122 @@
+{
+  "version": "jm_pair_driver_commands_v1",
+  "cwd": "NBU_Papper/",
+  "environment": "existing Python; no installs",
+  "commands": [
+    {
+      "command": "git pull --ff-only",
+      "initial_exit": 1,
+      "initial_reason": "sandbox FETCH_HEAD read-only",
+      "authorized_escalated_retry_exit": 0,
+      "result": "FAST_FORWARD",
+      "head": "827d8c25d4def584ae10354f16463e0415fc02fe"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_QA_20261201_02/recheck.py > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/baseline_recheck.json",
+      "exit": 0,
+      "timing": "BEFORE_CODE_CHANGES"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/build_protocols.py",
+      "exit": 0,
+      "scope": "six new schemas only; rerun after adding STOP_TECHNICAL slot state"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -x -q > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/tests_first.log 2>&1",
+      "exit": 1,
+      "result": "1 setup error: wrong module for public projection double"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -x -q > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/tests_iter02.log 2>&1",
+      "exit": 1,
+      "result": "10 passed, 1 failed: parent class identity used context v6; fixed via subclass dispatch"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -x -q -k 'request_stage or evaluation_error or normal_runtime or proposed_17' > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/tests_iter03.log 2>&1",
+      "exit": 130,
+      "result": "INTERRUPTED; checkpoint-content cache and stricter request history added before final run"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -x -q -k 'request_stage and CONTEXT_SAVED' > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/request_probe.log 2>&1",
+      "exit": 0,
+      "result": "1 passed, 47 deselected; before added route-admission test; not added to final total"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/jev_select/tests/test_pair_driver.py -x -v --durations=5 -k 'proposed_17' > /tmp/nbu_pair_invalid_path_probe.log 2>&1",
+      "exit": 4,
+      "preserved_log": "command_path_error.log",
+      "result": "test path typo; no tests collected; corrected immediately"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -x -v --durations=5 -k 'not proposed_17' > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/driver_core.log 2>&1",
+      "exit": 0,
+      "result": {
+        "passed": 48,
+        "seconds": 487.05,
+        "log": "driver_core.log"
+      }
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -x -v --durations=5 -k 'proposed_17' > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/driver_budget.log 2>&1",
+      "exit": 0,
+      "result": {
+        "passed": 1,
+        "seconds": 282.84,
+        "log": "driver_budget.log"
+      }
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -x -v --durations=5 -k 'not proposed_17' > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/driver_core.log 2>&1",
+      "exit": 130,
+      "preserved_log": "iterations/before_cache_key_fix/driver_core.log",
+      "result": "interrupted to fix a shadowed checkpoint-cache key"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -x -v --durations=5 -k 'proposed_17' > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/driver_budget.log 2>&1",
+      "exit": 0,
+      "preserved_log": "iterations/before_cache_key_fix/driver_budget.log",
+      "result": "1 passed before cache-key source change; not added to final total"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -x -v --durations=5 > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/tests_before_route_admission.log 2>&1",
+      "exit": 130,
+      "result": "INTERRUPTED to add explicit batch admission before direct public-loop route; prior examples retained in iterations/before_route_admission"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m unittest semantic_pallet_planner.jev_select.tests.test_offline_pair semantic_pallet_planner.jev_select.tests.test_archive_prefix -v > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/offline_regression.log 2>&1",
+      "exit": 0,
+      "result": {
+        "passed": 122,
+        "seconds": 99.57,
+        "log": "offline_regression.log"
+      }
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src:semantic_pallet_planner/tests/unit python -m pytest semantic_pallet_planner/tests/unit/test_packaging_jev_v13.py -k 'identity_and_root_tamper or native_mode_registered_but_no_permit or unbound_episode_route or native_transport_configuration_binding' -v > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/legacy_guards.log 2>&1",
+      "exit": 0,
+      "result": {
+        "passed": 9,
+        "seconds": 6.45,
+        "log": "legacy_guards.log"
+      }
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/build_evidence.py > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/build_evidence.log 2>&1",
+      "exit": 0,
+      "result": "4 construction cases, 230 protected files unchanged; no actual solver/service"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/finalize_records.py",
+      "exit": 0
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/seal_delivery.py",
+      "verification": "delivery_check.json"
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  ],
+  "historical_builders_run": false
+}

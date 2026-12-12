@@ -1,0 +1,60 @@
+{
+  "version": "jm_d2b_input_fix_commands_v1",
+  "cwd": "NBU_Papper root",
+  "python": "existing 3.13.5",
+  "jsonschema": "existing 4.23.0",
+  "commands": [
+    {
+      "command": "pwd && git branch --show-current && git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' && git rev-parse HEAD && git status --short && git diff --stat && git diff --cached --stat && git log -5 --oneline && rg --files --hidden -g AGENTS.md -g '!.git/**' -g '!SKILL/**'",
+      "exit_code": 0,
+      "result": "correct existing root/branch/upstream; clean entry at 1147d58ae"
+    },
+    {
+      "command": "git pull --ff-only",
+      "exit_code": 0,
+      "result": "fast-forward to 2c2e790d21c807ac42241da155222de4c65239a2",
+      "record": "sync.json"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_QA_20261130_02/recheck.py > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_INPUT_FIX_20261130_01/baseline_recheck.json",
+      "exit_code": 0,
+      "result": "before source edit: both remaining gaps reproduced; not a repaired acceptance pass"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -m unittest semantic_pallet_planner.jev_select.tests.test_archive_prefix -v > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_INPUT_FIX_20261130_01/tests.log 2>&1",
+      "exit_code": 0,
+      "result": "75 methods passed; 57 semantic copy cases retained"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_INPUT_FIX_20261130_01/recheck_input_boundaries.py > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_INPUT_FIX_20261130_01/boundary_recheck.json",
+      "exit_code": 0,
+      "result": "frozen QA input probes: correct Unicode/depth and overflow/extra refusals; legitimate prefix VALID; protected bytes intact"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/recheck_remediation.py > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_INPUT_FIX_20261130_01/semantic_regression.json",
+      "exit_code": 0,
+      "result": "QA-01/02 and monitor mutations retain expected semantic and public-byte refusals"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -m semantic_pallet_planner.jev_select.packaging_archive_prefix --prepare-input > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_INPUT_FIX_20261130_01/archive_input.json",
+      "exit_code": 0,
+      "result": "actual current identity frozen, 20 source refs"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -m semantic_pallet_planner.jev_select.packaging_archive_prefix --input semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_INPUT_FIX_20261130_01/archive_input.json > semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_INPUT_FIX_20261130_01/validation_run.json",
+      "exit_code": 0,
+      "result": "VALID, 1231 static checks, NON_EXECUTABLE evidence"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "no whitespace errors"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python3 -",
+      "stdin_scope": "final receipt/source/schema/seal/original bytes/report links/delivery manifest checks; writes only new INPUT_FIX package",
+      "exit_code": 0,
+      "record": "delivery_checks.json"
+    }
+  ]
+}

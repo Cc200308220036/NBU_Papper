@@ -1,0 +1,73 @@
+{
+  "version": "jm_pair_driver_qa_commands_v1",
+  "python_environment": "Existing NBU, Python 3.12.16",
+  "runs": [
+    {
+      "command": "git ls-remote origin refs/heads/dev/jev-select",
+      "sandbox_first_exit": 128,
+      "approved_read_exit": 0,
+      "remote_head": "1992bdfd9094801e7daafb5f8ad29333a2d10d05"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest --version",
+      "exit": 1,
+      "result": "NO_MODULE_PYTEST",
+      "evidence": "pytest_availability.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_QA_20261202_01/recheck.py archive",
+      "exit": 1,
+      "result": "QA probe emit signature error",
+      "evidence": "archive_initial.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_QA_20261202_01/recheck.py",
+      "exit": 1,
+      "result": "QA probe wrong carried-load field path",
+      "evidence": "behavior_initial.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_QA_20261202_01/recheck.py",
+      "exit": 1,
+      "result": "QA probe omitted requested monitor status for split cases",
+      "evidence": "behavior_fixture_initial.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_QA_20261202_01/recheck.py archive",
+      "exit": 0,
+      "result": "Archive hashes and four archived journals audited",
+      "evidence": "archive.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_QA_20261202_01/recheck.py",
+      "exit": 0,
+      "result": "Probes completed with confirmed recovery/accounting counterexamples",
+      "evidence": "behavior.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_QA_20261202_01/recheck.py budget",
+      "exit": 0,
+      "result": "17 x 4 = 68 local double calls",
+      "evidence": "budget.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_QA_20261202_01/recheck.py process",
+      "exit": 0,
+      "child_exits": [
+        23,
+        0
+      ],
+      "result": "Process exit and persisted COMMITTED recovery",
+      "evidence": "process.log"
+    },
+    {
+      "command": "git diff --check 827d8c25d..1992bdfd9",
+      "exit": 2,
+      "result": "2 historical process-log trailing whitespace findings retained"
+    }
+  ],
+  "not_dispatched": [
+    "developer evidence builders that write to original package",
+    "real transport, solver, replay or production startup"
+  ]
+}

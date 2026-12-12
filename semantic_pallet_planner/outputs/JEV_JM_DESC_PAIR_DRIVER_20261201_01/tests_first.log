@@ -1,0 +1,37 @@
+E
+==================================== ERRORS ====================================
+___ ERROR at setup of test_four_slots_exact_first_action_and_inherited_split ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c5fcf738050>
+
+    @pytest.fixture(autouse=True)
+    def guards(monkeypatch):
+        def forbidden(*args,**kwargs):pytest.fail('forbidden real generator/credential/solver/commit/replay')
+        from semantic_pallet_planner.jev_select import transport,execution,episode,packaging_jev_v13
+        from semantic_pallet_planner.jev_select.candidates import CandidateProvider
+        from semantic_pallet_planner.jev_select.stability import exact_adapter,balance_adapter,monitor
+        from semantic_pallet_planner.evaluation import geometry_oracle
+        monkeypatch.setattr(socket.socket,'connect',forbidden)
+        monkeypatch.setattr(transport,'credential',forbidden)
+        monkeypatch.setattr(CandidateProvider,'build',forbidden)
+        monkeypatch.setattr(exact_adapter,'assess_candidate',forbidden)
+        monkeypatch.setattr(balance_adapter,'assess_candidate',forbidden)
+        monkeypatch.setattr(execution,'commit_physical',forbidden)
+        monkeypatch.setattr(monitor,'monitor_selected_action',forbidden)
+        monkeypatch.setattr(episode,'decision_inputs',forbidden)
+        monkeypatch.setattr(packaging_jev_v13,'capture_start',forbidden)
+        # Public suffix fixture serialization also uses an explicit floor-only
+        # projection double, rather than applying a physical candidate.
+        def shadow(state,candidate):
+            item=copy.deepcopy(next(item for item in state['available_items'] if item['item_id']==candidate['pick_item_id']))
+            item.update(pose=copy.deepcopy(candidate['pose']),oriented_size_mm=list(candidate['oriented_size_mm']),
+                        supported_load_kg=0.0,support_fractions=[])
+            return copy.deepcopy(state['placed_items'])+[item]
+>       monkeypatch.setattr(geometry_oracle,'apply_candidate',shadow)
+E       AttributeError: <module 'semantic_pallet_planner.evaluation.geometry_oracle' from '/home/cyw/NBU_Papper/semantic_pallet_planner/src/semantic_pallet_planner/evaluation/geometry_oracle.py'> has no attribute 'apply_candidate'
+
+semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py:129: AttributeError
+=========================== short test summary info ============================
+ERROR semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py::test_four_slots_exact_first_action_and_inherited_split
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 error in 0.58s

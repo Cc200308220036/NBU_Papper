@@ -1,0 +1,150 @@
+{
+  "version": "jm_d2b_remediation_independent_quality_v1",
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "unit": "JM-D2B",
+  "scope": "独立离线复验三项 D2B 最小整改及原拒绝合同边界。",
+  "baseline": {
+    "head": "1147d58aec993c2e13605832e8ff6c34be6be437",
+    "branch": "dev/jev-select",
+    "upstream": "origin/dev/jev-select",
+    "local_branch_sha": "1147d58aec993c2e13605832e8ff6c34be6be437",
+    "upstream_tracking_sha": "1147d58aec993c2e13605832e8ff6c34be6be437",
+    "github_live_sha": "1147d58aec993c2e13605832e8ff6c34be6be437",
+    "parent_qa_commit": "fe6c761dbe6e21d8d23b0971e7af91bbabde9d21",
+    "workspace": "CLEAN",
+    "index": "CLEAN",
+    "verifier_source_digest": "1d63c3b6903ebbbcc50cf1e420ad70b01a1b1df7ffa12831aa119de2b3c22c7a"
+  },
+  "four_layers": {
+    "development_claim": {
+      "receipt": "semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_FIX_20261130_01/remediation_receipt.json",
+      "tests": 71,
+      "semantic_copy_cases": 57
+    },
+    "implementation": "固定阶段进度与公开保存资源检查；v2 结构化拒绝；v1 及生产入口保留。",
+    "archived_evidence": {
+      "remediation_manifest": 25,
+      "previous_qa_manifest": 7,
+      "original_manifest_git_blobs": 26,
+      "remediation_source": 20,
+      "original_source_git_blobs": 19
+    },
+    "local_recheck": {
+      "python": "3.12.16",
+      "jsonschema": "4.23.0",
+      "tests_passed": 71,
+      "developer_script_rerun": "PASS",
+      "saved_fact_checks": 1231,
+      "originals_byte_identical": 50,
+      "protected_byte_identical": 76,
+      "result": "recheck_result.json",
+      "test_log": "tests.log"
+    }
+  },
+  "acceptance": [
+    {
+      "id": "D2B-01",
+      "status": "PASS",
+      "evidence": "旧版本和运行保护复核，新 v2 封闭登记。"
+    },
+    {
+      "id": "D2B-02",
+      "status": "PASS",
+      "evidence": "真原件、固定链、QA-01 重封印负例、原字节门。"
+    },
+    {
+      "id": "D2B-03",
+      "status": "PASS",
+      "evidence": "保存监测、提交和状态绑定，监测篡改反例命中语义。"
+    },
+    {
+      "id": "D2B-04",
+      "status": "PASS",
+      "evidence": "固定 A/B、48 候选，公开资源校验和静态生产拒绝。"
+    },
+    {
+      "id": "D2B-05",
+      "status": "PARTIAL",
+      "evidence": "QA-03 尚有编码与解析深度拒绝缺口。"
+    },
+    {
+      "id": "D2B-06",
+      "status": "PASS",
+      "evidence": "只读离线，实验操作为 0。"
+    }
+  ],
+  "findings": [
+    {
+      "id": "D2B-QA-01",
+      "status": "CLOSED",
+      "blocking": false,
+      "evidence_pointer": "/temporary_resealed_copies/D2B-QA-01",
+      "result": "FIXED_STAGE_CURSOR，公开字节门仍拒绝。"
+    },
+    {
+      "id": "D2B-QA-02",
+      "status": "CLOSED",
+      "blocking": false,
+      "evidence_pointer": "/temporary_resealed_copies/D2B-QA-02",
+      "result": "PUBLIC_LOAD_ALIAS_NOT_OBSERVED，公开字节门仍拒绝。"
+    },
+    {
+      "id": "D2B-QA-03",
+      "status": "PARTIAL",
+      "blocking": true,
+      "severity": "MEDIUM",
+      "source": {
+        "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_archive_prefix.py",
+        "lines": [
+          635,
+          677,
+          689,
+          713
+        ]
+      },
+      "verified_fixed": "原 1e400 和新增的嵌套负溢出经 API/CLI 返回 v2 结构化拒绝，路径/指针准确，无封包。",
+      "remaining": [
+        {
+          "evidence_pointer": "/input_refusal_probes/unpaired_surrogate",
+          "impact": "输入 UTF-8 编码失败误归为保存表示，丢失显式路径和字段指针。"
+        },
+        {
+          "evidence_pointer": "/input_refusal_probes/excessive_nesting",
+          "impact": "API 前置遍历及 CLI JSON 解析抛出 RecursionError，CLI 无 JSON 收据。"
+        }
+      ],
+      "minimal_fix": "输入解析和规范化边界稳定拒绝，能定位时给安全 JSON Pointer，否则保留实际输入路径及根指针；v2 null/UNAVAILABLE，无封包。"
+    }
+  ],
+  "engineering_status": "PARTIAL",
+  "evidence_readiness": "FIXED_EVIDENCE_VERIFIED_INPUT_REJECTION_INCOMPLETE",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "not_run": [
+    "历史依赖二进制环境复现",
+    "505 条历史 Git blob 再核验（沿用 D2A QA）",
+    "可能执行候选/物理的旧全量回归",
+    "后续引擎构造验证",
+    "真实运行与收益检验",
+    "GP6 文本指令测试"
+  ],
+  "operations": {
+    "real_calls_authorized": 0,
+    "model_credential_reads": 0,
+    "model_calls": 0,
+    "orders": 0,
+    "forks": 0,
+    "candidate_rebuilds": 0,
+    "prefix_replays": 0,
+    "monitor_invocations": 0,
+    "LP_solves": 0,
+    "dependency_installs": 0,
+    "subagents": 0,
+    "production_start_calls": 0
+  },
+  "old_cards": "ARCHIVE_ONLY",
+  "old_PLAN-01": "BLOCKED",
+  "stop": true
+}

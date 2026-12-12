@@ -1,0 +1,90 @@
+{
+  "version": "jm_c1_startup_independent_recheck_v1",
+  "environment": {
+    "platform": "macOS-27.2-arm64-arm-64bit",
+    "python": "3.12.16",
+    "dependencies": {
+      "jsonschema": "4.23.0",
+      "numpy": "2.3.5",
+      "scipy": "1.15.3"
+    }
+  },
+  "archived_cli": {
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "c1_prefix_startup_material_changed",
+    "input": {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_STARTUP_VALIDATION_20261205_01/startup_material.json",
+      "sha256": "865f0ff09b09c0ba0abfd8bf2be294b5f032f6d1437a0aad8c47133a2384aa9d"
+    },
+    "config_digest": "6d762f20d7949294b4002a5f47a7eb39d64a60b39d64c84502439c07a286d7d7"
+  },
+  "new_local_prepare": {
+    "exit_code": 0,
+    "namespace": "C1_STARTUP_CHECK_20261205",
+    "material_sha256": "fd962754e737280a85c0dbb74663f03e888ff8c66b442468c87854eef41ba067",
+    "config_digest": "d010834eaaef6da818dd4ad79f48ba7e498fdbb76437f4868f7a23a436ec0ad6"
+  },
+  "new_local_readback": {
+    "exit_code": 0,
+    "stdout": {
+      "cursor": 6,
+      "execution_admission": "NOT_READY",
+      "inherited_commits": 3,
+      "record_digest": "b62b3665c7862786018f3e7b4e08500e3a8b04cacc6f296d505463992f16fa66",
+      "roles": [
+        "A",
+        "B"
+      ],
+      "status": "STARTUP_VALIDATED"
+    }
+  },
+  "unittest": {
+    "exit_code": 0,
+    "passed": 4,
+    "log": "unittest.log"
+  },
+  "rejection_probes": {
+    "exit_code": 0,
+    "evidence": "negative_audit.json"
+  },
+  "identity_boundary": {
+    "changed_fields": [
+      "/record_digest",
+      "/starts/A/config_digest",
+      "/starts/A/job_id",
+      "/starts/A/pending_event/context/local_binding/config_digest",
+      "/starts/A/pending_event/context/local_binding/decision_id",
+      "/starts/A/pending_event/context/local_binding/job_id",
+      "/starts/A/pending_event/context/local_binding/runtime_identity/monitor_identity",
+      "/starts/A/pending_event/context/local_binding/runtime_identity/strategy_identity",
+      "/starts/A/pending_event/decision_id",
+      "/starts/A/pending_event/selection/config_digest",
+      "/starts/A/pending_event/selection/fork_binding_digest",
+      "/starts/A/pending_event/selection/local_binding_digest",
+      "/starts/A/record_digest",
+      "/starts/A/runtime_identity/monitor_identity",
+      "/starts/A/runtime_identity/strategy_identity",
+      "/starts/B/config_digest",
+      "/starts/B/job_id",
+      "/starts/B/pending_event/context/local_binding/config_digest",
+      "/starts/B/pending_event/context/local_binding/decision_id",
+      "/starts/B/pending_event/context/local_binding/job_id",
+      "/starts/B/pending_event/context/local_binding/runtime_identity/monitor_identity",
+      "/starts/B/pending_event/context/local_binding/runtime_identity/strategy_identity",
+      "/starts/B/pending_event/decision_id",
+      "/starts/B/pending_event/selection/config_digest",
+      "/starts/B/pending_event/selection/fork_binding_digest",
+      "/starts/B/pending_event/selection/local_binding_digest",
+      "/starts/B/record_digest",
+      "/starts/B/runtime_identity/monitor_identity",
+      "/starts/B/runtime_identity/strategy_identity",
+      "/startup_config_digest"
+    ],
+    "archive_freeze_metadata": "CONFIG_AND_RUNTIME_DIGESTS_ONLY",
+    "exact_development_environment_reproduction": "NOT_RUN",
+    "source": "packaging_c1_prefix.import_prefix, packaging_jev_v13.load_config, stability.runtime.environment"
+  },
+  "production_execution": "NOT_RUN",
+  "cleanup_scope": "isolated Git export and temporary files only"
+}

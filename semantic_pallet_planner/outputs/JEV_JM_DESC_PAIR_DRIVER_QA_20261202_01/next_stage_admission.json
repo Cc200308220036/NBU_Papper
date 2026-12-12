@@ -1,0 +1,66 @@
+{
+  "version": "jm_pair_driver_independent_admission_v1",
+  "date": "2026-12-02",
+  "reviewed_head": "1992bdfd9094801e7daafb5f8ad29333a2d10d05",
+  "target": "D1 §7.5 新配对指标适配及其依赖的后续工程",
+  "status": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "real_calls_authorized": 0,
+  "prerequisites": [
+    {
+      "condition": "固定 A/B、完整前缀、原池和当前构造身份",
+      "status": "PASS",
+      "evidence": [
+        "archive.log",
+        "behavior.log"
+      ],
+      "impact": "可用于本单元整改"
+    },
+    {
+      "condition": "四槽隔离、全分母、取消和额度可审计",
+      "status": "PARTIAL",
+      "evidence": [
+        "DRV-02",
+        "DRV-QA-03",
+        "DRV-QA-04"
+      ],
+      "impact": "取消和实际交互计数未满足"
+    },
+    {
+      "condition": "持久化恢复与错账本安全停止",
+      "status": "FAIL",
+      "evidence": [
+        "DRV-QA-01",
+        "DRV-QA-02",
+        "process.log"
+      ],
+      "impact": "已提交槽可能无法续行，缺请求行可能重发"
+    },
+    {
+      "condition": "正式指标、生产配置、服务与求解身份、四槽真实许可",
+      "status": "NOT_RUN",
+      "evidence": [
+        "D1 §7–8"
+      ],
+      "impact": "需单独审查与授权"
+    }
+  ],
+  "allowed": [
+    "本单元最小构造整改和本地替身复验"
+  ],
+  "out_of_scope": [
+    "凭证、模型、真实许可、生产启动、真实订单或分叉",
+    "实际监测和 LP、历史前缀重放、原候选池重建",
+    "GP6 文本指令测试（继续暂停）",
+    "正式指标及研究结果、旧业务全量回归"
+  ],
+  "release_conditions": [
+    "DRV-QA-01 独立关闭",
+    "DRV-QA-02 独立关闭",
+    "DRV-QA-03 独立关闭",
+    "DRV-QA-04 独立关闭"
+  ],
+  "old_PLAN-01": "BLOCKED",
+  "GP6": "PAUSED",
+  "stop": true
+}

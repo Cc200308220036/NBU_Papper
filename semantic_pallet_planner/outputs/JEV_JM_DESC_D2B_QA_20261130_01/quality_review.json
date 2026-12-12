@@ -1,0 +1,200 @@
+{
+  "version": "jm_d2b_independent_quality_review_v1",
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "unit": "JM-D2B",
+  "contracts": [
+    "jm_exposed_descriptive_v1",
+    "jm_d2a_archive_bridge_design_v1",
+    "jm_d2b_scoped_engineering_v1"
+  ],
+  "scope": "固定历史起点只读证据核验、非执行封包与离线正负例。真实发送授权 0。",
+  "baseline": {
+    "head": "f8726f1a8659ce606fe20eb4e384a73796415386",
+    "local_branch": "dev/jev-select",
+    "local_branch_sha": "f8726f1a8659ce606fe20eb4e384a73796415386",
+    "upstream": "origin/dev/jev-select",
+    "local_upstream_sha": "f8726f1a8659ce606fe20eb4e384a73796415386",
+    "github_live_sha": "f8726f1a8659ce606fe20eb4e384a73796415386",
+    "development_entry": "c5ec79a53ccfdd2283162c1f8e9dbd52e2fc78f6",
+    "previous_JM_QA": "c21943bc6",
+    "checkpoint": "cf3d538dd",
+    "workspace_at_entry": "CLEAN",
+    "index_at_entry": "CLEAN",
+    "source_digest": "518a6dac99c99576cf732538bbb33ef7d81ab6e006033a62a57a27395e3580cf"
+  },
+  "facts": {
+    "development_claims": {
+      "file": "semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_20261130_01/acceptance.json",
+      "offline_checks_reported": 903,
+      "tests_reported_passed": 52,
+      "resealed_semantic_negatives_reported": 41
+    },
+    "implementation": {
+      "validator": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_archive_prefix.py",
+      "entry": "validate_archive",
+      "semantic_gate": "_validate_saved",
+      "closed_schemas": [
+        "jev_jm_archive_prefix_input_v1",
+        "jev_jm_archive_prefix_result_v1",
+        "jev_jm_archive_prefix_evidence_v1"
+      ],
+      "old_runtime_guards_changed": false
+    },
+    "archived_evidence": {
+      "manifest_rows_verified": {
+        "D2B": 26,
+        "D2A": 20,
+        "D2A_QA": 6
+      },
+      "verifier_sources": 19,
+      "archived_envelope": "semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_20261130_01/start_evidence.json"
+    },
+    "local_recheck": {
+      "script": "recheck.py",
+      "result": "recheck_result.json",
+      "unittest_log": "tests.log",
+      "python": "3.12.16",
+      "python_environment": "现有 conda NBU",
+      "jsonschema": "4.23.0",
+      "tests_passed": 52,
+      "tests_failed": 0,
+      "tests_errors": 0,
+      "originals_byte_identical": 50,
+      "fixed_original_envelope": "NON_EXECUTABLE",
+      "note": "903 为保存事实检查计数。临时副本语义检查不可生成封包。"
+    }
+  },
+  "acceptance": [
+    {
+      "id": "D2B-01",
+      "status": "PASS",
+      "evidence": "三版本中央登记，源码及身份 19 件一致，旧生产合同未改动。"
+    },
+    {
+      "id": "D2B-02",
+      "status": "PARTIAL",
+      "evidence": "50 件原件、正确阶段、两种摘要、固定到货和账本通过。D2B-QA-01 存在。"
+    },
+    {
+      "id": "D2B-03",
+      "status": "PASS",
+      "evidence": "保存监测→PLACE→READY 及账本连续；独立重封印监测绑定反例拒绝。"
+    },
+    {
+      "id": "D2B-04",
+      "status": "PARTIAL",
+      "evidence": "真实原件 48 候选、固定 A/B、非执行封包及静态生产拒绝通过。D2B-QA-02 存在。"
+    },
+    {
+      "id": "D2B-05",
+      "status": "FAIL",
+      "evidence": "开发 52 测试本机复跑通过；独立负例两例漏判、溢出表示未结构化拒绝。"
+    },
+    {
+      "id": "D2B-06",
+      "status": "PASS",
+      "evidence": "本轮在离线范围停止，调用、运行和求解均为 0。"
+    }
+  ],
+  "issues": [
+    {
+      "id": "D2B-QA-01",
+      "severity": "HIGH",
+      "blocking": true,
+      "acceptance": [
+        "D2B-02",
+        "D2B-05"
+      ],
+      "source": {
+        "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_archive_prefix.py",
+        "lines": [
+          434,
+          505
+        ],
+        "function": "_validate_saved"
+      },
+      "finding": "重封印后，stage 1 可替换为 stage 2 的 checkpoint，导致相邻 READY 有相同游标和事件前缀，内部语义检查接受。",
+      "evidence_pointer": "/independent_resealed_copy_probes/stage_1_duplicate_stage_2_receive",
+      "impact": "保存链语义无法兜底识别重复或跳过到货。公开入口仍拒绝篡改字节且不封包。",
+      "minimum_fix": "校验固定阶段的游标、决策计数、事件前缀长度及待处理事件规则，增加重封印重复或跳过到货反例。"
+    },
+    {
+      "id": "D2B-QA-02",
+      "severity": "HIGH",
+      "blocking": true,
+      "acceptance": [
+        "D2B-04",
+        "D2B-05"
+      ],
+      "source": {
+        "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_archive_prefix.py",
+        "lines": [
+          309,
+          347
+        ],
+        "function": "_validate_public"
+      },
+      "finding": "在固定候选 C37 的 load_changes 和请求副本加入未到货 item_05，重签合法外层绑定后，内部语义检查接受。",
+      "evidence_pointer": "/independent_resealed_copy_probes/future_item_id_in_public_candidate_load_change",
+      "impact": "公开候选相关字段可越过保存语义检查。原件未发现泄漏，公开入口仍拒绝篡改字节且不封包。",
+      "minimum_fix": "逐候选校验保存的载荷变化、别名、支持对象和账本绑定，拒绝无法验证的表示，无几何、载荷或稳定性重算。"
+    },
+    {
+      "id": "D2B-QA-03",
+      "severity": "MEDIUM",
+      "blocking": true,
+      "acceptance": [
+        "D2B-05"
+      ],
+      "source": {
+        "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_archive_prefix.py",
+        "lines": [
+          563,
+          614
+        ],
+        "function": "validate_archive / main"
+      },
+      "finding": "额外字段数值 1e400 解析为 inf，输入摘要在 try 外抛出 JevSelectError，CLI 无结构化 stdout。",
+      "evidence_pointer": "/overflow_input_probe",
+      "impact": "未生成封包，但不满足不支持表示须返回稳定、可定位拒绝的合同。",
+      "minimum_fix": "为无法规范化输入定义 API 和 CLI 可定位拒绝，处理无可用规范摘要的情况，终止且无封包。"
+    }
+  ],
+  "engineering_status": "PARTIAL",
+  "evidence_readiness": "PINNED_ORIGINAL_VERIFIED_SEMANTIC_AND_REJECTION_GAPS",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "not_run": [
+    "历史依赖二进制环境复现",
+    "历史 505 源码 Git blob 的再次逐件核验（沿用 D2A QA）",
+    "可能构造候选或触发物理的旧全量测试",
+    "新监测和 LP 求解",
+    "真实分叉/发送",
+    "GP6 文本指令测试"
+  ],
+  "operations": {
+    "model_credential_reads": 0,
+    "model_calls": 0,
+    "orders": 0,
+    "forks": 0,
+    "candidate_rebuilds": 0,
+    "prefix_replays": 0,
+    "monitor_invocations": 0,
+    "LP_solves": 0,
+    "production_start_or_capture_calls": 0,
+    "dependency_installs": 0,
+    "subagents": 0,
+    "permits_issued": 0,
+    "real_calls_authorized": 0
+  },
+  "D1_proposed": {
+    "branches": 4,
+    "maximum_sends": 68,
+    "authorization": 0
+  },
+  "previous_five_cards": "ARCHIVE_ONLY",
+  "PLAN-01": "BLOCKED",
+  "stop": true
+}

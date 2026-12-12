@@ -1,0 +1,61 @@
+{
+  "version": "jm_pair_cancel_fix_independent_admission_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "reviewed_head": "0c0581346abaf37432a74c0cbb1eaaaf9969d518",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "target": "D1 §6、§7 第5项离线配对指标适配",
+  "status": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "GP6": "PAUSED",
+  "old_PLAN_01": "BLOCKED",
+  "stop": true,
+  "prerequisites": [
+    {
+      "condition": "日志恢复、请求见证及调用分账",
+      "status": "PASS",
+      "evidence": [
+        "journal.log",
+        "ledger.log"
+      ]
+    },
+    {
+      "condition": "取消证据双向恢复且冲突时保留现场",
+      "status": "PARTIAL",
+      "evidence": [
+        "mutations.log",
+        "process.log"
+      ],
+      "impact": "矛盾 IN_PROGRESS 汇总被覆盖"
+    },
+    {
+      "condition": "离线输入有明确合同",
+      "status": "DEFINED",
+      "evidence": [
+        "docs/02_阶段实施方案/Jev/Jev_JM-D1窄研究问题与前瞻配对比较设计_20261116.md"
+      ],
+      "scope": "继承STABLE、新事件、整单分母、四槽、无效配对及未知成本"
+    },
+    {
+      "condition": "真实协议、运行身份、预算和显式许可",
+      "status": "NOT_RUN",
+      "evidence": [
+        "docs/02_阶段实施方案/Jev/Jev_JM-D1窄研究问题与前瞻配对比较设计_20261116.md"
+      ],
+      "impact": "生产资格另审"
+    }
+  ],
+  "allowed": [
+    "仅 DRV-QA-03 最小构造整改与验证"
+  ],
+  "out_of_scope": [
+    "配对指标适配实施及正式指标",
+    "凭证、真发送、真实许可、生产、订单和分叉",
+    "历史前缀重放、原池重建、实际监测、LP、GP6"
+  ],
+  "release_conditions": [
+    "冲突的 IN_PROGRESS 汇总在公共恢复入口被拒绝并保留原字节，合法旧汇总及缺失汇总仍正确恢复，交独立 QA 关闭 DRV-QA-03"
+  ]
+}

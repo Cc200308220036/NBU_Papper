@@ -1,0 +1,49 @@
+{
+  "version": "jm_c1_first_pair_plan_qa_quality_review_v1",
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "reviewed_head": "797c4369163c3971c60ed71db13748c2e2b43561",
+  "source_head": "3148e1e550fb2923d7a824b66d11beec1cfe7b6b",
+  "parent_qa": "b946a5449eb8b51bb5e57143d21861c69e52f3c5",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "stop": true,
+  "engineering_status": "PASS_OFFLINE_PLAN",
+  "evidence_readiness": "READY_FOR_ZERO_SEND_IMPLEMENTATION",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "execution_admission": "NOT_READY",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "criteria": {
+    "full_pool_and_selection": "PASS",
+    "offline_import": "PASS",
+    "same_environment_readback": "PASS",
+    "cross_environment_archive": "PARTIAL",
+    "frozen_plan_contract": "PASS",
+    "native_after_commit_verifier": "PARTIAL"
+  },
+  "four_layers": {
+    "developer": "four-slot plan frozen; real execution not done",
+    "source": "offline startup and no implementation drift since import commit",
+    "archive": "30 states, 315 strict pairs, 32 pinned originals, final plan manifest",
+    "independent": "archived recount, four targeted unittest cases, CLI positive/negative, independent plan arithmetic and file checks"
+  },
+  "issues": [
+    {
+      "id": "QA-C1-01",
+      "status": "PARTIAL",
+      "fix": "Bind and recheck new material in the intended execution environment"
+    },
+    {
+      "id": "QA-C1-PLAN-01",
+      "status": "PARTIAL",
+      "source": "verify_plan.py:238–243",
+      "fix": "Read archive from its delivery Git objects; admit exactly manifest paths and reject unrelated differences",
+      "reproduced": "native verifier exits 1 post-commit; succeeds with temporary pre-commit index view"
+    }
+  ]
+}

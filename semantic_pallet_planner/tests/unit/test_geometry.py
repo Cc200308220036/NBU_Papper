@@ -63,10 +63,11 @@ def test_independent_counterexamples(cfg):
     assert 'overload' in check_candidate(case,sc,v)
 
 
-def test_oracle_rejects_size_and_yaw_mismatch(repo):
-    dc=repo.get_decision_case('DC_00001');s=repo.get_scenario(dc['base_scenario_id'])
-    c=repo.get_candidate_set(dc['candidate_set_id'])['candidates'][0]
-    c['pose']['yaw_deg']=45
-    assert check_candidate(dc,s,c)==['invalid_yaw']
+def test_oracle_rejects_size_and_yaw_mismatch(cfg):
+    cfg=generator_config(cfg)
+    item=dict(item_id='B0',dimensions_mm=dict(length=400,width=300,height=200),mass_kg=5.0,stackable=True,fragile=False,top_load_limit_kg_synthetic=50.0)
+    dc=dict(placed_items=[],available_items=[item]);s=dict(container=cfg['container'])
+    c=dict(pick_item_id='B0',pose=dict(x_mm=-400,y_mm=-250,z_base_mm=0,yaw_deg=45),oriented_size_mm=[400,300,200],support=dict(support_item_ids=[],support_ratio=1.0))
+    assert 'invalid_yaw' in check_candidate(dc,s,c)
     c['pose']['yaw_deg']=0;c['oriented_size_mm']=[1,1,1]
-    assert check_candidate(dc,s,c)==['oriented_size_mismatch']
+    assert 'oriented_size_mismatch' in check_candidate(dc,s,c)

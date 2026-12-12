@@ -1,0 +1,89 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_c1_live_permit_v1"
+    },
+    "scope": {
+      "const": "C1_FIRST_PAIR_LIVE"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pair_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slot": {
+      "enum": [
+        "A_R1",
+        "B_R1",
+        "B_R2",
+        "A_R2"
+      ]
+    },
+    "execution_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "allocation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "first_decision_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "first_request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision_namespace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ledger_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ledger_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ledger_binding_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "max_sends": {
+      "const": 14
+    },
+    "forced_sends": {
+      "const": 0
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "record_digest",
+    "pair_id",
+    "slot",
+    "execution_digest",
+    "allocation_id",
+    "job_id",
+    "first_decision_id",
+    "first_request_id",
+    "decision_namespace",
+    "ledger_id",
+    "ledger_root",
+    "ledger_binding_digest",
+    "max_sends",
+    "forced_sends"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

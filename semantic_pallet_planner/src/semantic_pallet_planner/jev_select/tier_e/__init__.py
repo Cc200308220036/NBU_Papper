@@ -53,6 +53,7 @@ from .reporting import (
     write_text,
     write_tier_e_bundle,
 )
+from .m5_policy import M5Policy
 from .posterior import aligned_floor_features, project_same_object
 
 __all__ = [
@@ -67,6 +68,7 @@ __all__ = [
     "GuardPolicy",
     "LocalBaselineSelector",
     "MONITOR_STATUSES",
+    "M5Policy",
     "POOL2_MANIFEST_REL",
     "PRIVATE_TEXT_PATTERN",
     "PUBLIC_2D_FLOOR_FEATURE_KEYS",

@@ -1,0 +1,108 @@
+"""Offline E5a contract tests."""
+import ast
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+
+from semantic_pallet_planner.jev_select.ebank import (
+    EBankCalibratedSelector, FAMILIES, calibrate, public_binding, retrieve,
+)
+from semantic_pallet_planner.jev_select.ebank.atoms import OPERATORS, PublicAtoms
+from semantic_pallet_planner.jev_select.ebank.pool_train import allocate, metadata_guard
+
+ROOT = Path.cwd()
+
+
+class EBankContract(unittest.TestCase):
+    def setUp(self):
+        pose = {"z_base_mm": 0, "x_mm": 0, "y_mm": 0, "yaw_deg": 0}
+        self.criteria = {"C01": {"pick_object": "first", "pose": pose},
+                         "C02": {"pick_object": "second", "pose": pose}}
+        self.probs = {"C01": 0.1, "C02": 0.9}
+        self.card = {"card_id": "test", "family_id": FAMILIES[0], "predicate_layer": {
+            "operator_id": OPERATORS[FAMILIES[0]], "confidence": 1.0, "base_weight": 0.45}}
+
+    def test_sealed_allocation(self):
+        with metadata_guard() as counts:
+            train, dev = allocate(ROOT)
+        self.assertEqual(len(dev["orders"]), 12)
+        self.assertEqual(len(train["orders"]), 30)
+        self.assertEqual([v["component_count"] for v in train["allocation_proof"].values()], [126, 12, 12, 30])
+        self.assertFalse(any(counts.values()))
+
+    def test_formal_and_raw_guard(self):
+        with metadata_guard():
+            for path in ("tier_p_12_manifest.json", "pool1_tier_p_holdout.json", "raw/bed_bpp/bed-bpp_v1.json"):
+                with self.assertRaises(PermissionError):
+                    Path(path).open("rb")
+
+    def test_empty_and_invalid(self):
+        self.assertEqual(retrieve([], None, None), [])
+        label, audit = calibrate(self.criteria, "C02", self.probs, None, [])
+        self.assertEqual(label, "C02")
+        self.assertTrue(audit["preserved"])
+        for p in ({"C02": 1.0}, {"C01": -0.1, "C02": 1.1}, {"C01": 0.1, "C02": float("nan")},
+                  {"C01": 0.1, "C02": 0.8}):
+            with self.assertRaisesRegex(ValueError, "invalid_response"):
+                calibrate(self.criteria, "C02", p, None, [])
+
+    def test_projection_and_all_occluded_fallback(self):
+        for occluded, expected in (({"C01": False, "C02": True}, "C01"),
+                                   ({"C01": True, "C02": True}, "C02")):
+            atoms = SimpleNamespace(occluded=occluded)
+            label, audit = calibrate(self.criteria, "C02", self.probs, atoms, [(self.card, 1.0)])
+            self.assertEqual(label, expected)
+            self.assertEqual(audit["all_occluded_fallback"], all(occluded.values()))
+            self.assertAlmostEqual(sum(audit["posterior"].values()), 1.0)
+            if expected == "C01":
+                self.assertEqual(audit["posterior"]["C02"], 0.0)
+
+    def test_selector_rejects_invalid_prior_and_binding(self):
+        context = SimpleNamespace(data={
+            "version": "jev_decision_context_v5", "model_state": {}, "criteria": self.criteria,
+            "display_mapping": {}, "local_binding": {}, "request_body": {"model": "local"},
+        })
+        valid_binding = public_binding(context)
+        for probabilities, binding in (({"C02": 1}, valid_binding), (self.probs, "unbound")):
+            policy = EBankCalibratedSelector([], {}, "dev", lambda *_: ("C02", probabilities, binding))
+            result = policy.select(context, decision_id="test").data
+            self.assertEqual(result["status"], "invalid_response")
+            self.assertIsNone(result["selected_candidate_id"])
+
+    def test_public_atoms_ignore_future(self):
+        obj = {"object_id": "first", "dimensions_mm": {"length": 2, "width": 2, "height": 2},
+               "mass_kg": 1, "stackable": True, "max_top_load_kg": 1}
+        state = {"available_objects": [obj], "placed_objects": [],
+                 "container": {"length_mm": 10, "width_mm": 10, "max_height_mm": 10}}
+        criterion = self.criteria["C01"] | {"oriented_size_mm": [2, 2, 2], "load_changes": [],
+                                            "features": {"support_ratio": 1}}
+        criteria = {"C01": criterion}
+        original = PublicAtoms(state, criteria, {})
+        contaminated = PublicAtoms(state | {"future_items": ["FORBIDDEN"]}, criteria, {})
+        self.assertEqual(original.vector(), contaminated.vector())
+        self.assertEqual(original.conditions(), contaminated.conditions())
+
+    def test_retrieval_excludes_source_and_caps_each_family(self):
+        atoms = SimpleNamespace(count=0, footprint=0, conditions=lambda: {"mixed_clearance"}, vector=lambda: [0] * 16)
+        rule = {"placed_count_range": [0, 5], "placed_footprint_range": [0, 1],
+                "required_public_conditions": ["mixed_clearance"], "centroid_vector": [0] * 16,
+                "min_similarity": 0.78}
+        accepted = self.card | {"status": "ACTIVE", "card_id": "B", "trigger_signature": rule,
+                                "evidence_ledger": {"source_groups": ["train-second"]}}
+        excluded = accepted | {"card_id": "A", "evidence_ledger": {"source_groups": ["train-first"]}}
+        lower = accepted | {"card_id": "C"}
+        observed = retrieve([lower, excluded, accepted], atoms, "train-first")
+        self.assertEqual([(card["card_id"], score) for card, score in observed], [("B", 1)])
+
+    def test_production_boundaries(self):
+        directory = ROOT / "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/ebank"
+        for path in directory.glob("*.py"):
+            text = path.read_text()
+            self.assertLessEqual(len(text.splitlines()), 400)
+            for node in ast.walk(ast.parse(text)):
+                if isinstance(node, ast.FunctionDef):
+                    self.assertLessEqual(node.end_lineno - node.lineno + 1, 80)
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    self.assertNotRegex(ast.unparse(node), r"stability|mock\.patch|\be[34][a-z]_")
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                    self.assertNotIn(node.func.id, {"eval", "exec"})

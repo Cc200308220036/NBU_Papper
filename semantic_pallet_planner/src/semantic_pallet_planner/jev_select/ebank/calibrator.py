@@ -22,12 +22,12 @@ def uniform(criteria):
     return labels[0], dict.fromkeys(labels, 1 / len(labels))
 
 
-def weak(context):
+def weak(context, *, temperature=TEMPERATURE):
     criteria = context.data["criteria"]
     base = selector.baseline_label(context, "shared_geometry")
     scores = {label: c["features"]["geometry_score"] for label, c in criteria.items()}
     peak = max(scores.values())
-    weights = {label: exp((value - peak) / TEMPERATURE) for label, value in scores.items()}
+    weights = {label: exp((value - peak) / temperature) for label, value in scores.items()}
     return base, {label: value / sum(weights.values()) for label, value in weights.items()}
 
 
@@ -94,12 +94,19 @@ def public_binding(context):
 class EBankCalibratedSelector:
     """Adapt any local or live prior provider bound to its exact public context."""
 
-    def __init__(self, cards, generator, source_group, prior, *, archived=False):
+    def __init__(self, cards, generator, source_group, prior, *, archived=False, version=None):
+        self.version = version
         self.cards, self.generator, self.source_group = cards, generator, source_group
         self.prior, self.archived = prior, archived
         self.audits = {}
 
     def choose(self, context, native, probabilities):
+        if self.version is not None:
+            from .calibration_v2 import VERSION, choose_v2
+            if self.version != VERSION:
+                raise ValueError("Unknown calibration version")
+            return choose_v2(context, self.cards, self.generator, self.source_group,
+                             native, probabilities, archived=self.archived)
         data = context.data
         atoms = PublicAtoms(data["model_state"], data["criteria"], self.generator) if self.cards else None
         hits = retrieve(self.cards, atoms, self.source_group)

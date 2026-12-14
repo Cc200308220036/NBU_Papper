@@ -106,3 +106,46 @@ class EBankContract(unittest.TestCase):
                     self.assertNotRegex(ast.unparse(node), r"stability|mock\.patch|\be[34][a-z]_")
                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
                     self.assertNotIn(node.func.id, {"eval", "exec"})
+
+
+class EBankCalibrationV2Contract(unittest.TestCase):
+    def test_legal_conditioning_and_smoothing(self):
+        from semantic_pallet_planner.jev_select.ebank.calibration_v2 import conditional_prior
+
+        self.assertEqual(conditional_prior({"a": 0, "b": 0, "c": 1}, ["a", "b"]), {"a": 0.5, "b": 0.5})
+        conditional = conditional_prior({"a": 0.01, "b": 0.09, "c": 0.9}, ["a", "b"])
+        self.assertAlmostEqual(conditional["a"], .12)
+        self.assertAlmostEqual(sum(conditional.values()), 1)
+
+    def test_v2_safety_bypasses_similarity_and_keeps_source_boundary(self):
+        from semantic_pallet_planner.jev_select.ebank.atoms import CONDITIONS
+
+        family = FAMILIES[0]
+        atoms = SimpleNamespace(count=40, footprint=.5, conditions=lambda: {CONDITIONS[family]})
+        card = {"status": "ACTIVE", "card_id": "safety", "family_id": family,
+                "intervention_mode": "PROJECT_CLEAR", "evidence_ledger": {"source_groups": ["train"]},
+                "trigger_signature": {"placed_count_range": [0, 40], "placed_footprint_range": [0, 1],
+                                      "cluster_scope": "CLEARANCE_ALL_STAGES", "min_similarity": 1,
+                                      "required_public_conditions": [CONDITIONS[family]]}}
+        self.assertEqual(retrieve([card], atoms, "dev"), [(card, 1.0)])
+        self.assertEqual(retrieve([card], atoms, "train"), [])
+        atoms.conditions = lambda: set()
+        self.assertEqual(retrieve([card], atoms, "dev"), [])
+
+    def test_v2_fallback_keeps_all_counters_and_rejects_weak_cluster(self):
+        from semantic_pallet_planner.jev_select.ebank.bank_v2 import build_bank
+
+        family = FAMILIES[2]
+        rows = []
+        for i, band in enumerate(([14, 20], [31, 40])):
+            rows.append({"root": f"root{i}", "cid": str(i), "band": band, "families": [family],
+                         "placed": 13, "vector": [0] * 16, "switch_type": "SAME_BOX_REPOSE",
+                         "pairs": {"a": {"delta": 2, "sign": "positive"},
+                                   "b": {"delta": -1, "sign": "negative"}}})
+        bank = build_bank(rows, {"0", "1"})
+        card, = bank["cards"]
+        self.assertEqual(card["trigger_signature"]["cluster_scope"], "CROSS_BAND_FALLBACK")
+        self.assertEqual(card["predicate_layer"]["confidence"], 2 / 6)
+        self.assertEqual(len(card["counterexamples"]), 2)
+        rows[0]["pairs"]["b"]["delta"] = -4
+        self.assertEqual(build_bank(rows, {"0", "1"})["cards"], [])

@@ -94,9 +94,15 @@ def public_binding(context):
 class EBankCalibratedSelector:
     """Adapt any local or live prior provider bound to its exact public context."""
 
-    def __init__(self, cards, generator, source_group, prior, *, archived=False, version=None, gamma=None):
+    def __init__(self, cards, generator, source_group, prior, *, archived=False, version=None, gamma=None, tau=None):
         self.version = version
         self.gamma = gamma
+        self.tau = tau
+        if tau is not None or version == "ebank_v2_calibration_v4":
+            from .calibration_v4 import VERSION as V4, validate_tau
+            if version != V4:
+                raise ValueError("tau is configured only for v4")
+            validate_tau(tau)
         if version is not None:
             from .calibration_v3 import VERSION, validate_gamma
             if version == VERSION:
@@ -119,6 +125,10 @@ class EBankCalibratedSelector:
             if self.version == V3:
                 return choose_v3(context, self.cards, self.generator, self.source_group,
                                  native, probabilities, gamma=self.gamma, archived=self.archived)
+            from .calibration_v4 import VERSION as V4, choose_v4
+            if self.version == V4:
+                return choose_v4(context, self.cards, self.generator, self.source_group,
+                                 native, probabilities, tau=self.tau, archived=self.archived)
             raise ValueError("Unknown calibration version")
         data = context.data
         atoms = PublicAtoms(data["model_state"], data["criteria"], self.generator) if self.cards else None

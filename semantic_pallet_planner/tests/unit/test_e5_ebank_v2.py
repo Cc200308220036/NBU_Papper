@@ -182,3 +182,84 @@ class EBankCalibrationV3Contract(unittest.TestCase):
         self.assertAlmostEqual(sum(audit["posterior"].values()), 1)
         with self.assertRaisesRegex(ValueError, "invalid_response"):
             v3.choose(context, "C02", {"C01": .1, "C02": .5})
+
+
+class EBankCalibrationV4Contract(unittest.TestCase):
+    def test_joint_scale_invariance_and_constant_experience(self):
+        from math import exp, isfinite
+        from semantic_pallet_planner.jev_select.ebank.calibration_v4 import log_experience, score_terms
+
+        p = {"a": .2, "b": .5, "c": .3}
+        raw = {"a": -.2, "b": .06, "c": .21}
+        base, *_ = score_terms(p, raw, .03)
+        for scale in (1e-200, 1e-3, 15, 1e200):
+            scaled, *_ = score_terms(p, {k: v * scale for k, v in raw.items()}, .03 * scale)
+            for label in base:
+                self.assertAlmostEqual(scaled[label], base[label])
+        for value in (0, 3, -1000):
+            uniform = log_experience(dict.fromkeys(p, value), .03)
+            self.assertTrue(all(abs(exp(v) - 1 / 3) < 1e-15 for v in uniform.values()))
+        large = log_experience({"a": -1.7e308, "b": 1.7e308}, 1.7e308)
+        self.assertTrue(all(map(isfinite, large.values())))
+        self.assertAlmostEqual(sum(map(exp, large.values())), 1)
+
+    def test_native_confidence_before_projection_and_clamps(self):
+        from math import exp
+        from semantic_pallet_planner.jev_select.ebank.calibration_v4 import score_terms
+
+        for p, expected in ((dict.fromkeys(range(10), .1), .15),
+                            (dict(enumerate((.2, .14, .16, .17, .18, .15))), .2),
+                            ({0: .6, 1: .3, 2: .1}, .6), ({0: .9, 1: .09, 2: .01}, .65)):
+            _, log_prior, _, weight = score_terms(p, {1: 0, 2: 0}, .1)
+            self.assertEqual(weight, expected)
+            self.assertAlmostEqual(exp(log_prior[1]), .9 * p[1] / (p[1] + p[2]) + .05)
+        _, log_prior, _, weight = score_terms({0: 1, 1: 0, 2: 0}, {1: 0, 2: 0}, .1)
+        self.assertEqual(weight, .65)
+        self.assertEqual({k: exp(v) for k, v in log_prior.items()}, {1: .5, 2: .5})
+
+    def test_projection_and_all_blocked_fallback(self):
+        from unittest.mock import patch
+        from semantic_pallet_planner.jev_select.ebank.calibration_v4 import VERSION
+        from semantic_pallet_planner.jev_select.ebank.atoms import CONDITIONS
+
+        case = EBankContract()
+        case.setUp()
+        family = FAMILIES[0]
+        card = case.card | {"status": "ACTIVE", "intervention_mode": "PROJECT_CLEAR",
+                            "evidence_ledger": {"source_groups": ["train"]},
+                            "trigger_signature": {"placed_count_range": [0, 40], "placed_footprint_range": [0, 1],
+                                                  "cluster_scope": "CLEARANCE_ALL_STAGES", "min_similarity": 1,
+                                                  "required_public_conditions": [CONDITIONS[family]]}}
+        context = SimpleNamespace(data={"criteria": case.criteria, "model_state": {"placed_objects": []}})
+        policy = EBankCalibratedSelector([card], {}, "dev", None, version=VERSION, tau=.1)
+        for first_blocked in (False, True):
+            atoms = SimpleNamespace(count=0, footprint=0, occluded={"C01": first_blocked, "C02": True},
+                                    conditions=lambda: set() if first_blocked else {CONDITIONS[family]})
+            with patch("semantic_pallet_planner.jev_select.ebank.calibration_v3.PublicAtoms", return_value=atoms):
+                chosen, audit = policy.choose(context, "C02", case.probs)
+            self.assertEqual(audit["all_occluded_fallback"], first_blocked)
+            self.assertEqual(chosen, "C02" if first_blocked else "C01")
+            self.assertEqual(audit["projected"], [] if first_blocked else ["C02"])
+            if not first_blocked:
+                self.assertEqual(audit["log_p_exp"], {"C01": 0})
+                self.assertEqual(audit["posterior"]["C02"], 0)
+
+    def test_no_hit_passthrough_and_tau_registration(self):
+        from semantic_pallet_planner.jev_select.ebank.calibration_v4 import VERSION
+
+        case = EBankContract()
+        case.setUp()
+        context = SimpleNamespace(data={"criteria": case.criteria, "model_state": {"placed_objects": []}})
+        for tau in (None, 0, -1, float("inf"), float("nan"), True):
+            with self.assertRaisesRegex(ValueError, "frozen tau"):
+                EBankCalibratedSelector([], {}, "dev", None, version=VERSION, tau=tau)
+        with self.assertRaisesRegex(ValueError, "only for v4"):
+            EBankCalibratedSelector([], {}, "dev", None, tau=.1)
+        policy = EBankCalibratedSelector([], {}, "dev", None, version=VERSION, tau=.1)
+        chosen, audit = policy.choose(context, "C02", {"C01": .5, "C02": .5})
+        self.assertEqual(chosen, "C02")
+        self.assertEqual(audit["hits"], [])
+        self.assertEqual(audit["projected"], [])
+        self.assertTrue(audit["preserved"])
+        with self.assertRaisesRegex(ValueError, "invalid_response"):
+            policy.choose(context, "C02", {"C01": .6, "C02": .4})

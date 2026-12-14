@@ -94,8 +94,17 @@ def public_binding(context):
 class EBankCalibratedSelector:
     """Adapt any local or live prior provider bound to its exact public context."""
 
-    def __init__(self, cards, generator, source_group, prior, *, archived=False, version=None):
+    def __init__(self, cards, generator, source_group, prior, *, archived=False, version=None, gamma=None):
         self.version = version
+        self.gamma = gamma
+        if version is not None:
+            from .calibration_v3 import VERSION, validate_gamma
+            if version == VERSION:
+                validate_gamma(gamma)
+            elif gamma is not None:
+                raise ValueError("gamma is configured only for v3")
+        elif gamma is not None:
+            raise ValueError("gamma is configured only for v3")
         self.cards, self.generator, self.source_group = cards, generator, source_group
         self.prior, self.archived = prior, archived
         self.audits = {}
@@ -103,10 +112,14 @@ class EBankCalibratedSelector:
     def choose(self, context, native, probabilities):
         if self.version is not None:
             from .calibration_v2 import VERSION, choose_v2
-            if self.version != VERSION:
-                raise ValueError("Unknown calibration version")
-            return choose_v2(context, self.cards, self.generator, self.source_group,
-                             native, probabilities, archived=self.archived)
+            from .calibration_v3 import VERSION as V3, choose_v3
+            if self.version == VERSION:
+                return choose_v2(context, self.cards, self.generator, self.source_group,
+                                 native, probabilities, archived=self.archived)
+            if self.version == V3:
+                return choose_v3(context, self.cards, self.generator, self.source_group,
+                                 native, probabilities, gamma=self.gamma, archived=self.archived)
+            raise ValueError("Unknown calibration version")
         data = context.data
         atoms = PublicAtoms(data["model_state"], data["criteria"], self.generator) if self.cards else None
         hits = retrieve(self.cards, atoms, self.source_group)

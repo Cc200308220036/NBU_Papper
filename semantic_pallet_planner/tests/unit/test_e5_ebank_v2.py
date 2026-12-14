@@ -149,3 +149,36 @@ class EBankCalibrationV2Contract(unittest.TestCase):
         self.assertEqual(len(card["counterexamples"]), 2)
         rows[0]["pairs"]["b"]["delta"] = -4
         self.assertEqual(build_bank(rows, {"0", "1"})["cards"], [])
+
+
+class EBankCalibrationV3Contract(unittest.TestCase):
+    def test_scale_and_cap_are_applied_to_separate_terms(self):
+        from semantic_pallet_planner.jev_select.ebank.calibration_v3 import score_choice
+
+        criteria = {"A": {}, "B": {}}
+        # Supply pose keys because selection evaluates deterministic tie keys for every label.
+        for criterion in criteria.values():
+            criterion.update(pick_object="one", pose=dict(x_mm=0, y_mm=0, z_base_mm=0, yaw_deg=0))
+        label, scores, correction = score_choice(criteria, "A", {"A": -1, "B": -3},
+                                                 {"A": -2, "B": 2}, 10)
+        self.assertEqual(label, "B")
+        self.assertEqual(correction, {"A": -2.5, "B": 2.5})
+        self.assertEqual(scores, {"A": -3.0, "B": 1.0})
+
+    def test_v3_empty_archive_preserves_native_and_probability_validation(self):
+        from semantic_pallet_planner.jev_select.ebank.calibration_v3 import VERSION
+
+        case = EBankContract()
+        case.setUp()
+        context = SimpleNamespace(data={"criteria": case.criteria, "model_state": {"placed_objects": []}})
+        for gamma in (None, 0, float("nan"), -1):
+            with self.assertRaisesRegex(ValueError, "frozen gamma"):
+                EBankCalibratedSelector([], {}, "dev", None, version=VERSION, gamma=gamma)
+        v3 = EBankCalibratedSelector([], {}, "dev", None, archived=True, version=VERSION, gamma=2)
+        native, audit = v3.choose(context, "C02", case.probs)
+        self.assertEqual(native, "C02")
+        self.assertEqual(audit["confidence"], .9)
+        self.assertEqual(audit["raw_experience"], {"C01": 0, "C02": 0})
+        self.assertAlmostEqual(sum(audit["posterior"].values()), 1)
+        with self.assertRaisesRegex(ValueError, "invalid_response"):
+            v3.choose(context, "C02", {"C01": .1, "C02": .5})

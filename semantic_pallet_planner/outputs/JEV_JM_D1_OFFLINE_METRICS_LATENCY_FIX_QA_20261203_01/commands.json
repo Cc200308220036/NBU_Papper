@@ -1,0 +1,96 @@
+{
+  "version": "jev_jm_d1_latency_fix_independent_commands_v1",
+  "cwd": "NBU_Papper independent QA worktree",
+  "interpreter": "existing NBU Python 3.12.16",
+  "runs": [
+    {
+      "command": "git ls-remote origin refs/heads/dev/jev-select",
+      "exit": 0,
+      "result": "cdc916d7a2bee890bf1b7a2330691f2331ec8b7f"
+    },
+    {
+      "command": "git fetch --no-tags origin refs/heads/dev/jev-select",
+      "exit": 0
+    },
+    {
+      "command": "git merge --ff-only @{u}",
+      "exit": 0,
+      "before": "709509dfecf10e04217b459c57d3b4dea453c580",
+      "after": "cdc916d7a2bee890bf1b7a2330691f2331ec8b7f"
+    },
+    {
+      "command": "git diff --check 709509dfe..HEAD",
+      "exit": 0
+    },
+    {
+      "command": "git diff --exit-code 5cb101dd5..HEAD -- semantic_pallet_planner/src/semantic_pallet_planner/jev_select",
+      "exit": 0
+    },
+    {
+      "command": "python -m pytest --version",
+      "exit": 1,
+      "result": "MISSING",
+      "evidence": "pytest_availability.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_LATENCY_FIX_QA_20261203_01/check_evidence.py",
+      "exit": 0,
+      "evidence": "evidence.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_COST_FIX_QA_20261203_01/recheck.py stage_only",
+      "exit": 0,
+      "evidence": "stage_only.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_COST_FIX_QA_20261203_01/recheck.py stage_only_unknown",
+      "exit": 0,
+      "evidence": "stage_only_unknown.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_COST_FIX_QA_20261203_01/recheck.py measured_zero",
+      "exit": 0,
+      "evidence": "measured_zero.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_COST_FIX_QA_20261203_01/recheck.py consistent_timed_unknown",
+      "exit": 0,
+      "evidence": "consistent_timed_unknown.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_COST_FIX_QA_20261203_01/recheck.py unmeasured_zero",
+      "exit": 0,
+      "evidence": "unmeasured_zero.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py projection",
+      "exit": 0,
+      "evidence": "projection.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py unknown_send",
+      "exit": 0,
+      "evidence": "unknown_send.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py invalid_reply",
+      "exit": 0,
+      "evidence": "invalid_reply.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py provider_failure",
+      "exit": 0,
+      "evidence": "provider_failure.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py b_committed",
+      "exit": 0,
+      "evidence": "b_committed.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py unstable",
+      "exit": 0,
+      "evidence": "unstable.log"
+    }
+  ]
+}

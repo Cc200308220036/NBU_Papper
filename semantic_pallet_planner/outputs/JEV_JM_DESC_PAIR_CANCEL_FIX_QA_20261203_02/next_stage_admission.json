@@ -1,0 +1,72 @@
+{
+  "version": "jm_pair_cancel_independent_repeat_admission_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "entry_head": "e1ecca76c969a48851e0c4bd21afe2679392ab63",
+  "reviewed_head": "0c0581346abaf37432a74c0cbb1eaaaf9969d518",
+  "development_entry_head": "e7f2902b62fc8ae068f09673d6b7198cbbb4929a",
+  "real_calls": 0,
+  "real_calls_authorized": 0,
+  "stop": true,
+  "target": "D1 §6、§7第5项离线配对指标适配",
+  "status": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "prerequisites": [
+    {
+      "requirement": "已存选择、监测、请求见证与分账可审计",
+      "status": "PASS",
+      "evidence": [
+        "DRV-QA-01",
+        "DRV-QA-02",
+        "DRV-QA-04"
+      ]
+    },
+    {
+      "requirement": "原取消点可恢复且不得覆盖冲突",
+      "status": "PARTIAL",
+      "evidence": [
+        "process.log",
+        "mutations.log",
+        "summary_conflicts.log"
+      ],
+      "blocker": "有效取消旁矛盾 IN_PROGRESS 被覆盖"
+    },
+    {
+      "requirement": "指标输入合同",
+      "status": "PASS",
+      "scope": "仅识别输入边界，未实施指标",
+      "evidence": [
+        "D1 §6",
+        "D1 §7 第5项"
+      ],
+      "inputs": [
+        "继承 STABLE 与新事件",
+        "完整订单与四槽分母",
+        "无效配对 UNKNOWN",
+        "缺费用证据 UNKNOWN"
+      ]
+    },
+    {
+      "requirement": "真实执行身份、生产验证及许可",
+      "status": "NOT_RUN",
+      "separate_gate": true,
+      "evidence": [
+        "D1 §7–8"
+      ]
+    }
+  ],
+  "release_condition": "独立关闭 DRV-QA-03 后复核离线准入；真实执行独立审查",
+  "allowed": [
+    "DRV-QA-03 最小构造整改并交回独立质检"
+  ],
+  "out_of_scope": [
+    "指标适配开发",
+    "正式指标",
+    "真实执行",
+    "GP6"
+  ],
+  "PLAN_01": "BLOCKED"
+}

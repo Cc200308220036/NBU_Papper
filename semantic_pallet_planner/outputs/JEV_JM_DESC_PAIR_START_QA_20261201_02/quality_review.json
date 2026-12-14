@@ -1,0 +1,130 @@
+{
+  "version": "jm_pair_offline_final_independent_quality_v1",
+  "date": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "unit": "新配对起点离线构造收据整改",
+  "scope": "PAIR-QA-01/02 与原离线构造适用回归。",
+  "baseline": {
+    "head": "14737f78ef6014cd331a645a750885efbfc43cb8",
+    "branch": "dev/jev-select",
+    "upstream": "origin/dev/jev-select",
+    "github_live_sha": "14737f78ef6014cd331a645a750885efbfc43cb8",
+    "parent_qa_commit": "f90cdd2411056b71cb098fba34c57dc2a27acbb8",
+    "workspace_at_entry": "CLEAN",
+    "index_at_entry": "CLEAN",
+    "constructor_source_digest": "2333ee69beafced088b6c556ccd9cd8af432d96d7f25dfe7788e99505134d27b",
+    "validator_source_digest": "2b302e2bb63ea1670d66b20106313e73be402e38002f968ccb4807f4332b27d3"
+  },
+  "four_layers": {
+    "development_claim": {
+      "tests_passed": 122,
+      "handoff": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_RECEIPT_FIX_20261201_01/handoff.json",
+      "changes": [
+        "v2 输入",
+        "固定角色校验"
+      ]
+    },
+    "implementation": "精确验证诊断路径及对结果和封包的全封印绑定，准备输入结构化拒绝，旧 D2B 验证器和生产保护无差异。",
+    "archived_evidence": {
+      "remediation_manifest_rows": 41,
+      "parent_qa_manifest_rows": 7,
+      "d2b_qa_manifest_rows": 7,
+      "original_development_git_rows": 36,
+      "constructor_sources": 647,
+      "verifier_sources": 20
+    },
+    "local_recheck": {
+      "python": "3.12.16",
+      "jsonschema": "4.23.0",
+      "tests_passed": 122,
+      "failures": 0,
+      "errors": 0,
+      "protected_bytes_unchanged": 187,
+      "original_bytes_unchanged": 50,
+      "test_log": "tests.log",
+      "receipt": "recheck_result.json"
+    }
+  },
+  "findings": [
+    {
+      "id": "PAIR-QA-01",
+      "status": "CLOSED",
+      "blocking": false,
+      "evidence": "/prior_cli_reproducer/pair_cli",
+      "additional": "/diagnostic_path_positive_and_mismatch",
+      "result": "两种有效收据完成配对 CLI；单改路径拒绝。"
+    },
+    {
+      "id": "PAIR-QA-02",
+      "status": "CLOSED",
+      "blocking": false,
+      "evidence": "/original_api_shape_refusals",
+      "additional": "/prior_cli_reproducer/pair_cli",
+      "result": "原 {} 与 [] 返回可定位的密封拒绝，无材料。"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "PAIR-01",
+      "status": "PASS",
+      "evidence": "固定候选、完整池及 A/B 正例。"
+    },
+    {
+      "id": "PAIR-02",
+      "status": "PASS",
+      "evidence": "收据交接与三层身份、任务和历史引用。"
+    },
+    {
+      "id": "PAIR-03",
+      "status": "PASS",
+      "evidence": "四处白名单身份重绑，其他公开内容保持。"
+    },
+    {
+      "id": "PAIR-04",
+      "status": "PASS",
+      "evidence": "首步精确选择，未监测、未提交、无发送。"
+    },
+    {
+      "id": "PAIR-05",
+      "status": "PASS",
+      "evidence": "结构化拒绝、封印及状态、跨角色和原件负例。"
+    },
+    {
+      "id": "PAIR-06",
+      "status": "PASS",
+      "evidence": "静态生产隔离及受保护字节核对。"
+    }
+  ],
+  "engineering_status": "PASS",
+  "evidence_readiness": "OFFLINE_PAIR_MATERIAL_AND_RECEIPT_HANDOFF_VERIFIED",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "execution_admission": "NOT_READY",
+  "next_target": "D1 §7–8 配对驱动在构造环境的接线、四槽隔离与恢复",
+  "not_run": [
+    "构造驱动下一单元",
+    "正式指标",
+    "真实订单和分叉",
+    "GP6 文本指令测试",
+    "历史二进制环境复现",
+    "505 件历史源码全量重核",
+    "旧业务全量回归"
+  ],
+  "old_PLAN-01": "BLOCKED",
+  "gp6_instruction_test": "PAUSED",
+  "operations": {
+    "real_calls_authorized": 0,
+    "model_credentials_read": 0,
+    "model_calls": 0,
+    "orders": 0,
+    "forks": 0,
+    "prefix_replays": 0,
+    "candidate_rebuilds": 0,
+    "monitor_invocations": 0,
+    "LP_solves": 0,
+    "production_start_calls": 0,
+    "dependency_installs": 0,
+    "subagents": 0
+  },
+  "stop": true
+}

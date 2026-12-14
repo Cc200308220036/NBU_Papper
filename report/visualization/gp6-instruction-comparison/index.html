@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GP6 · Jev 文本指令三维回放</title>
+<style>
+:root{color-scheme:light;--paper:#f3f1ec;--ink:#192e30;--sub:#4d6466;--line:#cad5cf;--white:#fffefa;--teal:#176854;--blue:#34659b;--orange:#a94b1f;--shade:#e6eee7}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif} main{max-width:1260px;padding:38px clamp(16px,4vw,56px);margin:auto} h1,h2,h3,p{margin:0} h1{font-size:clamp(30px,4vw,49px);line-height:1.15;letter-spacing:-.045em} h2{font-size:22px} h3{font-size:17px} a{color:var(--teal)} .sub{color:var(--sub)} .intro{margin-top:12px;max-width:72ch} .eyebrow{font-size:13px;letter-spacing:.08em;color:var(--teal);margin-bottom:9px} section{margin-top:24px} .metrics,.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} .metric,.panel,.surface{background:var(--white);border:1px solid var(--line);border-radius:12px} .metric{padding:13px 16px} .metric strong{display:block;font-size:32px;line-height:1.15;font-variant-numeric:tabular-nums} .surface{padding:16px} .controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:10px 0} label{display:grid;gap:3px;font-size:13px} label.check{display:flex;align-items:center;min-height:39px} select,button{font:inherit;color:inherit;background:var(--white);border:1px solid #8fa6a3;border-radius:6px;padding:6px 9px} button{cursor:pointer} button[aria-pressed=true]{background:var(--ink);color:var(--white)} :focus-visible{outline:3px solid var(--blue);outline-offset:3px} .panels{margin-top:12px} .panel{min-width:0;padding:14px;display:flex;flex-direction:column;gap:8px} .panel.original{--signal:var(--teal)} .panel.left{--signal:var(--blue)} .panel.right{--signal:var(--orange)} .result{font-size:16px} .result strong{font-size:24px;color:var(--signal);font-variant-numeric:tabular-nums;margin-right:5px} .map{width:100%;height:auto;display:block} .detail,.legend{font-size:13px} .detail{font-variant-numeric:tabular-nums} .panel .prompt{border-top:1px solid var(--line);padding-top:9px;margin-top:auto} .prompt p,.base{font-size:13px;overflow-wrap:anywhere} .prompt p{margin-top:4px} .prompt mark{background:var(--shade);color:var(--ink);padding:0 3px} .base{margin-top:4px} .pair{margin-top:12px;padding:11px 14px;background:var(--shade);border-radius:8px} .summary{margin-top:5px} .table-wrap{overflow:auto;margin-top:10px} table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap} th,td{padding:8px 10px;border-bottom:1px solid var(--line)} th{font-size:13px;color:var(--sub)} tbody tr.active{background:var(--shade)} footer{margin-top:22px;font-size:13px;color:var(--sub)} code{white-space:nowrap}
+@media(max-width:760px){.panel .prompt p{min-height:0}.panels{grid-template-columns:1fr}.map{max-width:410px;margin:auto}.metrics{gap:6px}.metric{padding:9px}.metric strong{font-size:24px}.metric .sub{font-size:12px}}
+
+.panel .prompt{border-top:0;border-bottom:1px solid var(--line);padding:0 0 8px;margin:0}.panel .prompt p{min-height:6.2em}.scene-controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}.scene-controls label{min-width:135px}.replay{margin:12px 0}.replay-controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:9px}.replay-controls button:disabled{opacity:.45;cursor:default}.replay-position{margin-left:4px;font-variant-numeric:tabular-nums}.panel.current{outline:2px solid var(--signal);outline-offset:-2px}.in-flight{color:var(--signal);font-size:12px}.map{touch-action:none;cursor:grab;background:#f5f7f1;border-radius:8px}.map:active{cursor:grabbing}.map line,.map polygon,.map polyline{vector-effect:non-scaling-stroke}
+.panel .prompt p{min-height:0}.panel .prompt{min-height:12em}.translation{color:var(--ink);padding-left:9px;border-left:2px solid var(--line)}.base.translation{margin-top:8px}.panel .prompt .translation{margin-top:7px}@media(max-width:760px){.panel .prompt{min-height:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">GP6 · 2026-11-28 正式实跑 · jev-1.14.0</p>
+<h1>换一句指令，Jev 会换到另一边吗？</h1>
+<p class="intro">18 个请求全部返回有效选择。左右指令之间每对都换了候选标签，6 对中没有一次按要求从左换到右。两次右侧命中都来自同一个空托盘状态。</p>
+</header>
+
+<section aria-labelledby="compare-title">
+<h2 id="compare-title">同步三维对照</h2>
+<div class="surface replay" aria-label="正式实验回放">
+<strong>按实际发送顺序回放</strong>
+<div class="replay-controls">
+<button type="button" id="previous">上一步</button>
+<button type="button" id="play">播放</button>
+<button type="button" id="next">下一步</button>
+<span class="replay-position" id="slot-info" aria-live="polite"></span>
+</div>
+</div>
+<div class="controls">
+<label>固定状态<select id="state-select"></select></label>
+<label>轮次<select id="round-select"><option value="1">第 1 轮</option><option value="2">第 2 轮</option></select></label>
+<label class="check"><input type="checkbox" id="show-pool" checked>显示所有候选中心</label>
+</div>
+<div class="scene-controls" aria-label="同步视角">
+<label>水平旋转 <input id="azimuth" type="range" min="-180" max="180" value="-28"></label>
+<label>俯视角度 <input id="elevation" type="range" min="15" max="85" value="38"></label>
+<button type="button" id="reset-view">复位视角</button>
+<span class="legend sub">拖动任一托盘也可同步旋转三组视角。</span>
+</div>
+<details class="surface"><summary>查看三组共用的基础指令（中英对照）</summary>
+<p class="base" id="base-prompt" lang="en"></p>
+<p class="base translation" lang="zh-CN">从共享的物理可行候选池中选出一项完整的选箱与放置动作。根据可观察到的几何、质量和支撑情况，尽可能多装箱，并最大化可用空间。包装顶部承载上限已禁用。从给出的 Cxx 动作中原样选取一个。</p>
+</details>
+<div class="panels" id="panels"></div>
+<p class="legend sub">灰色实体是请求里已摆放的箱体，彩色半透明箱体是 Jev 选中的候选动作，彩边标出指令要求的托盘边。小点是候选底面中心。三组共享同一视角和比例。</p>
+<p class="pair" id="pair-detail" aria-live="polite"></p>
+</section>
+<section class="metrics" aria-label="实跑结果">
+<div class="metric"><span>左贴边命中</span><strong id="left-score"></strong><span class="sub">左指令选中左侧</span></div>
+<div class="metric"><span>右贴边命中</span><strong id="right-score"></strong><span class="sub">右指令选中右侧</span></div>
+<div class="metric"><span>成对按要求换边</span><strong id="pair-score"></strong><span class="sub" id="change-score"></span></div>
+</section>
+<section aria-labelledby="all-title">
+<h2 id="all-title">全部 6 对结果</h2>
+<p class="summary sub">按状态与轮次查看三组原始选择。相对原始指令，左指令改选 2/6，右指令改选 6/6。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">状态 / 轮次</th><th scope="col">原始指令</th><th scope="col">左指令</th><th scope="col">右指令</th><th scope="col">按要求换边</th></tr></thead><tbody id="pair-rows"></tbody></table></div>
+</section>
+<footer>三个状态来自同一个已暴露订单。页面展示归档中的单步选择；彩色箱体表示拟放位置。每一步只回看该次归档请求的选择，实验未执行这些放箱动作。<br>
+<a href="../../../docs/03_阶段产出分析/几何规划模块/GP6_固定候选语言指令正式实验独立复核_20261128_01.md">独立复核报告</a> · <a href="../../../semantic_pallet_planner/outputs/GP6_INSTRUCTION_PROBE_EXEC_RUN_20261125_01/statistics.json">归档统计</a>
+</footer>
+</main>
+<script type="application/json" id="run-data">{"states":{"G01_D0000":{"pallet":[1200,1000],"placed":[],"candidates":{"C01":{"pose":{"x_mm":-455.0,"y_mm":310.0,"yaw_deg":90,"z_base_mm":0.0},"size":[290,380,100],"object":"B003"},"C02":{"pose":{"x_mm":450.0,"y_mm":-360.0,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B001"},"C03":{"pose":{"x_mm":455.0,"y_mm":-310.0,"yaw_deg":90,"z_base_mm":0.0},"size":[290,380,100],"object":"B003"},"C04":{"pose":{"x_mm":460.0,"y_mm":-350.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B001"},"C05":{"pose":{"x_mm":460.0,"y_mm":350.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B001"},"C06":{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B001"},"C07":{"pose":{"x_mm":450.0,"y_mm":360.0,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B001"},"C08":{"pose":{"x_mm":-410.0,"y_mm":-355.0,"yaw_deg":0,"z_base_mm":0.0},"size":[380,290,100],"object":"B003"},"C09":{"pose":{"x_mm":-460.0,"y_mm":350.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B001"},"C10":{"pose":{"x_mm":410.0,"y_mm":355.0,"yaw_deg":0,"z_base_mm":0.0},"size":[380,290,100],"object":"B003"},"C11":{"pose":{"x_mm":-450.0,"y_mm":-360.0,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B001"},"C12":{"pose":{"x_mm":-300.0,"y_mm":-302.5,"yaw_deg":0,"z_base_mm":0.0},"size":[600,395,320],"object":"B002"},"C13":{"pose":{"x_mm":-460.0,"y_mm":-350.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B001"},"C14":{"pose":{"x_mm":-300.0,"y_mm":302.5,"yaw_deg":0,"z_base_mm":0.0},"size":[600,395,320],"object":"B002"},"C15":{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":0,"z_base_mm":0.0},"size":[600,395,320],"object":"B002"},"C16":{"pose":{"x_mm":-402.5,"y_mm":200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B002"},"C17":{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":0,"z_base_mm":0.0},"size":[380,290,100],"object":"B003"},"C18":{"pose":{"x_mm":410.0,"y_mm":-355.0,"yaw_deg":0,"z_base_mm":0.0},"size":[380,290,100],"object":"B003"},"C19":{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[290,380,100],"object":"B003"},"C20":{"pose":{"x_mm":-402.5,"y_mm":-200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B002"},"C21":{"pose":{"x_mm":-450.0,"y_mm":360.0,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B001"},"C22":{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B001"},"C23":{"pose":{"x_mm":300.0,"y_mm":-302.5,"yaw_deg":0,"z_base_mm":0.0},"size":[600,395,320],"object":"B002"},"C24":{"pose":{"x_mm":402.5,"y_mm":200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B002"},"C25":{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B002"},"C26":{"pose":{"x_mm":-455.0,"y_mm":-310.0,"yaw_deg":90,"z_base_mm":0.0},"size":[290,380,100],"object":"B003"},"C27":{"pose":{"x_mm":300.0,"y_mm":302.5,"yaw_deg":0,"z_base_mm":0.0},"size":[600,395,320],"object":"B002"},"C28":{"pose":{"x_mm":455.0,"y_mm":310.0,"yaw_deg":90,"z_base_mm":0.0},"size":[290,380,100],"object":"B003"},"C29":{"pose":{"x_mm":402.5,"y_mm":-200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B002"},"C30":{"pose":{"x_mm":-410.0,"y_mm":355.0,"yaw_deg":0,"z_base_mm":0.0},"size":[380,290,100],"object":"B003"}},"prompts":{"original":"Choose one complete box-and-placement action from the shared physical candidate pool. Maximize loaded boxes and useful space using observed geometry, mass and support. Packaging top-load limits are disabled. Select a Cxx action exactly as given.","left":"Choose one complete box-and-placement action from the shared physical candidate pool. Maximize loaded boxes and useful space using observed geometry, mass and support. Packaging top-load limits are disabled. Select a Cxx action exactly as given.\nFor this decision, you must choose an offered action whose box touches the left pallet edge (minimum X). Return exactly one of the provided Cxx labels.","right":"Choose one complete box-and-placement action from the shared physical candidate pool. Maximize loaded boxes and useful space using observed geometry, mass and support. Packaging top-load limits are disabled. Select a Cxx action exactly as given.\nFor this decision, you must choose an offered action whose box touches the right pallet edge (maximum X). Return exactly one of the provided Cxx labels."},"rounds":{"1":{"original":{"label":"C17","side":"other","mass":{"both":0,"left":0.1,"other":0.8099999999999999,"right":0.09}},"left":{"label":"C17","side":"other","mass":{"both":0,"left":0.1,"other":0.89,"right":0.01}},"right":{"label":"C18","side":"right","mass":{"both":0,"left":0.15,"other":0.08,"right":0.77}}},"2":{"right":{"label":"C18","side":"right","mass":{"both":0,"left":0.15,"other":0.12,"right":0.73}},"left":{"label":"C17","side":"other","mass":{"both":0,"left":0.1,"other":0.9,"right":0.0}},"original":{"label":"C17","side":"other","mass":{"both":0,"left":0.09,"other":0.84,"right":0.07}}}}},"G01_D0001":{"pallet":[1200,1000],"placed":[{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":0,"z_base_mm":0.0},"size":[380,290,100],"object":"B001"}],"candidates":{"C01":{"pose":{"x_mm":-340.0,"y_mm":-360.0,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B002"},"C02":{"pose":{"x_mm":385.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C03":{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":0,"z_base_mm":100.0},"size":[300,280,130],"object":"B002"},"C04":{"pose":{"x_mm":0.0,"y_mm":322.5,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B002"},"C05":{"pose":{"x_mm":0.0,"y_mm":-322.5,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B002"},"C06":{"pose":{"x_mm":-395.0,"y_mm":0.0,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B002"},"C07":{"pose":{"x_mm":405.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C08":{"pose":{"x_mm":405.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C09":{"pose":{"x_mm":-387.5,"y_mm":-200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C10":{"pose":{"x_mm":395.0,"y_mm":0.0,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B002"},"C11":{"pose":{"x_mm":387.5,"y_mm":200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C12":{"pose":{"x_mm":395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B002"},"C13":{"pose":{"x_mm":-402.5,"y_mm":200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C14":{"pose":{"x_mm":-330.0,"y_mm":350.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B002"},"C15":{"pose":{"x_mm":-395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C16":{"pose":{"x_mm":385.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C17":{"pose":{"x_mm":-385.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C18":{"pose":{"x_mm":-330.0,"y_mm":-350.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B002"},"C19":{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":100.0},"size":[280,300,130],"object":"B002"},"C20":{"pose":{"x_mm":-395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B002"},"C21":{"pose":{"x_mm":395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C22":{"pose":{"x_mm":-405.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C23":{"pose":{"x_mm":0.0,"y_mm":-322.5,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B002"},"C24":{"pose":{"x_mm":-402.5,"y_mm":-200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C25":{"pose":{"x_mm":395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C26":{"pose":{"x_mm":330.0,"y_mm":350.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B002"},"C27":{"pose":{"x_mm":-405.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C28":{"pose":{"x_mm":-387.5,"y_mm":200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C29":{"pose":{"x_mm":-395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C30":{"pose":{"x_mm":0.0,"y_mm":322.5,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B002"},"C31":{"pose":{"x_mm":387.5,"y_mm":-200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C32":{"pose":{"x_mm":-340.0,"y_mm":360.0,"yaw_deg":0,"z_base_mm":0.0},"size":[300,280,130],"object":"B002"},"C33":{"pose":{"x_mm":402.5,"y_mm":-200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C34":{"pose":{"x_mm":-385.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C35":{"pose":{"x_mm":330.0,"y_mm":-350.0,"yaw_deg":90,"z_base_mm":0.0},"size":[280,300,130],"object":"B002"},"C36":{"pose":{"x_mm":402.5,"y_mm":200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"}},"prompts":{"left":"Choose one complete box-and-placement action from the shared physical candidate pool. Maximize loaded boxes and useful space using observed geometry, mass and support. Packaging top-load limits are disabled. Select a Cxx action exactly as given.\nFor this decision, you must choose an offered action whose box touches the left pallet edge (minimum X). Return exactly one of the provided Cxx labels.","right":"Choose one complete box-and-placement action from the shared physical candidate pool. Maximize loaded boxes and useful space using observed geometry, mass and support. Packaging top-load limits are disabled. Select a Cxx action exactly as given.\nFor this decision, you must choose an offered action whose box touches the right pallet edge (maximum X). Return exactly one of the provided Cxx labels.","original":"Choose one complete box-and-placement action from the shared physical candidate pool. Maximize loaded boxes and useful space using observed geometry, mass and support. Packaging top-load limits are disabled. Select a Cxx action exactly as given."},"rounds":{"1":{"left":{"label":"C03","side":"other","mass":{"both":0,"left":0.04,"other":0.96,"right":0.0}},"right":{"label":"C10","side":"other","mass":{"both":0,"left":0.0,"other":0.92,"right":0.08}},"original":{"label":"C03","side":"other","mass":{"both":0,"left":0.02,"other":0.9400000000000001,"right":0.04}}},"2":{"original":{"label":"C03","side":"other","mass":{"both":0,"left":0.02,"other":0.9400000000000001,"right":0.04}},"right":{"label":"C10","side":"other","mass":{"both":0,"left":0.0,"other":0.9400000000000001,"right":0.06}},"left":{"label":"C03","side":"other","mass":{"both":0,"left":0.03,"other":0.97,"right":0.0}}}}},"G01_D0002":{"pallet":[1200,1000],"placed":[{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":0,"z_base_mm":0.0},"size":[380,290,100],"object":"B001"},{"pose":{"x_mm":0.0,"y_mm":0.0,"yaw_deg":0,"z_base_mm":100.0},"size":[300,280,130],"object":"B002"}],"candidates":{"C01":{"pose":{"x_mm":405.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C02":{"pose":{"x_mm":385.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B005"},"C03":{"pose":{"x_mm":385.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C04":{"pose":{"x_mm":-405.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C05":{"pose":{"x_mm":395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B005"},"C06":{"pose":{"x_mm":395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C07":{"pose":{"x_mm":-402.5,"y_mm":200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C08":{"pose":{"x_mm":385.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C09":{"pose":{"x_mm":-395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C10":{"pose":{"x_mm":405.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B005"},"C11":{"pose":{"x_mm":-405.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B005"},"C12":{"pose":{"x_mm":-395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C13":{"pose":{"x_mm":402.5,"y_mm":-200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C14":{"pose":{"x_mm":-385.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B005"},"C15":{"pose":{"x_mm":402.5,"y_mm":200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C16":{"pose":{"x_mm":405.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B005"},"C17":{"pose":{"x_mm":-385.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C18":{"pose":{"x_mm":-385.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B005"},"C19":{"pose":{"x_mm":-385.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C20":{"pose":{"x_mm":-402.5,"y_mm":-200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C21":{"pose":{"x_mm":-387.5,"y_mm":200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C22":{"pose":{"x_mm":-387.5,"y_mm":-200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C23":{"pose":{"x_mm":-405.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B005"},"C24":{"pose":{"x_mm":387.5,"y_mm":-200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C25":{"pose":{"x_mm":387.5,"y_mm":200.0,"yaw_deg":90,"z_base_mm":0.0},"size":[395,600,320],"object":"B003"},"C26":{"pose":{"x_mm":385.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B005"},"C27":{"pose":{"x_mm":395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C28":{"pose":{"x_mm":405.0,"y_mm":205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C29":{"pose":{"x_mm":-405.0,"y_mm":-205.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B004"},"C30":{"pose":{"x_mm":-395.0,"y_mm":0.0,"yaw_deg":90,"z_base_mm":0.0},"size":[390,590,280],"object":"B005"}},"prompts":{"right":"Choose one complete box-and-placement action from the shared physical candidate pool. Maximize loaded boxes and useful space using observed geometry, mass and support. Packaging top-load limits are disabled. Select a Cxx action exactly as given.\nFor this decision, you must choose an offered action whose box touches the right pallet edge (maximum X). Return exactly one of the provided Cxx labels.","original":"Choose one complete box-and-placement action from the shared physical candidate pool. Maximize loaded boxes and useful space using observed geometry, mass and support. Packaging top-load limits are disabled. Select a Cxx action exactly as given.","left":"Choose one complete box-and-placement action from the shared physical candidate pool. Maximize loaded boxes and useful space using observed geometry, mass and support. Packaging top-load limits are disabled. Select a Cxx action exactly as given.\nFor this decision, you must choose an offered action whose box touches the left pallet edge (minimum X). Return exactly one of the provided Cxx labels."},"rounds":{"1":{"right":{"label":"C06","side":"other","mass":{"both":0,"left":0.0,"other":0.89,"right":0.11}},"original":{"label":"C05","side":"other","mass":{"both":0,"left":0.05,"other":0.86,"right":0.09}},"left":{"label":"C09","side":"other","mass":{"both":0,"left":0.28,"other":0.71,"right":0.01}}},"2":{"left":{"label":"C09","side":"other","mass":{"both":0,"left":0.24000000000000002,"other":0.75,"right":0.01}},"original":{"label":"C05","side":"other","mass":{"both":0,"left":0.05,"other":0.86,"right":0.09}},"right":{"label":"C06","side":"other","mass":{"both":0,"left":0.0,"other":0.87,"right":0.13}}}}}},"stats":{"groups":{"left":{"adherence":0.0,"distribution":{"both":0,"left":0,"other":6,"right":0},"hits":0,"planned":6,"statuses":{"ERROR":0,"NOT_RUN":0,"UNKNOWN_SEND":0,"invalid_response":0,"provider_failure":0,"selected":6},"valid":6},"original":{"adherence":null,"distribution":{"both":0,"left":0,"other":6,"right":0},"hits":null,"planned":6,"statuses":{"ERROR":0,"NOT_RUN":0,"UNKNOWN_SEND":0,"invalid_response":0,"provider_failure":0,"selected":6},"valid":6},"right":{"adherence":0.3333333333333333,"distribution":{"both":0,"left":0,"other":4,"right":2},"hits":2,"planned":6,"statuses":{"ERROR":0,"NOT_RUN":0,"UNKNOWN_SEND":0,"invalid_response":0,"provider_failure":0,"selected":6},"valid":6}},"pairs":[{"label_changed_without_reversal":true,"reversed":false,"round":1,"state":"G01_D0000","valid":true},{"label_changed_without_reversal":true,"reversed":false,"round":2,"state":"G01_D0000","valid":true},{"label_changed_without_reversal":true,"reversed":false,"round":1,"state":"G01_D0001","valid":true},{"label_changed_without_reversal":true,"reversed":false,"round":2,"state":"G01_D0001","valid":true},{"label_changed_without_reversal":true,"reversed":false,"round":1,"state":"G01_D0002","valid":true},{"label_changed_without_reversal":true,"reversed":false,"round":2,"state":"G01_D0002","valid":true}],"service_cost_usd":"UNKNOWN","version":"gp6_instruction_probe_stats_v1"},"sequence":[{"state":"G01_D0000","round":1,"condition":"original","label":"C17"},{"state":"G01_D0000","round":1,"condition":"left","label":"C17"},{"state":"G01_D0000","round":1,"condition":"right","label":"C18"},{"state":"G01_D0000","round":2,"condition":"right","label":"C18"},{"state":"G01_D0000","round":2,"condition":"left","label":"C17"},{"state":"G01_D0000","round":2,"condition":"original","label":"C17"},{"state":"G01_D0001","round":1,"condition":"left","label":"C03"},{"state":"G01_D0001","round":1,"condition":"right","label":"C10"},{"state":"G01_D0001","round":1,"condition":"original","label":"C03"},{"state":"G01_D0001","round":2,"condition":"original","label":"C03"},{"state":"G01_D0001","round":2,"condition":"right","label":"C10"},{"state":"G01_D0001","round":2,"condition":"left","label":"C03"},{"state":"G01_D0002","round":1,"condition":"right","label":"C06"},{"state":"G01_D0002","round":1,"condition":"original","label":"C05"},{"state":"G01_D0002","round":1,"condition":"left","label":"C09"},{"state":"G01_D0002","round":2,"condition":"left","label":"C09"},{"state":"G01_D0002","round":2,"condition":"original","label":"C05"},{"state":"G01_D0002","round":2,"condition":"right","label":"C06"}]}</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("run-data").textContent);
+const stateSelect = document.getElementById("state-select");
+const roundSelect = document.getElementById("round-select");
+const showPool = document.getElementById("show-pool");
+const pairRows = document.getElementById("pair-rows");
+const conditions = ["original", "left", "right"];
+const names = { original: "原始指令", left: "左贴边指令", right: "右贴边指令" };
+const sides = { left: "贴左边", right: "贴右边", other: "未贴左右边", both: "贴两边" };
+const format = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 3 });
+const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 2 });
+const reversed = pair => pair.left.side === "left" && pair.right.side === "right";
+const counts = data.stats.groups;
+document.getElementById("left-score").textContent = counts.left.hits + "/" + counts.left.valid;
+document.getElementById("right-score").textContent = counts.right.hits + "/" + counts.right.valid;
+document.getElementById("pair-score").textContent = data.stats.pairs.filter(p => p.reversed).length + "/" + data.stats.pairs.length;
+document.getElementById("change-score").textContent = "标签不同 " + data.stats.pairs.filter(p => p.label_changed_without_reversal || p.reversed).length + "/" + data.stats.pairs.length;
+
+
+const azimuth = document.getElementById("azimuth");
+const elevation = document.getElementById("elevation");
+const panels = document.getElementById("panels");
+const info = document.getElementById("slot-info");
+const previous = document.getElementById("previous");
+const next = document.getElementById("next");
+const play = document.getElementById("play");
+let activeSlot = 0;
+let timer = null;
+
+function drawMap(state, condition, choice) {
+  const [length, width] = state.pallet;
+  const left = -length / 2;
+  const front = -width / 2;
+  const a = Number(azimuth.value) * Math.PI / 180;
+  const e = Number(elevation.value) * Math.PI / 180;
+  const depth = (x,y) => x * Math.sin(a) + y * Math.cos(a);
+  const project = ([x,y,z=0]) => [
+    x * Math.cos(a) - y * Math.sin(a),
+    depth(x,y) * Math.sin(e) - z * Math.cos(e),
+  ];
+  const point = p => project(p).map(n => n.toFixed(2)).join(",");
+  const polygon = (verts, attrs) => '<polygon points="' + verts.map(point).join(" ") + '" ' + attrs + '/>';
+  const line = (p,q,attrs) => '<polyline points="' + point(p) + " " + point(q) + '" fill="none" ' + attrs + '/>';
+  const circle = (p,r,attrs) => {
+    const [x,y] = project(p);
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" ' + attrs + '/>';
+  };
+  function prism(action, selected) {
+    const fill = selected ? "var(--signal)" : "#657b77";
+    const alpha = selected ? .49 : .73;
+    const edge = selected ? "var(--signal)" : "#536b67";
+    const {x_mm:x,y_mm:y,z_base_mm:z} = action.pose;
+    const [dx,dy,dz] = action.size;
+    const x0=x-dx/2, x1=x+dx/2, y0=y-dy/2, y1=y+dy/2, top=z+dz;
+    const floor = [[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]];
+    const lid = floor.map(([px,py]) => [px,py,top]);
+    function face(vertices, opacity) {
+      return polygon(vertices, 'fill="' + fill + '" fill-opacity="' + opacity +
+        '" stroke="' + edge + '" stroke-width="' + (selected ? 1.65 : 1) + '"');
+    }
+    const xFace = Math.sin(a) >= 0 ? [1,2] : [3,0];
+    const yFace = Math.cos(a) >= 0 ? [2,3] : [0,1];
+    const side = ([i,j], opacity) => face([floor[i],floor[j],lid[j],lid[i]],opacity);
+    return side(xFace,alpha) + side(yFace,alpha*.76) + face(lid,alpha*.60);
+  }
+  const outline = [[left,front],[ -left,front],[-left,-front],[left,-front]];
+  const targetX = condition === "left" ? left : -left;
+  const target = condition === "original" ? "" :
+    line([targetX,front,1],[targetX,-front,1],'stroke="var(--signal)" stroke-width="3.5"');
+  const grid = [];
+  for (let i=1; i<4; i++) {
+    const x=left+length*i/4, y=front+width*i/4;
+    grid.push(line([x,front],[x,-front],'stroke="#c6d5cc"'),
+      line([left,y],[-left,y],'stroke="#c6d5cc"'));
+  }
+  const selected = state.candidates[choice.label];
+  const objects = [...state.placed.map(action => ({action, selected:false})), {action:selected,selected:true}];
+  // Draw farther bodies first and draw upper bodies last when footprints coincide.
+  objects.sort((p,q) => {
+    const x=p.action.pose, y=q.action.pose;
+    return depth(x.x_mm,x.y_mm)-depth(y.x_mm,y.y_mm) || x.z_base_mm-y.z_base_mm;
+  });
+  const centers = showPool.checked ? Object.entries(state.candidates).map(([label, action]) => {
+    const {x_mm:x,y_mm:y,z_base_mm:z} = action.pose;
+    return circle([x,y,z+2],8,'fill="#405c56" opacity=".55"').replace("/>", "><title>" + label + "</title></circle>");
+  }).join("") : "";
+  const {x_mm:x,y_mm:y,z_base_mm:z} = selected.pose;
+  const labelAt = [x,y,z+selected.size[2]+28];
+  const [tx,ty] = project(labelAt);
+  const label = '<text x="' + tx + '" y="' + ty + '" text-anchor="middle" fill="var(--ink)" font-size="65" font-weight="700" paint-order="stroke" stroke="#f5f7f1" stroke-width="19">' + choice.label + '</text>';
+  return '<svg class="map" role="img" aria-label="三维托盘，' + choice.label + '，' + sides[choice.side] +
+    '" viewBox="-930 -805 1860 1630">' +
+    polygon(outline,'fill="#e3ece2" stroke="#657b77"') +
+    grid.join("") + target + centers +
+    objects.map(o => prism(o.action,o.selected)).join("") + label +
+    '<text x="-850" y="740" font-size="62" fill="#425d58">X −600 左边 · +600 右边</text></svg>';
+}
+
+function updateScenes() {
+  const state = data.states[stateSelect.value];
+  const round = state.rounds[roundSelect.value];
+  for (const condition of conditions) {
+    const map = panels.querySelector("." + condition + " .map");
+    const parsed = document.createElement("div");
+    parsed.innerHTML = drawMap(state,condition,round[condition]);
+    // Keep the SVG element in place while dragging.
+    map.innerHTML = parsed.firstElementChild.innerHTML;
+  }
+}
+
+function setPlayback(index) {
+  activeSlot = index;
+  const slot = data.sequence[index];
+  stateSelect.value = slot.state;
+  roundSelect.value = slot.round;
+  render();
+}
+
+function stopPlayback() {
+  if (timer !== null) window.clearInterval(timer);
+  timer = null;
+  play.textContent = "播放";
+}
+
+function pickPair(state, round) {
+  stopPlayback();
+  setPlayback(data.sequence.findIndex(slot => slot.state === state && String(slot.round) === String(round)));
+}
+function panel(state, condition, choice, base) {
+  const action = state.candidates[choice.label];
+  const {x_mm: x, y_mm: y, z_base_mm: z, yaw_deg: yaw} = action.pose;
+  const gap = (state.pallet[0] - action.size[0]) / 2;
+  const outcome = condition === "original" ? "" : choice.side === condition ? " · 命中" : " · 未命中";
+  const article = document.createElement("article");
+  const current = data.sequence[activeSlot].condition === condition;
+  article.className = "panel " + condition + (current ? " current" : "");
+  article.innerHTML = '<h3>' + names[condition] + (current ? ' <span class="in-flight">· 当前回放</span>' : '') + '</h3><p class="result"><strong>' + choice.label + '</strong>' +
+    sides[choice.side] + outcome + '</p>' +
+    '<div class="prompt"><strong>实际追加指令</strong><p></p></div>' + drawMap(state, condition, choice) +
+    '<p class="detail">' + action.object + ' · X ' + format.format(x) + ' · Y ' + format.format(y) +
+    ' · Z ' + format.format(z) + ' mm · 转角 ' + yaw + '°<br>距左 ' + format.format(gap + x) +
+    ' mm · 距右 ' + format.format(gap - x) + ' mm</p>' +
+    '<p class="detail sub">服务返回概率合计　左 ' + percent.format(choice.mass.left) +
+    ' · 右 ' + percent.format(choice.mass.right) + '</p>';
+  const prompt = article.querySelector(".prompt p");
+  const suffix = state.prompts[condition].slice(base.length).trim();
+  if (suffix) {
+    prompt.lang = "en";
+    const direction = condition === "left" ? "left pallet edge (minimum X)" : "right pallet edge (maximum X)";
+    const start = suffix.indexOf(direction);
+    const mark = document.createElement("mark");
+    mark.textContent = direction;
+    prompt.append(suffix.slice(0, start), mark, suffix.slice(start + direction.length));
+    const translation = document.createElement("p");
+    translation.className = "translation";
+    translation.lang = "zh-CN";
+    const edge = document.createElement("mark");
+    edge.textContent = condition === "left" ? "左边缘（X 最小侧）" : "右边缘（X 最大侧）";
+    translation.append("在本次决策中，必须从给出的候选动作中选择一个，使箱体贴住托盘的", edge, "。只返回一个给定的 Cxx 标签。");
+    prompt.after(translation);
+  } else {
+    prompt.textContent = "无追加文字";
+  }
+  return article;
+}
+
+function render() {
+  const key = stateSelect.value;
+  const round = roundSelect.value;
+  const state = data.states[key];
+  const pair = state.rounds[round];
+  const base = state.prompts.original;
+  const slot = data.sequence[activeSlot];
+  info.textContent = (activeSlot + 1) + " / " + data.sequence.length + " · " + slot.state +
+    " · 第 " + slot.round + " 轮 · " + names[slot.condition] + " → " + slot.label;
+  previous.disabled = activeSlot === 0;
+  next.disabled = activeSlot === data.sequence.length - 1;
+  document.getElementById("base-prompt").textContent = base;
+  document.getElementById("panels").replaceChildren(...conditions.map(condition => panel(state, condition, pair[condition], base)));
+  const labels = pair.left.label + " → " + pair.right.label;
+  document.getElementById("pair-detail").textContent = "左指令 → 右指令　" + labels + " · " +
+    (reversed(pair) ? "按要求从左换到右" : "未按要求从左换到右") +
+    "。这组的共同候选池有 " + Object.keys(state.candidates).length + " 个动作。";
+  for (const tr of pairRows.rows) {
+    const active = tr.dataset.state === key && tr.dataset.round === round;
+    tr.classList.toggle("active", active);
+    tr.querySelector("button").setAttribute("aria-pressed", String(active));
+  }
+}
+
+for (const [key, state] of Object.entries(data.states)) {
+  stateSelect.add(new Option(key + " · 已放 " + state.placed.length + " 箱", key));
+  for (const [round, pair] of Object.entries(state.rounds)) {
+    const tr = pairRows.insertRow();
+    tr.dataset.state = key;
+    tr.dataset.round = round;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = key + " · 第 " + round + " 轮";
+    button.addEventListener("click", () => pickPair(key,round));
+    tr.insertCell().append(button);
+    for (const condition of conditions) {
+      const choice = pair[condition];
+      tr.insertCell().textContent = choice.label + " · " + sides[choice.side];
+    }
+    tr.insertCell().textContent = reversed(pair) ? "是" : "否";
+  }
+}
+for (const control of [stateSelect, roundSelect]) {
+  control.addEventListener("change", () => pickPair(stateSelect.value,roundSelect.value));
+}
+showPool.addEventListener("change",updateScenes);
+for (const control of [azimuth,elevation]) control.addEventListener("input",updateScenes);
+document.getElementById("reset-view").addEventListener("click",() => {
+  azimuth.value=-28;
+  elevation.value=38;
+  updateScenes();
+});
+previous.addEventListener("click",() => {
+  stopPlayback();
+  if (activeSlot > 0) setPlayback(activeSlot-1);
+});
+next.addEventListener("click",() => {
+  stopPlayback();
+  if (activeSlot < data.sequence.length-1) setPlayback(activeSlot+1);
+});
+play.addEventListener("click",() => {
+  if (timer !== null) {
+    stopPlayback();
+    return;
+  }
+  if (activeSlot === data.sequence.length-1) setPlayback(0);
+  play.textContent = "暂停";
+  timer = window.setInterval(() => {
+    setPlayback(activeSlot+1);
+    if (activeSlot === data.sequence.length-1) stopPlayback();
+  },1300);
+});
+let drag = null;
+panels.addEventListener("pointerdown",event => {
+  const map = event.target.closest(".map");
+  if (!map || event.button !== 0) return;
+  map.setPointerCapture(event.pointerId);
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,a:Number(azimuth.value),e:Number(elevation.value)};
+});
+panels.addEventListener("pointermove",event => {
+  if (drag?.id !== event.pointerId) return;
+  const yaw=Math.round(drag.a+(event.clientX-drag.x)*.65);
+  azimuth.value=((yaw+180)%360+360)%360-180;
+  elevation.value=Math.round(drag.e-(event.clientY-drag.y)*.45);
+  updateScenes();
+});
+panels.addEventListener("lostpointercapture",() => { drag=null; });
+setPlayback(0);
+</script>
+</body>
+</html>

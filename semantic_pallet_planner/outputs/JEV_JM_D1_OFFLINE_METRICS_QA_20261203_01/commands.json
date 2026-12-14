@@ -1,0 +1,97 @@
+{
+  "version": "jev_jm_d1_metric_independent_commands_v1",
+  "interpreter": "existing NBU Python 3.12.16",
+  "cwd": "NBU_Papper isolated worktree root",
+  "runs": [
+    {
+      "command": "git rev-parse --show-toplevel HEAD @{u}; git status --short --branch",
+      "exit": 0,
+      "shared_entry_head": "368fec3c48d89b18d761e69150de67a69cc7a7b0"
+    },
+    {
+      "command": "git ls-remote --heads origin",
+      "exit": 0,
+      "review_target": "2381b98f846509ce5760b409768f85bb9ac89b08"
+    },
+    {
+      "command": "git cat-file -t 2381b98f846509ce5760b409768f85bb9ac89b08",
+      "exit": 128,
+      "result": "本机暂缺开发提交对象"
+    },
+    {
+      "command": "git fetch --no-tags origin refs/heads/dev/jev-select",
+      "exit": 0,
+      "target": "2381b98f846509ce5760b409768f85bb9ac89b08"
+    },
+    {
+      "command": "git worktree add -b qa/jm-d1-offline-metrics-20261203 --track <独立临时检出> origin/dev/jev-select",
+      "exit": 0,
+      "head": "2381b98f846509ce5760b409768f85bb9ac89b08"
+    },
+    {
+      "command": "git diff --check 368fec3c4..2381b98f",
+      "exit": 0
+    },
+    {
+      "command": "git diff --exit-code 5cb101dd5..2381b98f -- semantic_pallet_planner/src/semantic_pallet_planner/jev_select",
+      "exit": 0
+    },
+    {
+      "command": "python -m pytest --version",
+      "exit": 1,
+      "result": "NOT_RUN_MISSING_DEPENDENCY",
+      "evidence": "pytest_availability.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py archive",
+      "exit": 0,
+      "evidence": "archive.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py projection",
+      "exit": 0,
+      "evidence": "projection.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py before_start",
+      "exit": 0,
+      "evidence": "before_start.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py b_monitored",
+      "exit": 0,
+      "evidence": "b_monitored.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py b_committed",
+      "exit": 0,
+      "evidence": "b_committed.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py unstable",
+      "exit": 0,
+      "evidence": "unstable.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py invalid_reply",
+      "exit": 0,
+      "evidence": "invalid_reply.log",
+      "result": "DEFECT_REPRODUCED_FAILED_REQUESTS_ZERO"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py provider_failure",
+      "exit": 0,
+      "evidence": "provider_failure.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_D1_OFFLINE_METRICS_QA_20261203_01/recheck.py unknown_send",
+      "exit": 0,
+      "evidence": "unknown_send.log",
+      "result": "DEFECT_REPRODUCED_UNMEASURED_LATENCY_ZERO"
+    }
+  ],
+  "notes": [
+    "行为探针在带守卫的临时根；成功观测反例的进程退出码为 0。",
+    "before_start 和 b_monitored 加入 COMMITTED 对照后复跑并保存最终输出。"
+  ]
+}

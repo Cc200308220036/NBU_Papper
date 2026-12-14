@@ -1,0 +1,56 @@
+{
+  "version": "jm_pair_driver_fix_handoff_v1",
+  "date": "2026-12-02",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "baseline_head": "6186862c08f201e64469da86c5195301e846f6ef",
+  "reviewed_development_commit": "1992bdfd9094801e7daafb5f8ad29333a2d10d05",
+  "qa_handoff": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_QA_20261202_01/handoff.json",
+  "report": "docs/03_阶段产出分析/Jev/Jev_JM配对驱动四项构造整改与恢复验收_20261202_02.md",
+  "rectification_results": "rectification_results.json",
+  "manifest": "delivery_manifest.json",
+  "source_identity": "source_identity.json",
+  "protocol": "jev_jm_pair_constructed_execution_v2",
+  "new_protocols": [
+    "send_stage_v1",
+    "invocation_v1",
+    "cancellation_v1"
+  ],
+  "tests": {
+    "new_directed": 20,
+    "driver_regression": 49,
+    "legacy_guards": 9,
+    "total_distinct_pytest": 78
+  },
+  "evidence": [
+    "process.log",
+    "process_choice.log",
+    "cases.log",
+    "integrity.log",
+    "qa_tests_iter01.log",
+    "driver_regression.log",
+    "legacy_guards.log"
+  ],
+  "development_status": "FOUR_ITEMS_VERIFIED",
+  "independent_qa": "PENDING",
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "not_run": [
+    "凭证、模型、真实许可、生产、真实订单及分叉",
+    "实际监测、LP、历史前缀重放、原候选池重建",
+    "正式指标、GP6、研究收益",
+    "全量历史与旧业务回归",
+    "commit、push（本会话未授权）"
+  ],
+  "limitations": [
+    "发送见证与 requests 分步写入若中断，按不一致拒绝，不隐式续发。",
+    "head 仅允许落后完整有效尾记录一条；更多落后、缺失、断链及错身份拒绝。",
+    "可证调用凭据仅在替身返回或抛出 Exception 后落盘；缺失凭据时实际次数 UNKNOWN。",
+    "安全点取消在上次进程已停止且 batch 锁可取得时通过 cancellation_reason 保存，不能打断正在运行的物理/发送操作。",
+    "构造批次根含绝对存储身份，复制目录后不得改签原 schedule；复验须新建根与身份。"
+  ],
+  "stop": true
+}

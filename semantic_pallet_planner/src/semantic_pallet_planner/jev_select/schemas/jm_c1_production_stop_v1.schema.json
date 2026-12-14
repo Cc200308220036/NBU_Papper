@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_c1_production_stop_v1"
+    },
+    "scope": {
+      "const": "C1_FIRST_PAIR_ZERO_CALL_VALIDATION"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schedule_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slot": {
+      "enum": [
+        "A_R1",
+        "B_R1",
+        "B_R2",
+        "A_R2"
+      ]
+    },
+    "status": {
+      "enum": [
+        "CANCELLED",
+        "STOP_TECHNICAL"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "enum": [
+              "A_R1",
+              "B_R1",
+              "B_R2",
+              "A_R2"
+            ]
+          },
+          "journal_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "request_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "started": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slot",
+          "journal_digest",
+          "request_digest",
+          "started"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "record_digest",
+    "schedule_digest",
+    "slot",
+    "status",
+    "reason",
+    "points"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

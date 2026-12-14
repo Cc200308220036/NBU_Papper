@@ -1,0 +1,20 @@
+..........F
+=================================== FAILURES ===================================
+_______ test_request_stage_recovery_and_unknown_send_stop[CONTEXT_SAVED] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-cyw/pytest-7/test_request_stage_recovery_an0')
+phase = 'CONTEXT_SAVED'
+
+    @pytest.mark.parametrize('phase',['CONTEXT_SAVED','RESERVATION_SAVED','INTENT','SENDING','RESPONSE_SAVED','SELECTION_SAVED'])
+    def test_request_stage_recovery_and_unknown_send_stop(tmp_path,phase):
+        runtime=Runtime(mode='ONE_CHOICE');s=prepare(tmp_path,runtime);transport=Transport();hit=[]
+        def ledger(stage,row):
+            if stage==phase and not hit:hit.append(stage);raise Crash()
+>       with pytest.raises(Crash):run(s,runtime,transport,ledger_hook=ledger)
+E       Failed: DID NOT RAISE <class 'test_pair_driver.Crash'>
+
+semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py:202: Failed
+=========================== short test summary info ============================
+FAILED semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py::test_request_stage_recovery_and_unknown_send_stop[CONTEXT_SAVED]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 10 passed in 152.68s (0:02:32)

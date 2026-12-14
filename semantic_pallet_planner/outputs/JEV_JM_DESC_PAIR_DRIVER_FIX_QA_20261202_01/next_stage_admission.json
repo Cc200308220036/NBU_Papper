@@ -1,0 +1,46 @@
+{
+  "version": "jm_pair_driver_fix_independent_admission_v1",
+  "date": "2026-12-02",
+  "reviewed_head": "ede137ea70986fe8417c1eb76240ffab9afc0780",
+  "target": "D1 §6、§7 第 5 项配对指标适配",
+  "status": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "real_calls_authorized": 0,
+  "prerequisites": [
+    {
+      "condition": "有效保存尾恢复、请求身份双向查验及实际替身分账",
+      "status": "PASS",
+      "evidence": [
+        "DRV-QA-01",
+        "DRV-QA-02",
+        "DRV-QA-04"
+      ]
+    },
+    {
+      "condition": "取消状态可审计且恢复零派发",
+      "status": "PARTIAL",
+      "evidence": "cancellation.log",
+      "impact": "原取消槽可被重新派发为有效完成"
+    },
+    {
+      "condition": "正式生产前协议、服务、求解与许可身份",
+      "status": "NOT_RUN",
+      "evidence": "D1 §7–8",
+      "impact": "需单独审查、验证与授权"
+    }
+  ],
+  "allowed": [
+    "仅 DRV-QA-03 最小构造整改及验证"
+  ],
+  "out_of_scope": [
+    "凭证、模型、真实许可、生产启动、真实订单和分叉",
+    "真实监测、LP、原池重建和历史前缀重放",
+    "正式指标、研究结果和 GP6"
+  ],
+  "release_conditions": [
+    "DRV-QA-03 独立关闭"
+  ],
+  "old_PLAN-01": "BLOCKED",
+  "GP6": "PAUSED",
+  "stop": true
+}

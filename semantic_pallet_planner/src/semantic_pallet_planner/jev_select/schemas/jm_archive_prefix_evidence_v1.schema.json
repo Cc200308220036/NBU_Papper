@@ -1,0 +1,456 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_archive_prefix_evidence_v1"
+    },
+    "classification": {
+      "const": "NON_EXECUTABLE"
+    },
+    "purpose": {
+      "const": "SAVED_PREFIX_EVIDENCE_ONLY"
+    },
+    "execution_admission": {
+      "const": "NOT_READY"
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "point_id": {
+          "const": "P01_ffcfcc6e4af4"
+        },
+        "decision_id": {
+          "const": "JM1_C1_NEW_00100027_controlled_base_3632016712acb138_D0001"
+        },
+        "stage": {
+          "const": 10
+        }
+      },
+      "required": [
+        "point_id",
+        "decision_id",
+        "stage"
+      ],
+      "additionalProperties": false
+    },
+    "historical_identity": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "python": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependencies": {
+          "type": "object",
+          "properties": {
+            "jsonschema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "numpy": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scipy": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "jsonschema",
+            "numpy",
+            "scipy"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "source",
+        "python",
+        "dependencies"
+      ],
+      "additionalProperties": false
+    },
+    "historical_dependencies": {
+      "const": "SAVED_DECLARATION_ONLY"
+    },
+    "current_validator_identity": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "const": "ARCHIVE_VALIDATOR_ONLY"
+        },
+        "source_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "environment": {
+          "type": "object",
+          "properties": {
+            "python": {
+              "type": "string",
+              "minLength": 1
+            },
+            "platform": {
+              "type": "string",
+              "minLength": 1
+            },
+            "executable_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "jsonschema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "python",
+            "platform",
+            "executable_sha256",
+            "jsonschema"
+          ],
+          "additionalProperties": false
+        },
+        "config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "role",
+        "source_files",
+        "source_digest",
+        "environment",
+        "config_digest"
+      ],
+      "additionalProperties": false
+    },
+    "validation_result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 50,
+      "maxItems": 50
+    },
+    "fixed_pair": {
+      "type": "object",
+      "properties": {
+        "A": {
+          "type": "object",
+          "properties": {
+            "candidate_id": {
+              "const": "E2_00986aa3a14df465"
+            },
+            "historical_alias": {
+              "const": "C37"
+            },
+            "candidate_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pick_item_id": {
+              "const": "item_02"
+            },
+            "pose_mm": {
+              "type": "object",
+              "properties": {
+                "x_mm": {
+                  "const": "-300"
+                },
+                "y_mm": {
+                  "const": "87.5"
+                },
+                "z_base_mm": {
+                  "const": "0"
+                },
+                "yaw_deg": {
+                  "const": "0"
+                }
+              },
+              "required": [
+                "x_mm",
+                "y_mm",
+                "z_base_mm",
+                "yaw_deg"
+              ],
+              "additionalProperties": false
+            },
+            "oriented_size_mm": {
+              "const": [
+                "600",
+                "395",
+                "320"
+              ]
+            }
+          },
+          "required": [
+            "candidate_id",
+            "historical_alias",
+            "candidate_digest",
+            "pick_item_id",
+            "pose_mm",
+            "oriented_size_mm"
+          ],
+          "additionalProperties": false
+        },
+        "B": {
+          "type": "object",
+          "properties": {
+            "candidate_id": {
+              "const": "E2_2aeba209df8e7121"
+            },
+            "historical_alias": {
+              "const": "C46"
+            },
+            "candidate_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pick_item_id": {
+              "const": "item_02"
+            },
+            "pose_mm": {
+              "type": "object",
+              "properties": {
+                "x_mm": {
+                  "const": "80"
+                },
+                "y_mm": {
+                  "const": "-12.5"
+                },
+                "z_base_mm": {
+                  "const": "0"
+                },
+                "yaw_deg": {
+                  "const": "0"
+                }
+              },
+              "required": [
+                "x_mm",
+                "y_mm",
+                "z_base_mm",
+                "yaw_deg"
+              ],
+              "additionalProperties": false
+            },
+            "oriented_size_mm": {
+              "const": [
+                "600",
+                "395",
+                "320"
+              ]
+            }
+          },
+          "required": [
+            "candidate_id",
+            "historical_alias",
+            "candidate_digest",
+            "pick_item_id",
+            "pose_mm",
+            "oriented_size_mm"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "A",
+        "B"
+      ],
+      "additionalProperties": false
+    },
+    "observed_prefix": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "const": 4
+        },
+        "arrived_ids": {
+          "const": [
+            "item_01",
+            "item_02",
+            "item_03",
+            "item_04"
+          ]
+        },
+        "pending_ids": {
+          "const": [
+            "item_01",
+            "item_02",
+            "item_04"
+          ]
+        },
+        "placed_ids": {
+          "const": [
+            "item_03"
+          ]
+        },
+        "pool_count": {
+          "const": 48
+        },
+        "mapping_count": {
+          "const": 48
+        }
+      },
+      "required": [
+        "cursor",
+        "arrived_ids",
+        "pending_ids",
+        "placed_ids",
+        "pool_count",
+        "mapping_count"
+      ],
+      "additionalProperties": false
+    },
+    "saved_bindings": {
+      "type": "object",
+      "properties": {
+        "activation": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "execution": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "raw_task": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "runtime_task": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "config": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target_record": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "state": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "observation": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bundle": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "context": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "public_projection": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "inherited_monitor_result": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pair": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "activation",
+        "execution",
+        "raw_task",
+        "runtime_task",
+        "config",
+        "target_record",
+        "state",
+        "observation",
+        "bundle",
+        "context",
+        "public_projection",
+        "inherited_monitor_result",
+        "pair"
+      ],
+      "additionalProperties": false
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "version",
+    "classification",
+    "purpose",
+    "execution_admission",
+    "target",
+    "historical_identity",
+    "historical_dependencies",
+    "current_validator_identity",
+    "validation_result_digest",
+    "evidence",
+    "fixed_pair",
+    "observed_prefix",
+    "saved_bindings",
+    "record_digest"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

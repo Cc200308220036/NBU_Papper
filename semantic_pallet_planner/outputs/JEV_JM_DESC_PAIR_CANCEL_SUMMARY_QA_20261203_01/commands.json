@@ -1,0 +1,101 @@
+{
+  "version": "jm_pair_cancel_saved_prefix_qa_commands_v1",
+  "cwd": "NBU_Papper",
+  "interpreter": "existing NBU Python 3.12.16",
+  "runs": [
+    {
+      "command": "git rev-parse --show-toplevel HEAD @{u}; git status --short --branch",
+      "exit": 0,
+      "head": "51190c0df697cd2bef2fabeaeed135baf471fa0e"
+    },
+    {
+      "command": "git ls-remote origin refs/heads/dev/jev-select",
+      "exit": 0,
+      "head": "5cb101dd5028102a0b12100234449d7177968ce6"
+    },
+    {
+      "command": "git pull --ff-only",
+      "exit": 0,
+      "result": "FAST_FORWARD",
+      "before": "51190c0df697cd2bef2fabeaeed135baf471fa0e",
+      "after": "5cb101dd5028102a0b12100234449d7177968ce6"
+    },
+    {
+      "command": "git rev-parse HEAD HEAD^ @{u}",
+      "exit": 0,
+      "result": [
+        "5cb101dd5028102a0b12100234449d7177968ce6",
+        "51190c0df697cd2bef2fabeaeed135baf471fa0e",
+        "5cb101dd5028102a0b12100234449d7177968ce6"
+      ]
+    },
+    {
+      "command": "git diff --check 51190c0df..HEAD",
+      "exit": 2,
+      "result": "开发 before.log 的 6 处 pytest 原始行尾空格"
+    },
+    {
+      "command": "git diff --check 51190c0df..HEAD -- '*.py' '*.md'",
+      "exit": 0
+    },
+    {
+      "command": "python -m pytest --version",
+      "exit": 1,
+      "result": "NOT_RUN_MISSING_DEPENDENCY",
+      "evidence": "pytest_availability.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_SUMMARY_QA_20261203_01/recheck.py evidence",
+      "exit": 0,
+      "evidence": "evidence.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_SUMMARY_QA_20261203_01/recheck.py conflicts",
+      "exit": 0,
+      "evidence": "conflicts.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_QA_20261203_01/recheck.py mutations",
+      "exit": 0,
+      "evidence": "mutations.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_SUMMARY_FIX_20261203_01/recheck_process.py",
+      "exit": 0,
+      "evidence": "process.log",
+      "child_exits": [
+        [
+          23,
+          0,
+          0
+        ],
+        [
+          23,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py process",
+      "exit": 0,
+      "evidence": "journal.log",
+      "child_exits": [
+        [
+          23,
+          0
+        ],
+        [
+          23,
+          0
+        ]
+      ]
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py ledger",
+      "exit": 0,
+      "evidence": "ledger.log"
+    }
+  ],
+  "preflight": "本地守卫与替身，构造运行及子进程仅用临时根。只读 Git blob 与已归档引用。"
+}

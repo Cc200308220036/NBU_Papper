@@ -1,0 +1,113 @@
+{
+  "version": "jm_c1_expansion_wiring_admission_v1",
+  "status": "READY",
+  "next_unit": "两个冻结状态的版本化正式发送入口与零调用发送前验证",
+  "scope": {
+    "states": [
+      "baseline_3/D0004",
+      "baseline_6/D0004"
+    ],
+    "state_ids": [
+      "C1_EXP_B3_D0004",
+      "C1_EXP_B6_D0004"
+    ],
+    "original_order": "00100150",
+    "independent_unseen_sources": 0,
+    "slots": 8,
+    "comparisons": 4,
+    "original_pool_per_state": 48,
+    "inherited_stable_per_state": 4,
+    "cursor": 7,
+    "fixed_first_step_sends": 0,
+    "proposed_caps": {
+      "per_slot": 13,
+      "per_state": 52,
+      "total": 104
+    }
+  },
+  "prerequisites": [
+    {
+      "id": "C1-WIRE-01",
+      "status": "PASS",
+      "scope": "两个原始保存点的继承前缀、游标、原池及固定首步零发送",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/independent_tests_initial.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/development_readback_initial.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-02",
+      "status": "PASS",
+      "scope": "显式替身、错根和跨状态、槽或版本拒绝",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/independent_tests_initial.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-03",
+      "status": "PASS",
+      "scope": "每状态四槽两对、构造指标、状态方向和第14次拒绝",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/independent_tests_initial.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/development_readback_initial.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-04",
+      "status": "PASS",
+      "scope": "单候选、取消、跨进程持久化及 SENDING 技术停单的限定验证",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/independent_tests_initial.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/independent_tests_post.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-QA-01",
+      "status": "CLOSED",
+      "scope": "两个写入口缺锁或被独立进程占锁均拒绝且文件树不变，释放后可正常取消",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/missing_lock_before.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/writer_lock_after.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/development_readback_fix.json"
+      ]
+    },
+    {
+      "id": "C1-WIRE-05",
+      "status": "PASS",
+      "scope": "原冻结六文件、旧 v1 字节保护与原作业根只读指标回归",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/development_readback_fix.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_WIRING_QA_20261206_01/old_root_independent.json"
+      ]
+    }
+  ],
+  "allowed_now": [
+    "开发新版本正式发送门和严格状态、槽、上限及作业根绑定",
+    "零调用测试正式入口、恢复、取消和八槽四组比较账目",
+    "保持 v1 单独版本与冻结材料"
+  ],
+  "excluded_now": [
+    "正式发送、正式运行、真实凭证读取或正式许可签发",
+    "新状态采集、历史前缀重放、扩围后研究结论",
+    "GP6 和 PLAN-01"
+  ],
+  "live_release_requires": [
+    "新版本正式入口和零调用发送前验证经独立 QA。",
+    "各状态新作业根绑定源码、解释器、依赖、服务协议、冻结输入和开始前账本。",
+    "用户对这两个状态分别授权，批准材料、同根预检、四槽许可与启动绑定经独立验收。"
+  ],
+  "engineering_status": "PASS_ZERO_CALL_WIRING_LOCK_FIX",
+  "evidence_readiness": "READY_FOR_VERSIONED_FORMAL_SENDER_ENGINEERING_AND_ZERO_CALL_PREFLIGHT",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "future_live_execution": "NOT_READY",
+  "formal_slots": "NOT_RUN",
+  "formal_comparisons": "NOT_RUN",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "credential_reads": 0,
+  "formal_permits_issued": 0,
+  "stop": true
+}

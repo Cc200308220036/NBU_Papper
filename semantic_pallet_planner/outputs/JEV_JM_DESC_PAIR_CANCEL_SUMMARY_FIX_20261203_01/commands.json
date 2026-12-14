@@ -1,0 +1,70 @@
+{
+  "cwd": "NBU_Papper repository root",
+  "env": {
+    "PYTHONPATH": "semantic_pallet_planner/src",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+  },
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "pull",
+        "--ff-only"
+      ],
+      "exit": 0,
+      "head": "51190c0df697cd2bef2fabeaeed135baf471fa0e"
+    },
+    {
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "51190c0df697cd2bef2fabeaeed135baf471fa0e",
+        "HEAD"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "python",
+        "-"
+      ],
+      "stdin": "from pathlib import Path\nimport subprocess\nimport pytest\nfrom semantic_pallet_planner.jev_select import packaging_pair_driver as driver\n\nsource = Path(driver.__file__).relative_to(Path.cwd())\nreviewed = '0c0581346abaf37432a74c0cbb1eaaaf9969d518'\nold = subprocess.check_output(['git', 'show', f'{reviewed}:{source}'])\nexec(compile(old, str(source), 'exec'), vars(driver))\nraise SystemExit(pytest.main(['-q', str(source.parent / 'tests/test_pair_driver.py'), '-k', 'outside_saved_prefix']))",
+      "exit": 1,
+      "purpose": "以受审 driver 复现六个新增准入反例，进程内加载历史源码",
+      "log": "before.log"
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py",
+        "-k",
+        "cancel or qa01 or qa02 or qa04"
+      ],
+      "log": "targeted.log",
+      "exit": 0,
+      "passed": 56,
+      "deselected": 49
+    },
+    {
+      "argv": [
+        "python",
+        "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_QA_20261203_01/recheck.py",
+        "process"
+      ],
+      "exit": 0,
+      "log": "process.log"
+    },
+    {
+      "argv": [
+        "python",
+        "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_SUMMARY_FIX_20261203_01/recheck_process.py"
+      ],
+      "exit": 0,
+      "log": "repeated_process.log"
+    }
+  ]
+}

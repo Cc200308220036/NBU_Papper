@@ -1,0 +1,159 @@
+{
+  "version": "jm_pair_offline_independent_quality_v1",
+  "date": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "unit": "新配对起点离线构造与身份绑定",
+  "scope": "JM-D1 §7 与父 QA 准入限定的离线构造。",
+  "baseline": {
+    "head": "f6dab280bfff6f752da3ef135b623c817155b9a0",
+    "branch": "dev/jev-select",
+    "upstream": "origin/dev/jev-select",
+    "github_live_sha": "f6dab280bfff6f752da3ef135b623c817155b9a0",
+    "parent_qa_commit": "9096e67d4a1240db77e9e677678aef169256b175",
+    "workspace_at_entry": "CLEAN",
+    "index_at_entry": "CLEAN",
+    "constructor_source_digest": "fe9c1d6097d527602b49f581af9390f11263a68374f62efab23e2ae0b75d5e96",
+    "validator_source_digest": "0ca5a39f8490733ad3f46f2e9df83151ed3cb6a42e7ce1140bd1af04cdf5b224"
+  },
+  "four_layers": {
+    "development_claim": {
+      "tests": 113,
+      "refusal_receipts": 28,
+      "handoff": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_20261130_01/handoff.json"
+    },
+    "implementation": "封闭输入、材料和构造结果集中登记；重验 D2B 并逐字段比较 A/B；旧保护无差异。",
+    "archived": {
+      "delivery_manifest_rows": 36,
+      "parent_QA_manifest_rows": 7,
+      "constructor_source_files": 646,
+      "validator_source_files": 20
+    },
+    "local_recheck": {
+      "python": "3.12.16",
+      "jsonschema": "4.23.0",
+      "tests_passed": 113,
+      "test_failures": 0,
+      "test_errors": 0,
+      "originals_unchanged": 50,
+      "protected_unchanged": 153,
+      "api_valid": true,
+      "tests": "tests.log",
+      "independent": "recheck_result.json"
+    }
+  },
+  "acceptance": [
+    {
+      "id": "PAIR-01",
+      "status": "PASS",
+      "evidence": "固定原件，48 个候选及 A/B。"
+    },
+    {
+      "id": "PAIR-02",
+      "status": "PARTIAL",
+      "evidence": "三层身份和引用正确；有效 CLI 收据存在 PAIR-QA-01。"
+    },
+    {
+      "id": "PAIR-03",
+      "status": "PASS",
+      "evidence": "公开材料仅四处允许重绑。"
+    },
+    {
+      "id": "PAIR-04",
+      "status": "PASS",
+      "evidence": "精确强制选择，独立身份，未监测、提交或发送。"
+    },
+    {
+      "id": "PAIR-05",
+      "status": "PARTIAL",
+      "evidence": "主要拒绝通过；准备 CLI 存在 PAIR-QA-02。"
+    },
+    {
+      "id": "PAIR-06",
+      "status": "PASS",
+      "evidence": "静态生产隔离与历史字节一致。"
+    }
+  ],
+  "findings": [
+    {
+      "id": "PAIR-QA-01",
+      "severity": "HIGH",
+      "blocking": true,
+      "status": "OPEN",
+      "acceptance": "PAIR-02",
+      "source": {
+        "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_offline_pair.py",
+        "functions": [
+          "prepare_input",
+          "_load",
+          "main"
+        ],
+        "lines": [
+          122,
+          146,
+          287
+        ]
+      },
+      "evidence_pointer": "/cli_probes",
+      "observed": "D2B CLI VALID，配对 --prepare 成功，但配对 --input 拒绝 VALIDATION_RECEIPT_IDENTITY；API 版本的同源收据成功。",
+      "cause": "D2B 两条成功检查的诊断路径不同，结果及封包精确摘要随之不同。",
+      "minimum_fix": "定义成功收据的路径与精确摘要合同，让两条受支持路径可组合；仍核验封印、原件、当前身份和绑定。"
+    },
+    {
+      "id": "PAIR-QA-02",
+      "severity": "MEDIUM",
+      "blocking": true,
+      "status": "OPEN",
+      "acceptance": "PAIR-05",
+      "source": {
+        "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_offline_pair.py",
+        "functions": [
+          "prepare_input",
+          "main"
+        ],
+        "lines": [
+          124,
+          287,
+          292
+        ]
+      },
+      "evidence_pointers": [
+        "/cli_probes/pair_cli/empty_validation_object",
+        "/cli_probes/pair_cli/array_validation_document"
+      ],
+      "observed": "准备 CLI 在合法 JSON 的 {} 和 [] 上分别抛 KeyError/TypeError，stdout 无收据。",
+      "impact": "调用方无法获取定位明确的失败记录或区分形状与身份拒绝。",
+      "minimum_fix": "先按文件角色和允许版本校验形状、必需键及封印，API 与 CLI 给出结构化、可定位拒绝和空材料。"
+    }
+  ],
+  "engineering_status": "PARTIAL",
+  "evidence_readiness": "FIXED_OFFLINE_MATERIALS_VERIFIED_CLI_HANDOFF_INCOMPLETE",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "not_run": [
+    "运行驱动",
+    "四槽许可及独立账本",
+    "恢复接线",
+    "正式指标",
+    "真实分叉",
+    "历史依赖二进制复现",
+    "505 件历史源码全量重核",
+    "GP6 文本指令测试"
+  ],
+  "operations": {
+    "real_calls_authorized": 0,
+    "model_credentials_read": 0,
+    "model_calls": 0,
+    "orders": 0,
+    "forks": 0,
+    "prefix_replays": 0,
+    "candidate_rebuilds": 0,
+    "monitor_invocations": 0,
+    "LP_solves": 0,
+    "production_start_calls": 0,
+    "dependency_installs": 0,
+    "subagents": 0
+  },
+  "old_PLAN-01": "BLOCKED",
+  "stop": true
+}

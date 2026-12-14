@@ -1,0 +1,390 @@
+{
+  "version": "jm_pair_driver_handoff_v1",
+  "date": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "synced_head": "827d8c25d4def584ae10354f16463e0415fc02fe",
+  "reviewed_development_commit": "14737f78ef6014cd331a645a750885efbfc43cb8",
+  "entry_workspace": "CLEAN",
+  "entry_index": "CLEAN",
+  "final_index": "CLEAN",
+  "parent_handoff": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_QA_20261201_02/handoff.json",
+  "parent_admission": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_QA_20261201_02/next_stage_admission.json",
+  "scope": "D1 §7–8 local-double driver wiring, isolation, journal/ledger recovery only",
+  "engineering_status": "SCOPED_CONSTRUCTION_LOCALLY_VERIFIED_PENDING_INDEPENDENT_QA",
+  "independent_QA": "PENDING",
+  "execution_admission": "NOT_READY",
+  "next_stage_admission": "NOT_ASSESSED",
+  "research_result": "NOT_RUN",
+  "formal_metrics": "NOT_RUN",
+  "acceptance": {
+    "DRV-01": "LOCALLY_PASS_PENDING_INDEPENDENT_QA",
+    "DRV-02": "LOCALLY_PASS_PENDING_INDEPENDENT_QA",
+    "DRV-03": "LOCALLY_PASS_PENDING_INDEPENDENT_QA",
+    "DRV-04": "LOCALLY_PASS_PENDING_INDEPENDENT_QA",
+    "DRV-05": "LOCALLY_PASS_PENDING_INDEPENDENT_QA",
+    "DRV-06": "LOCALLY_PASS_PENDING_INDEPENDENT_QA",
+    "DRV-07": "LOCALLY_PASS_PENDING_INDEPENDENT_QA",
+    "DRV-08": "LOCALLY_PASS_PENDING_INDEPENDENT_QA"
+  },
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "GP6": "PAUSED",
+  "PLAN-01": "BLOCKED",
+  "sequence": [
+    "A_R1",
+    "B_R1",
+    "B_R2",
+    "A_R2"
+  ],
+  "proposed_max_sends_each": 17,
+  "proposed_max_sends_total": 68,
+  "authorization": "CONSTRUCTED_TEST_DOUBLE_ONLY; no real permit",
+  "runtime_identity_digest": "da27c5132b7a7c20a569aca1d64a5416f863fe8f710b3508b8e8b1581e69e18a",
+  "source_identity": "source_identity.json",
+  "runtime_source_files": 655,
+  "source_environment": {
+    "executable_sha256": "611e74790e85189b5a4561f197c9505b33a2f08fa5dc46902430d43ff2c9903d",
+    "jsonschema": "4.23.0",
+    "numpy_metadata": "2.1.3",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "python": "3.13.5",
+    "scipy_metadata": "1.15.3"
+  },
+  "protected_files_unchanged": 230,
+  "originals_unchanged": 50,
+  "tests": {
+    "version": "jm_pair_driver_test_results_v1",
+    "driver": {
+      "passed": 49,
+      "parts": [
+        {
+          "passed": 48,
+          "seconds": 487.05,
+          "log": "driver_core.log"
+        },
+        {
+          "passed": 1,
+          "seconds": 282.84,
+          "log": "driver_budget.log"
+        }
+      ],
+      "parallel": true,
+      "wall_time": "NOT_AGGREGATED"
+    },
+    "legacy_guards": {
+      "passed": 9,
+      "seconds": 6.45,
+      "log": "legacy_guards.log"
+    },
+    "offline": {
+      "passed": 122,
+      "seconds": 99.57,
+      "log": "offline_regression.log"
+    },
+    "total_passed": 180,
+    "failures": 0,
+    "errors": 0,
+    "counting": "final disjoint core+budget commands, legacy guards, offline regressions only; probes not added; parallel durations not summed as wall time",
+    "process_logs": [
+      "tests_first.log",
+      "tests_iter02.log",
+      "tests_iter03.log",
+      "request_probe.log",
+      "tests_before_route_admission.log"
+    ],
+    "actual_solver_calls": 0,
+    "real_calls_authorized": 0,
+    "real_calls": 0
+  },
+  "report": "docs/03_阶段产出分析/Jev/Jev_JM配对驱动四槽隔离与恢复构造验收_20261201_01.md",
+  "summary": "constructed_summary.json",
+  "current_archive_input": "current_archive_input.json",
+  "current_validation_result": "current_validation_result.json",
+  "current_start_evidence": "current_start_evidence.json",
+  "commands": "commands.json",
+  "manifest": "delivery_manifest.json",
+  "evidence_cases": [
+    {
+      "actual_solver_calls": 0,
+      "case": "stable",
+      "real_calls": 0,
+      "recovery_added_calls": 0,
+      "result": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/constructed_cases/stable/result.json",
+      "schedule": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/constructed_cases/stable/schedule.json",
+      "slots": [
+        {
+          "allocation_id": "02370da89409781e52aa4349a04942477de3438536b6992dfc5fffb74cdee3e1",
+          "inherited_commits": 1,
+          "new_commits": 1,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+          "slot": "A_R1",
+          "status": "TERMINATED",
+          "technical_stop": false,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "2df4642ccec90e18e9c754308ed62a1f8d3d154e9e5767e877551836fea5643b",
+          "inherited_commits": 1,
+          "new_commits": 1,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+          "slot": "B_R1",
+          "status": "TERMINATED",
+          "technical_stop": false,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "bb069ba90a55579403f4a3b8ad3d0d7f4efc0761250438e39d6e2e2de9e2f125",
+          "inherited_commits": 1,
+          "new_commits": 1,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+          "slot": "B_R2",
+          "status": "TERMINATED",
+          "technical_stop": false,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "73c20852a4701cd3e2fcb9938f27fc349cc9f840a3a75c150686f16bb9340f1e",
+          "inherited_commits": 1,
+          "new_commits": 1,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+          "slot": "A_R2",
+          "status": "TERMINATED",
+          "technical_stop": false,
+          "test_double_sends": 0
+        }
+      ],
+      "status": "COMPLETE",
+      "test_commit_calls": 4,
+      "test_monitor_calls": 4,
+      "test_transport_calls": 0
+    },
+    {
+      "actual_solver_calls": 0,
+      "case": "unstable",
+      "real_calls": 0,
+      "recovery_added_calls": 0,
+      "result": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/constructed_cases/unstable/result.json",
+      "schedule": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/constructed_cases/unstable/schedule.json",
+      "slots": [
+        {
+          "allocation_id": "cf11b741001707ace0cce79377aad2dd000d95dabf215c2213ed822beac28c1d",
+          "inherited_commits": 1,
+          "new_commits": 0,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": "PREDICTED_STATIC_INSTABILITY",
+          "slot": "A_R1",
+          "status": "TERMINATED",
+          "technical_stop": false,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "70e1902e41a57e3859cadf7d0ef881c897d1571d86b3f0486956b50558f1deea",
+          "inherited_commits": 1,
+          "new_commits": 1,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+          "slot": "B_R1",
+          "status": "TERMINATED",
+          "technical_stop": false,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "088aa1a2ff5239c8a3970f1dfec750aa405cb3613cbd488756b82359ff8cbb0b",
+          "inherited_commits": 1,
+          "new_commits": 1,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+          "slot": "B_R2",
+          "status": "TERMINATED",
+          "technical_stop": false,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "c23beb2def33d4884bf05acd21b4e5be4556e40c59013d8724f132f7aa68032b",
+          "inherited_commits": 1,
+          "new_commits": 1,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+          "slot": "A_R2",
+          "status": "TERMINATED",
+          "technical_stop": false,
+          "test_double_sends": 0
+        }
+      ],
+      "status": "COMPLETE",
+      "test_commit_calls": 3,
+      "test_monitor_calls": 4,
+      "test_transport_calls": 0
+    },
+    {
+      "actual_solver_calls": 0,
+      "case": "monitor_error",
+      "real_calls": 0,
+      "recovery_added_calls": 0,
+      "result": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/constructed_cases/monitor_error/result.json",
+      "schedule": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/constructed_cases/monitor_error/schedule.json",
+      "slots": [
+        {
+          "allocation_id": "3f52ebe002a989683e717b629483651d1722bfcc12eb44a7529e7c5bd376748f",
+          "inherited_commits": 1,
+          "new_commits": 0,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": "STABILITY_MONITOR_ERROR",
+          "slot": "A_R1",
+          "status": "STOP_TECHNICAL",
+          "technical_stop": true,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "86e30ca35ee6b7a8444a2a5e88e2d573a4e0ddae214bb529e126c098d23e34e0",
+          "inherited_commits": 1,
+          "new_commits": 0,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": null,
+          "slot": "B_R1",
+          "status": "NOT_RUN",
+          "technical_stop": false,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "5a49107c03ec4aacd1acba3d6f98bd4d6a5962127e13ead11216400d3d79334d",
+          "inherited_commits": 1,
+          "new_commits": 0,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": null,
+          "slot": "B_R2",
+          "status": "NOT_RUN",
+          "technical_stop": false,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "9d6f6bfbf8b665b2dcfe5d2c0cebdd8fea04eb9904855c4992ab2997d599cbe5",
+          "inherited_commits": 1,
+          "new_commits": 0,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": null,
+          "slot": "A_R2",
+          "status": "NOT_RUN",
+          "technical_stop": false,
+          "test_double_sends": 0
+        }
+      ],
+      "status": "STOP_TECHNICAL",
+      "test_commit_calls": 0,
+      "test_monitor_calls": 1,
+      "test_transport_calls": 0
+    },
+    {
+      "actual_solver_calls": 0,
+      "case": "unknown_send",
+      "real_calls": 0,
+      "recovery_added_calls": 0,
+      "result": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/constructed_cases/unknown_send/result.json",
+      "schedule": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_20261201_01/constructed_cases/unknown_send/schedule.json",
+      "slots": [
+        {
+          "allocation_id": "e9320404db7a123941596f61e96702bc581d8c676c042a60d92789398d513bf2",
+          "inherited_commits": 1,
+          "new_commits": 1,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": "UNKNOWN_SEND",
+          "slot": "A_R1",
+          "status": "STOP_TECHNICAL",
+          "technical_stop": true,
+          "test_double_sends": 1
+        },
+        {
+          "allocation_id": "7b3182fe152aeb4746e7bff436690776a972b6799fbf8d8814464d6e02fa8584",
+          "inherited_commits": 1,
+          "new_commits": 0,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": null,
+          "slot": "B_R1",
+          "status": "NOT_RUN",
+          "technical_stop": false,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "fd71743ea79995fdf146988b1c8d56e17ce4e9ebf302973394ae1a79c59e6f1d",
+          "inherited_commits": 1,
+          "new_commits": 0,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": null,
+          "slot": "B_R2",
+          "status": "NOT_RUN",
+          "technical_stop": false,
+          "test_double_sends": 0
+        },
+        {
+          "allocation_id": "91099f491b624e557612c16776324552b448f986c6ed04e43a3616f52e54e404",
+          "inherited_commits": 1,
+          "new_commits": 0,
+          "proposed_max_sends": 17,
+          "real_calls": 0,
+          "reason": null,
+          "slot": "A_R2",
+          "status": "NOT_RUN",
+          "technical_stop": false,
+          "test_double_sends": 0
+        }
+      ],
+      "status": "STOP_TECHNICAL",
+      "test_commit_calls": 1,
+      "test_monitor_calls": 1,
+      "test_transport_calls": 0
+    }
+  ],
+  "recovery": "same frozen run/root/authorization/ledger; saved phases preserved; SENDING becomes UNKNOWN_SEND and stops batch",
+  "initialization_limit": "partially initialized roots without schedule anchor are preserved and refused; not reset or repaired",
+  "checkpoint_contract": "v13 payload inside new versioned activation/journal; static audit only, no replay",
+  "operations": {
+    "model_credentials_read": 0,
+    "model_calls": 0,
+    "real_order_runs": 0,
+    "real_forks": 0,
+    "prefix_replays": 0,
+    "original_pool_rebuilds": 0,
+    "production_start_calls": 0,
+    "actual_solver_calls": 0,
+    "real_send_permits_created": 0,
+    "dependency_installs": 0,
+    "subagents": 0,
+    "git_commits": 0,
+    "git_pushes": 0
+  },
+  "not_run": [
+    "正式指标独立审查",
+    "真实服务/许可/执行配置冻结",
+    "真实订单及分叉",
+    "GP6 文本指令测试",
+    "历史二进制环境复现",
+    "505 件更早历史源码全量重核",
+    "旧业务全量回归",
+    "服务时延费用及研究收益"
+  ],
+  "next_prompt_issued": false,
+  "return_to": "INDEPENDENT_QA",
+  "stop": true
+}

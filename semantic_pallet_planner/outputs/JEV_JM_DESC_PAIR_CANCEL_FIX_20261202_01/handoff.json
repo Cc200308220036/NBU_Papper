@@ -1,0 +1,59 @@
+{
+  "version": "jm_pair_cancel_fix_handoff_v1",
+  "date": "2026-12-02",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "baseline_head": "e7f2902b62fc8ae068f09673d6b7198cbbb4929a",
+  "reviewed_development_commit": "ede137ea70986fe8417c1eb76240ffab9afc0780",
+  "parent_handoff": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/handoff.json",
+  "report": "docs/03_阶段产出分析/Jev/Jev_JM配对取消证据双向校验与停点整改验收_20261202_04.md",
+  "issue": "DRV-QA-03",
+  "development_status": "VERIFIED",
+  "independent_status": "PENDING",
+  "preserved_closed": [
+    "DRV-QA-01",
+    "DRV-QA-02",
+    "DRV-QA-04"
+  ],
+  "result": "rectification_result.json",
+  "manifest": "delivery_manifest.json",
+  "source_identity": "source_identity.json",
+  "source_identity_digest": "617b207f939019eef6bca78bb43be5392206691e4c52fa507e891ff2e480ff42",
+  "schemas": "UNCHANGED_cancellation_v1_batch_v2",
+  "tests": {
+    "cancel_new": 30,
+    "cancel_total": 37,
+    "closed_regression": 20,
+    "legacy_guards": 9,
+    "total_distinct": 66
+  },
+  "evidence": [
+    "cancellation_before.log",
+    "cancellation_after.log",
+    "cancellation_tests.log",
+    "closed_regression.log",
+    "legacy_guards.log",
+    "process.log",
+    "missing_fact.log",
+    "frozen_integrity.log",
+    "commands.json"
+  ],
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "not_run": [
+    "模型凭证、真实许可、真实发送、生产、真实订单和分叉",
+    "实际监测、LP、历史前缀重放、原池重建",
+    "正式指标、GP6、满额及全量历史回归",
+    "commit/push（本会话未授权）"
+  ],
+  "limits": [
+    "只处理已持久化取消事实；缺失/旧 IN_PROGRESS 汇总只能从同一有效取消记录恢复。",
+    "摘要、身份或已取消汇总内容矛盾均拒绝，不改写现场。",
+    "安全点取消在批次锁可取得时接入，不打断正在执行的操作。",
+    "替身根绑定绝对存储身份；复验须新建根，不改签旧 schedule。"
+  ],
+  "stop": true
+}

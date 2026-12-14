@@ -1,0 +1,69 @@
+{
+  "version": "jm_pair_cancel_saved_prefix_independent_admission_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "entry_head": "51190c0df697cd2bef2fabeaeed135baf471fa0e",
+  "reviewed_head": "5cb101dd5028102a0b12100234449d7177968ce6",
+  "github_live_head_at_sync": "5cb101dd5028102a0b12100234449d7177968ce6",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "stop": true,
+  "target": "D1 §6、§7 第 5 项离线配对指标适配",
+  "status": "READY",
+  "execution_admission": "NOT_READY",
+  "prerequisites": [
+    {
+      "requirement": "恢复、取消、请求分账和四槽可信",
+      "status": "PASS",
+      "evidence": [
+        "DRV-QA-01",
+        "DRV-QA-02",
+        "DRV-QA-03",
+        "DRV-QA-04",
+        "conflicts.log",
+        "process.log"
+      ]
+    },
+    {
+      "requirement": "继承放置及完整订单身份",
+      "status": "PASS",
+      "evidence": [
+        "evidence.log"
+      ],
+      "inherited_stable_commits": 1,
+      "whole_order_items": 19
+    },
+    {
+      "requirement": "指标工程输入合同",
+      "status": "PASS",
+      "evidence": [
+        "D1 §6、§7 第 5 项"
+      ],
+      "qualification": "仅开发准入，指标实现及正式计算待后续阶段"
+    },
+    {
+      "requirement": "真实协议、生产、服务和求解身份及明确许可",
+      "status": "NOT_RUN",
+      "evidence": [
+        "D1 §7–8"
+      ],
+      "separate_gate": true
+    }
+  ],
+  "allowed": [
+    "离线适配继承 STABLE、新事件及成本证据",
+    "完整订单及四槽分母、有效配对、无效配对 UNKNOWN 的构造验证"
+  ],
+  "out_of_scope": [
+    "真实执行",
+    "正式指标运行",
+    "GP6",
+    "研究收益结论"
+  ],
+  "execution_release_condition": "以单独审查、真实执行前验证及明确授权为准",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED"
+}

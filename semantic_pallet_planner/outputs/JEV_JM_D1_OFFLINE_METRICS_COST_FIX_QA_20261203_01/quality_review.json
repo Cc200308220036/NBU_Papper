@@ -1,0 +1,147 @@
+{
+  "version": "jev_jm_d1_cost_fix_independent_review_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "qa/jm-d1-offline-metrics-20261203",
+  "upstream": "origin/dev/jev-select",
+  "shared_entry_head": "368fec3c48d89b18d761e69150de67a69cc7a7b0",
+  "qa_entry_head": "8346bbf69242757460ddf00bdb72b7f5efa42fec",
+  "reviewed_head": "e23738b91e35002b550b10c239e31c690f1b1ec9",
+  "github_live_head_at_sync": "e23738b91e35002b550b10c239e31c690f1b1ec9",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "stop": true,
+  "engineering_status": "PARTIAL",
+  "evidence_readiness": "FAILURE_ACCOUNTING_AND_LATENCY_BOUNDARY_VERIFIED",
+  "research_result": "NOT_RUN",
+  "formal_metrics": "NOT_RUN",
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "unit": "D1 代价账目两项整改",
+  "scope": "离线证据核查、已守卫本地替身与独立 QA 归档",
+  "design": "jm_exposed_descriptive_v1 D1 §6、§7 第 5 项和 §8",
+  "facts": {
+    "developer_claim": {
+      "targeted_passed": 18,
+      "qa_public_probes": 3
+    },
+    "implementation": "适配及定向测试变化，冻结驱动和 Schema 无变化；失败计数修正，阶段字段存在仍可误把默认总时长当实测。",
+    "archive": {
+      "manifest_counts": [
+        10,
+        17,
+        7
+      ],
+      "original_probes": 3,
+      "qa_script_reporting_retry": 1
+    },
+    "local": {
+      "pytest": "NOT_RUN_MISSING_DEPENDENCY",
+      "public_cases": 12,
+      "projection_cases": 4,
+      "remaining_counterexamples": 2,
+      "actual_solver_calls": 0
+    }
+  },
+  "acceptance": [
+    {
+      "id": "D1-MET-QA-01",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "invalid_reply.log",
+        "provider_failure.log",
+        "unknown_send.log"
+      ]
+    },
+    {
+      "id": "D1-MET-QA-02",
+      "status": "PARTIAL",
+      "closure": "OPEN",
+      "positive": [
+        "unknown_send.log",
+        "measured_zero.log",
+        "unmeasured_zero.log",
+        "consistent_timed_unknown.log"
+      ],
+      "negative": [
+        "stage_only.log",
+        "stage_only_unknown.log"
+      ]
+    },
+    {
+      "id": "D1 §6、§7 第 5 项主终点回归",
+      "status": "PASS",
+      "evidence": [
+        "projection.log",
+        "before_start.log",
+        "b_monitored.log",
+        "b_committed.log",
+        "unstable.log"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "D1-MET-QA-02",
+      "severity": "HIGH",
+      "blocking": true,
+      "status": "OPEN",
+      "contract": "D1 §6 代价与缺测耗时",
+      "source": [
+        "semantic_pallet_planner/src/jev_d1_metrics/__init__.py:28",
+        "semantic_pallet_planner/src/jev_d1_metrics/__init__.py:57",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/transport.py:19"
+      ],
+      "actual": [
+        {
+          "basis": "SAVED_STAGE_TIMINGS",
+          "check": "stage_only",
+          "expected_total": "UNKNOWN",
+          "explicit_total": false,
+          "failed_requests": 1,
+          "failure": "PROVIDER_FAILURE",
+          "ledger_state": "FAILED",
+          "raw_total": 0.0,
+          "reported_total": 0.0,
+          "scene_changed": false,
+          "stage": {
+            "response_read_s": 0.5
+          },
+          "unknown_count": 0
+        },
+        {
+          "basis": "SAVED_STAGE_TIMINGS",
+          "check": "stage_only_unknown",
+          "expected_total": "UNKNOWN",
+          "explicit_total": false,
+          "failed_requests": 0,
+          "failure": null,
+          "ledger_state": "UNKNOWN_SEND",
+          "raw_total": 0.0,
+          "reported_total": 0.0,
+          "scene_changed": false,
+          "stage": {
+            "response_read_s": 0.5
+          },
+          "unknown_count": 1
+        }
+      ],
+      "impact": "阶段测量存在时将请求总耗时的默认零误作实测，代价仍不可审计。",
+      "minimal_remediation": "阶段耗时不背书缺失或冲突的总耗时。归一化总耗时 UNKNOWN 或结构化拒绝；保留原值和阶段事实，不重签账本。",
+      "evidence": [
+        "stage_only.log",
+        "stage_only_unknown.log"
+      ]
+    }
+  ],
+  "limits": [
+    "本机 pytest 缺依赖",
+    "模型凭证、真实许可、生产、真实订单和分叉",
+    "历史前缀重放、原池重建、实际监测及 LP",
+    "正式指标、研究结果和 GP6"
+  ]
+}

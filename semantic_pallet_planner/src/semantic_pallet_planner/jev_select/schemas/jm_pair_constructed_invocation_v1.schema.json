@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_pair_constructed_invocation_v1"
+    },
+    "scope": {
+      "const": "CONSTRUCTED_TEST_DOUBLE_ONLY"
+    },
+    "execution_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "authorization_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "decision_id": {
+      "type": "string"
+    },
+    "request_identity": {
+      "type": "object"
+    },
+    "completion": {
+      "enum": [
+        "RETURNED",
+        "RAISED"
+      ]
+    },
+    "outcome_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "execution_digest",
+    "authorization_digest",
+    "decision_id",
+    "request_identity",
+    "completion",
+    "outcome_digest",
+    "record_digest"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

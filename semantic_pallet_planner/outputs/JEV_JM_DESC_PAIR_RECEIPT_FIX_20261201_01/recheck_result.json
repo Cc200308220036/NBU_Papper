@@ -1,0 +1,110 @@
+{
+  "version": "jm_pair_receipt_fix_recheck_v1",
+  "synced_head": "f90cdd2411056b71cb098fba34c57dc2a27acbb8",
+  "reviewed_head": "f6dab280bfff6f752da3ef135b623c817155b9a0",
+  "manifest_rows": {
+    "reviewed_delivery": 36,
+    "parent_QA": 7,
+    "pair_QA": 7
+  },
+  "source_changes": [
+    "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_offline_pair.py",
+    "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_versions.py",
+    "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_offline_pair.py"
+  ],
+  "new_schema": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/schemas/jm_offline_pair_input_v2.schema.json",
+  "archived_constructor_sources_verified": 646,
+  "current_constructor_sources": 647,
+  "archive_checks": 1231,
+  "fixed_candidates": {
+    "A": "E2_00986aa3a14df465",
+    "B": "E2_2aeba209df8e7121"
+  },
+  "candidate_pool_size": 48,
+  "chains": {
+    "api": {
+      "d2b_status": "VALID",
+      "prepare_exit": 0,
+      "construct_exit": 0,
+      "status": "VALID",
+      "validation_input_path": "<input>",
+      "validation_result_digest": "96f5f6e384f2dc9df3f2ff449d36638cf21d4ea65376c7d456ff97f96cd1995b",
+      "evidence_envelope_digest": "9c3c23dcd6254c2ee24e636ea35259bee44464615ca0adea7c439d3197f4cde2",
+      "construction_input_digest": "30a91dd63e39f37c1ffbac1311696a9d4679ea0bc6d01d53996b841540c08652",
+      "construction_result_digest": "660a153a8c5e339affc8d9df56b7d30f916f841730c2dd2b91a47414fb250e5c",
+      "materials_digests": {
+        "A": "c330f806c1cf4f48ee045039b388b2d659cde4b35cf3b35e8f0f4ef553263d1d",
+        "B": "ce8291ad832248c48d4e23767d067204c6b2b11aae0f6b8c0b26a13b5338f8e7"
+      }
+    },
+    "cli": {
+      "d2b_status": "VALID",
+      "prepare_exit": 0,
+      "construct_exit": 0,
+      "status": "VALID",
+      "validation_input_path": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_RECEIPT_FIX_20261201_01/cli/archive_input.json",
+      "validation_result_digest": "f9086f5715cf22aaf3eb8fa3535ada7569cbd4d8c1ebb35b5419252e416412c5",
+      "evidence_envelope_digest": "d9350084ebaa5a396383d21cf589983cde4241f82f6d1518ac86198904d06e8f",
+      "construction_input_digest": "7202dd888e483f07d599fb7d95932c6365e644e21ca8bbb9a3eba1b437739971",
+      "construction_result_digest": "b1362eedbf5b55beaf52b1cdb1567c8e500fe54c91c3fa2a9650cea03fd60ca9",
+      "materials_digests": {
+        "A": "f61da74bd996805779355ca8a3b9b26282deea284be141044653958c7b57ab69",
+        "B": "38d4bd2a1f4262952684957c08eab906c0571a722f44320e5a07e8a8c311cc6d"
+      }
+    }
+  },
+  "original_negative_cases": [
+    {
+      "case": "empty_object",
+      "interface": "API",
+      "failure": {
+        "code": "INPUT_REQUIRED",
+        "path": "validation_result.json",
+        "pointer": "/version"
+      },
+      "receipt_digest": "00b184a70f597eedc4f6f7af17b5c29f0d4db75f86fde3b9e874b652a73b2863",
+      "materials": null
+    },
+    {
+      "case": "empty_object",
+      "interface": "CLI",
+      "failure": {
+        "code": "INPUT_REQUIRED",
+        "path": "/tmp/tmpo6nckm6o/validation_result.json",
+        "pointer": "/version"
+      },
+      "receipt_digest": "71496c28a5233d1b74b759422f99e64a00f87e6c1510c59d3d556b2ffeeaa1f4",
+      "materials": null
+    },
+    {
+      "case": "array",
+      "interface": "API",
+      "failure": {
+        "code": "INPUT_OBJECT_REQUIRED",
+        "path": "validation_result.json",
+        "pointer": ""
+      },
+      "receipt_digest": "5e7c42e6807207e1f8b6d172cf0ece706d74114cb491b12f34e1f4a3c4648b3a",
+      "materials": null
+    },
+    {
+      "case": "array",
+      "interface": "CLI",
+      "failure": {
+        "code": "INPUT_OBJECT_REQUIRED",
+        "path": "/tmp/tmpo6nckm6o/validation_result.json",
+        "pointer": ""
+      },
+      "receipt_digest": "8cd69b5d540bcde8b8033d174fa62d5323475c4fc57595684a1a53e51f1cfa66",
+      "materials": null
+    }
+  ],
+  "static_isolation_refusals": 12,
+  "protected_bytes_unchanged": 187,
+  "originals_bytes_unchanged": 50,
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "execution_admission": "NOT_READY",
+  "independent_QA": "PENDING",
+  "GP6": "PAUSED"
+}

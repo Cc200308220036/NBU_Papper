@@ -1,0 +1,148 @@
+{
+  "version": "jm_d2b_final_independent_quality_v1",
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "unit": "JM-D2B",
+  "scope": "上一轮两个输入拒绝边界及保存语义、固定原件离线回归。",
+  "baseline": {
+    "head": "356fa0911396a2231bd597be9a36eeea349a0428",
+    "branch": "dev/jev-select",
+    "upstream": "origin/dev/jev-select",
+    "local_branch_sha": "356fa0911396a2231bd597be9a36eeea349a0428",
+    "upstream_tracking_sha": "356fa0911396a2231bd597be9a36eeea349a0428",
+    "github_live_sha": "356fa0911396a2231bd597be9a36eeea349a0428",
+    "development_entry": "2c2e790d21c807ac42241da155222de4c65239a2",
+    "workspace": "CLEAN",
+    "index": "CLEAN",
+    "verifier_source_digest": "6cbe98c1cd85aab905b1c99affb7883cab3e8d8cc3cb584fee9f3faa3beeaf66"
+  },
+  "four_layers": {
+    "development_claim": {
+      "receipt": "semantic_pallet_planner/outputs/JEV_JM_DESC_D2B_INPUT_FIX_20261130_01/remediation_receipt.json",
+      "tests_passed": 75,
+      "semantic_copy_cases": 57
+    },
+    "implementation": "UTF-8 输入值/键校验及超深 API/CLI 拒绝，沿用封闭 v2。旧 Schema、注册、生产保护无差异。",
+    "archived_evidence": {
+      "development_manifest_rows": 23,
+      "previous_qa_manifest_rows": [
+        7,
+        7
+      ],
+      "validator_source_files": 20,
+      "input_result_envelope_seals": "VERIFIED"
+    },
+    "local_recheck": {
+      "python": "3.12.16",
+      "jsonschema": "4.23.0",
+      "tests_passed": 75,
+      "tests_failed": 0,
+      "tests_errors": 0,
+      "developer_script_rerun": "PASS",
+      "saved_fact_checks": 1231,
+      "protected_bytes_identical": 107,
+      "original_bytes_identical": 50,
+      "api_cli_input_cases": 7,
+      "resealed_semantic_probes": 3,
+      "result": "recheck_result.json",
+      "test_log": "tests.log"
+    }
+  },
+  "acceptance": [
+    {
+      "id": "D2B-01",
+      "status": "PASS",
+      "evidence": "封闭协议及旧保护核对，当前源码身份与历史身份独立。"
+    },
+    {
+      "id": "D2B-02",
+      "status": "PASS",
+      "evidence": "50 件原件、正确保存链和重封印阶段负例核对。"
+    },
+    {
+      "id": "D2B-03",
+      "status": "PASS",
+      "evidence": "历史监测与精确提交及账本，监测绑定副本拒绝。"
+    },
+    {
+      "id": "D2B-04",
+      "status": "PASS",
+      "evidence": "完整 48 候选、公开投影、固定动作及不可执行封包。"
+    },
+    {
+      "id": "D2B-05",
+      "status": "PASS",
+      "evidence": "75 项本机测试及独立输入和重封印语义复验。"
+    },
+    {
+      "id": "D2B-06",
+      "status": "PASS",
+      "evidence": "范围仅离线核验，未执行真实实验。"
+    }
+  ],
+  "findings": [
+    {
+      "id": "D2B-QA-01",
+      "status": "CLOSED",
+      "blocking": false,
+      "regression": "/semantic_probes/D2B-QA-01"
+    },
+    {
+      "id": "D2B-QA-02",
+      "status": "CLOSED",
+      "blocking": false,
+      "regression": "/semantic_probes/D2B-QA-02"
+    },
+    {
+      "id": "D2B-QA-03",
+      "status": "CLOSED",
+      "blocking": false,
+      "evidence_pointers": [
+        "/input_probes/surrogate_value",
+        "/input_probes/surrogate_key",
+        "/input_probes/surrogate_pointer_escape",
+        "/input_probes/excessive_nesting"
+      ],
+      "basis": "API/CLI 返回带有效封印的 v2 拒绝，输入路径及指针正确，null/UNAVAILABLE，封包为空。"
+    }
+  ],
+  "engineering_status": "PASS",
+  "evidence_readiness": "FIXED_HISTORICAL_PREFIX_VERIFIED_FOR_OFFLINE_CONSTRUCTION",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "execution_admission": "NOT_READY",
+  "next_target": "JM-D1 §7 新配对起点离线构造与身份绑定",
+  "not_run": [
+    "原历史二进制环境复现",
+    "历史 505 件源码 Git blob 再核验",
+    "具业务副作用的旧全量回归",
+    "新配对起点构造行为",
+    "新物理/稳定性",
+    "真实运行及收益评价",
+    "GP6 文本指令测试"
+  ],
+  "open_subsequent": [
+    "驱动与公共执行接线",
+    "四槽许可和独立账本",
+    "持久恢复",
+    "正式指标",
+    "真实实验"
+  ],
+  "operations": {
+    "real_calls_authorized": 0,
+    "model_credential_reads": 0,
+    "model_calls": 0,
+    "orders": 0,
+    "forks": 0,
+    "candidate_rebuilds": 0,
+    "prefix_replays": 0,
+    "monitor_invocations": 0,
+    "LP_solves": 0,
+    "production_start_calls": 0,
+    "dependency_installs": 0,
+    "subagents": 0
+  },
+  "old_cards": "ARCHIVE_ONLY",
+  "old_PLAN-01": "BLOCKED",
+  "stop": true
+}

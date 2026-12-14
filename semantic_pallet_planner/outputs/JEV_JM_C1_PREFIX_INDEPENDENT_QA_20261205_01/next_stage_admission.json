@@ -1,0 +1,48 @@
+{
+  "version": "jm_c1_admission_v1",
+  "next_unit": "C1首对单状态的离线A/B方案冻结",
+  "status": "READY",
+  "execution_admission": "NOT_READY",
+  "matrix": [
+    {
+      "requirement": "冻结排序、原池、精确动作和来源",
+      "actual": "315对全部留档；首对baseline_3/D0003，B严格包含；来源00100150已暴露",
+      "status": "SATISFIED_FOR_PLAN"
+    },
+    {
+      "requirement": "真实保存前缀与可用的离线双SELECTED起点",
+      "actual": "32原件、游标6、三次继承PLACE、48原候选；本机新材料跨进程回读通过",
+      "status": "SATISFIED_FOR_PLAN"
+    },
+    {
+      "requirement": "新问题、对照/重复、预先次序、完整分母、预算及停止规则",
+      "actual": "现有D1只冻结P01；C1新方案待登记",
+      "status": "PENDING",
+      "impact": "真实执行阻断"
+    },
+    {
+      "requirement": "适用环境及版本化生产身份/路由、独立作业根与账本、首步监测和恢复停批",
+      "actual": "当前输出NON_EXECUTABLE；C1离线协议不在执行注册，开发端材料异环境拒绝",
+      "status": "MISSING",
+      "impact": "真实执行阻断"
+    },
+    {
+      "requirement": "独立执行准入、用户新的显式授权及相应许可",
+      "actual": "执行NOT_READY，授权0，无新许可",
+      "status": "MISSING",
+      "impact": "真实执行阻断"
+    }
+  ],
+  "allowed": "经用户另行指定，仅为首对完成零调用离线方案与证据冻结。",
+  "excluded": [
+    "真实执行",
+    "许可签发",
+    "改写历史材料",
+    "启动其他严格对",
+    "GP6恢复"
+  ],
+  "release_conditions": "冻结并独立验收新方案及后续生产构造，指定操作环境复验身份、执行和恢复守卫，单独取得用户授权与相应许可。",
+  "real_calls_authorized": 0,
+  "GP6": "PAUSED",
+  "stop": true
+}

@@ -1,0 +1,68 @@
+{
+  "version": "jm_pair_commands_v1",
+  "cwd": "NBU_Papper root",
+  "python": "existing python 3.13.5",
+  "commands": [
+    {
+      "command": "pwd && git rev-parse --show-toplevel && git branch --show-current && git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' && git status --short && git diff --stat && git diff --cached --stat && git log -6 --oneline && cat AGENTS.md",
+      "exit_code": 0,
+      "result": "correct root/branch/upstream; clean worktree/index; initial 356fa0911"
+    },
+    {
+      "command": "git pull --ff-only",
+      "attempts": [
+        1,
+        0
+      ],
+      "result": "read-only FETCH_HEAD then successful authorized tool escalation; FAST_FORWARD",
+      "receipt": "sync.json"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_20261130_01/build_schemas.py",
+      "exit_code": 0,
+      "runs": 2,
+      "result": "initial authoring and result-condition refinement; three closed offline schemas"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -",
+      "exit_code": 0,
+      "stdin_scope": "early smoke: prepare/validate D2B input, construct pair and print status/identities; no writes",
+      "result": "VALID; pre-final smoke identities superseded by frozen source_identity.json"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m unittest semantic_pallet_planner.jev_select.tests.test_offline_pair -v > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_20261130_01/tests_first.log 2>&1",
+      "exit_code": 1,
+      "result": "34 pass / 1 test-guard false positive"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python -m unittest semantic_pallet_planner.jev_select.tests.test_offline_pair semantic_pallet_planner.jev_select.tests.test_archive_prefix -v > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_20261130_01/tests.log 2>&1",
+      "exit_code": 0,
+      "result": "113 pass; new 38 + D2B 75"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_20261130_01/build_delivery.py > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_20261130_01/build_delivery.log 2>&1",
+      "exit_code": 0,
+      "result": "new D2B freeze VALID/1231; A/B construct+validate; 28 refusal receipts; protected 153 unchanged"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "no whitespace errors"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -",
+      "stdin_scope": "post-manifest byte hashes, unique entries and complete directory coverage",
+      "attempts": [
+        1,
+        0
+      ],
+      "result": "first coverage assertion found absolute output paths; normalized only delivery tooling paths and repeated successfully",
+      "failure_receipt": "delivery_check_first.json"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_START_20261130_01/finalize_delivery.py",
+      "exit_code": 0,
+      "result": "source/environment/seals/links/manifest/history checks; writes only scoped delivery metadata"
+    }
+  ]
+}

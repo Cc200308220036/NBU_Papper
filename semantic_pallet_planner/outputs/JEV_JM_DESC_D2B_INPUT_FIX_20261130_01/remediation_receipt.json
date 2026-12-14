@@ -1,0 +1,220 @@
+{
+  "version": "jm_d2b_qa03_input_fix_receipt_v1",
+  "issue": "D2B-QA-03",
+  "parent_QA_commit": "2c2e790d21c807ac42241da155222de4c65239a2",
+  "reviewed_development_commit": "1147d58aec993c2e13605832e8ff6c34be6be437",
+  "remaining_boundaries": [
+    {
+      "boundary": "unpaired_surrogate",
+      "baseline": {
+        "api": {
+          "version": "jev_jm_archive_prefix_result_v2",
+          "status": "REJECTED",
+          "failure": {
+            "code": "UNSUPPORTED_SAVED_REPRESENTATION_UnicodeEncodeError",
+            "path": "<input>",
+            "pointer": ""
+          },
+          "input_digest_status": "UNAVAILABLE",
+          "input_digest": null,
+          "has_envelope": false
+        },
+        "cli": {
+          "returncode": 1,
+          "stdout_empty": false,
+          "traceback": false,
+          "failure": {
+            "code": "UNSUPPORTED_SAVED_REPRESENTATION_UnicodeEncodeError",
+            "path": "<input>",
+            "pointer": ""
+          },
+          "input_path_matches": false,
+          "input_digest_status": "UNAVAILABLE",
+          "has_envelope": false
+        }
+      },
+      "repaired": {
+        "api": {
+          "version": "jev_jm_archive_prefix_result_v2",
+          "status": "REJECTED",
+          "failure": {
+            "code": "INPUT_INVALID_UNICODE",
+            "path": "qa-input.json",
+            "pointer": "/extra/label"
+          },
+          "input_digest_status": "UNAVAILABLE",
+          "input_digest": null,
+          "has_envelope": false
+        },
+        "cli": {
+          "returncode": 1,
+          "stdout_empty": false,
+          "traceback": false,
+          "failure": {
+            "code": "INPUT_INVALID_UNICODE",
+            "path": "/tmp/tmp21od8ldw/input.json",
+            "pointer": "/extra/label"
+          },
+          "input_path_matches": true,
+          "input_digest_status": "UNAVAILABLE",
+          "has_envelope": false
+        }
+      },
+      "developer_status": "LOCALLY_VERIFIED",
+      "independent_QA_closure": "PENDING"
+    },
+    {
+      "boundary": "excessive_nesting",
+      "baseline": {
+        "api": {
+          "exception": "RecursionError",
+          "message": "maximum recursion depth exceeded"
+        },
+        "cli": {
+          "returncode": 1,
+          "stdout_empty": true,
+          "traceback": true,
+          "stderr_last_line": "RecursionError: maximum recursion depth exceeded"
+        }
+      },
+      "repaired": {
+        "api": {
+          "version": "jev_jm_archive_prefix_result_v2",
+          "status": "REJECTED",
+          "failure": {
+            "code": "INPUT_NESTING_TOO_DEEP",
+            "path": "qa-input.json",
+            "pointer": ""
+          },
+          "input_digest_status": "UNAVAILABLE",
+          "input_digest": null,
+          "has_envelope": false
+        },
+        "cli": {
+          "returncode": 1,
+          "stdout_empty": false,
+          "traceback": false,
+          "failure": {
+            "code": "INPUT_NESTING_TOO_DEEP",
+            "path": "/tmp/tmpjymcndw7/input.json",
+            "pointer": ""
+          },
+          "input_path_matches": true,
+          "input_digest_status": "UNAVAILABLE",
+          "has_envelope": false
+        }
+      },
+      "developer_status": "LOCALLY_VERIFIED",
+      "independent_QA_closure": "PENDING"
+    }
+  ],
+  "additional_input_probes": {
+    "unpaired_surrogate_key": {
+      "api": {
+        "version": "jev_jm_archive_prefix_result_v2",
+        "status": "REJECTED",
+        "failure": {
+          "code": "INPUT_INVALID_UNICODE",
+          "path": "qa-input.json",
+          "pointer": "/extra"
+        },
+        "input_digest_status": "UNAVAILABLE",
+        "input_digest": null,
+        "has_envelope": false
+      },
+      "cli": {
+        "returncode": 1,
+        "stdout_empty": false,
+        "traceback": false,
+        "failure": {
+          "code": "INPUT_INVALID_UNICODE",
+          "path": "/tmp/tmpfpfp0tju/input.json",
+          "pointer": "/extra"
+        },
+        "input_path_matches": true,
+        "input_digest_status": "UNAVAILABLE",
+        "has_envelope": false
+      }
+    },
+    "overflow": {
+      "api": {
+        "version": "jev_jm_archive_prefix_result_v2",
+        "status": "REJECTED",
+        "failure": {
+          "code": "INPUT_NOT_CANONICAL",
+          "path": "qa-input.json",
+          "pointer": "/extra/a~1b~0c/0"
+        },
+        "input_digest_status": "UNAVAILABLE",
+        "input_digest": null,
+        "has_envelope": false
+      },
+      "cli": {
+        "returncode": 1,
+        "stdout_empty": false,
+        "traceback": false,
+        "failure": {
+          "code": "INPUT_NOT_CANONICAL",
+          "path": "/tmp/tmpv5vy0gk7/input.json",
+          "pointer": "/extra/a~1b~0c/0"
+        },
+        "input_path_matches": true,
+        "input_digest_status": "UNAVAILABLE",
+        "has_envelope": false
+      }
+    },
+    "ordinary_extra": {
+      "api": {
+        "version": "jev_jm_archive_prefix_result_v2",
+        "status": "REJECTED",
+        "failure": {
+          "code": "SAVED_SCHEMA_jev_jm_archive_prefix_input_v1",
+          "path": "qa-input.json",
+          "pointer": ""
+        },
+        "input_digest_status": "CANONICAL",
+        "input_digest": "3977292f9f39932dc406ece017c297ac14df03c14876ddfa116ff35b6b2f2215",
+        "has_envelope": false
+      },
+      "cli": {
+        "returncode": 1,
+        "stdout_empty": false,
+        "traceback": false,
+        "failure": {
+          "code": "SAVED_SCHEMA_jev_jm_archive_prefix_input_v1",
+          "path": "/tmp/tmpvx20zltp/input.json",
+          "pointer": ""
+        },
+        "input_path_matches": true,
+        "input_digest_status": "CANONICAL",
+        "has_envelope": false
+      }
+    }
+  },
+  "unavailable_digest_contract": {
+    "version": "jev_jm_archive_prefix_result_v2",
+    "input_digest": null,
+    "input_digest_status": "UNAVAILABLE",
+    "sealed_result": true,
+    "envelope": null
+  },
+  "closed_QA_01_02": "CLOSED in parent QA; implementation unchanged; original semantic mutations rechecked",
+  "semantic_regression": "semantic_regression.json",
+  "positive": {
+    "status": "VALID",
+    "static_checks": 1231,
+    "classification": "NON_EXECUTABLE"
+  },
+  "tests": {
+    "passed": 75,
+    "failed": 0,
+    "errors": 0
+  },
+  "original_whitelist_unchanged": 50,
+  "protected_files_unchanged": 107,
+  "independent_QA_closure": "PENDING",
+  "next_stage_admission": "NOT_ASSESSED",
+  "execution_admission": "NOT_READY",
+  "return_to": "INDEPENDENT_QA",
+  "stop": true
+}

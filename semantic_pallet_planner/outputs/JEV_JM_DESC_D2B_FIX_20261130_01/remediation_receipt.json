@@ -1,0 +1,111 @@
+{
+  "version": "jm_d2b_minimal_offline_remediation_v1",
+  "parent_QA_commit": "fe6c761dbe6e21d8d23b0971e7af91bbabde9d21",
+  "reviewed_development_commit": "f8726f1a8659ce606fe20eb4e384a73796415386",
+  "scope": "D2B-QA-01/02/03 only",
+  "items": [
+    {
+      "issue": "D2B-QA-01",
+      "developer_status": "LOCALLY_REMEDIATED",
+      "independent_QA_closure": "PENDING",
+      "original_QA_probe": "stage_1_duplicate_stage_2_receive",
+      "baseline_semantic": {
+        "status": "ACCEPTED",
+        "failure": null
+      },
+      "repaired_semantic": {
+        "status": "REJECTED",
+        "failure": {
+          "code": "FIXED_STAGE_CURSOR",
+          "path": "semantic_pallet_planner/outputs/JEV_JM1_B2_FREEZE_CLOSURE_20261112_01/materials/future_runs/baseline_1/stages/000001.json",
+          "pointer": "/checkpoint/cursor"
+        }
+      },
+      "public_byte_gate": {
+        "code": "ORIGINAL_BYTES",
+        "path": "semantic_pallet_planner/outputs/JEV_JM1_B2_FREEZE_CLOSURE_20261112_01/materials/future_runs/baseline_1/stages/000001.json",
+        "pointer": ""
+      },
+      "public_envelope": null,
+      "temporary_copy_outer_hashes_refreshed": true
+    },
+    {
+      "issue": "D2B-QA-02",
+      "developer_status": "LOCALLY_REMEDIATED",
+      "independent_QA_closure": "PENDING",
+      "original_QA_probe": "future_item_id_in_public_candidate_load_change",
+      "baseline_semantic": {
+        "status": "ACCEPTED",
+        "failure": null
+      },
+      "repaired_semantic": {
+        "status": "REJECTED",
+        "failure": {
+          "code": "PUBLIC_LOAD_ALIAS_NOT_OBSERVED",
+          "path": "semantic_pallet_planner/outputs/JEV_JM1_B2_FREEZE_CLOSURE_20261112_01/materials/future_runs/baseline_1/stages/000010.json",
+          "pointer": "/checkpoint/pending_event/context/criteria/C37/load_changes/0/object_id"
+        }
+      },
+      "public_byte_gate": {
+        "code": "ORIGINAL_BYTES",
+        "path": "semantic_pallet_planner/outputs/JEV_JM1_B2_FREEZE_CLOSURE_20261112_01/materials/future_runs/baseline_1/ledger/contexts/JM1_C1_NEW_00100027_controlled_base_3632016712acb138_D0001.json",
+        "pointer": ""
+      },
+      "public_envelope": null,
+      "temporary_copy_outer_hashes_refreshed": true
+    },
+    {
+      "issue": "D2B-QA-03",
+      "developer_status": "LOCALLY_REMEDIATED",
+      "independent_QA_closure": "PENDING",
+      "baseline": {
+        "status": "RAISED",
+        "type": "JevSelectError",
+        "code": "invalid_json",
+        "cli": {
+          "returncode": 1,
+          "stdout_empty": true,
+          "stderr_contains_traceback": true
+        }
+      },
+      "repaired_API_failure": {
+        "code": "INPUT_NOT_CANONICAL",
+        "path": "<input>",
+        "pointer": "/unexpected"
+      },
+      "repaired_CLI": {
+        "returncode": 1,
+        "stdout_empty": false,
+        "stderr_contains_traceback": false,
+        "failure": {
+          "code": "INPUT_NOT_CANONICAL",
+          "path": "/tmp/tmpadelfnqz/overflow.json",
+          "pointer": "/unexpected"
+        },
+        "input_digest_status": "UNAVAILABLE"
+      },
+      "new_result_version": "jev_jm_archive_prefix_result_v2",
+      "input_digest": null,
+      "input_digest_status": "UNAVAILABLE",
+      "ordinary_extra_field": "unchanged SAVED_SCHEMA_jev_jm_archive_prefix_input_v1; CANONICAL digest; empty envelope; API and CLI tested"
+    }
+  ],
+  "original_QA_script_sha256": "101f2a4dcacafcb3e58e4698926e10121db6cf07b3ba266a15f019b85aac056d",
+  "independent_probe_execution": "unchanged QA functions reused; historical source-pinned main not resigned or run",
+  "positive": {
+    "status": "VALID",
+    "static_checks": 1231,
+    "classification": "NON_EXECUTABLE",
+    "source_digest": "1d63c3b6903ebbbcc50cf1e420ad70b01a1b1df7ffa12831aa119de2b3c22c7a"
+  },
+  "evidence_scope": "all saved candidates: floor, empty support and empty load changes; other representations refuse without reconstruction",
+  "tests": {
+    "passed": 71,
+    "semantic_copy_cases": 57
+  },
+  "original_whitelist_unchanged": 50,
+  "execution_admission": "NOT_READY",
+  "next_stage_admission": "NOT_ASSESSED",
+  "return_to": "INDEPENDENT_QA",
+  "stop": true
+}

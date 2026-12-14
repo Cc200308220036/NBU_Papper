@@ -1,0 +1,89 @@
+{
+  "version": "jm_pair_cancel_fix_independent_commands_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "reviewed_head": "0c0581346abaf37432a74c0cbb1eaaaf9969d518",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "environment": {
+    "python": "3.12.16",
+    "environment": "existing miniconda NBU",
+    "python_command": "python after selecting NBU interpreter",
+    "pytest": "MISSING",
+    "tmpdir": "/tmp"
+  },
+  "preflight": "已读测试、替身、子进程和写入位置。复用旧 QA 替身并屏蔽网络、凭证、原候选生成、实际监测、提交和前缀采集",
+  "runs": [
+    {
+      "command": "git rev-parse --show-toplevel HEAD @{upstream}",
+      "exit": 0
+    },
+    {
+      "command": "git branch --show-current",
+      "exit": 0
+    },
+    {
+      "command": "git status --short --branch",
+      "exit": 0
+    },
+    {
+      "command": "git diff --cached --stat",
+      "exit": 0
+    },
+    {
+      "command": "git ls-remote origin refs/heads/dev/jev-select",
+      "exit": 0,
+      "result": "0c0581346abaf37432a74c0cbb1eaaaf9969d518"
+    },
+    {
+      "command": "git diff --check e7f2902b62fc8ae068f09673d6b7198cbbb4929a..0c0581346abaf37432a74c0cbb1eaaaf9969d518",
+      "exit": 0
+    },
+    {
+      "command": "python -m pytest --version",
+      "exit": 1,
+      "result": "NOT_RUN_MISSING_DEPENDENCY",
+      "evidence": "pytest_availability.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_QA_20261203_01/recheck.py archive",
+      "exit": 0,
+      "evidence": "archive.log",
+      "note": "第一次归档探针字段对照误比失败，修正 QA 脚本的字段映射后重跑。原交付保持。"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_QA_20261203_01/recheck.py mutations",
+      "exit": 0,
+      "evidence": "mutations.log",
+      "result": "18 组行为符合期望，2 组复现矛盾汇总被覆盖，进程退出 0 表示成功完成探针"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_QA_20261203_01/recheck.py process",
+      "exit": 0,
+      "child_exits": [
+        23,
+        0,
+        23,
+        0
+      ],
+      "evidence": "process.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py process",
+      "exit": 0,
+      "child_exits": [
+        23,
+        0,
+        23,
+        0
+      ],
+      "evidence": "journal.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py ledger",
+      "exit": 0,
+      "evidence": "ledger.log"
+    }
+  ]
+}

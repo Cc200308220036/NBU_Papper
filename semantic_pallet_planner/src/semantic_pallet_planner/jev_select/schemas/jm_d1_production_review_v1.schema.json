@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_d1_production_review_v1"
+    },
+    "scope": {
+      "const": "P01_REGISTERED_PRODUCTION"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schedule_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "permit_digests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "status": {
+      "const": "READY"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "record_digest",
+    "schedule_digest",
+    "permit_digests",
+    "status",
+    "reviewer"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

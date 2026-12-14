@@ -1,0 +1,2631 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_offline_pair_material_v1"
+    },
+    "classification": {
+      "const": "NON_EXECUTABLE"
+    },
+    "purpose": {
+      "const": "OFFLINE_FORCED_PAIR_MATERIAL_ONLY"
+    },
+    "execution_admission": {
+      "const": "NOT_READY"
+    },
+    "real_calls_authorized": {
+      "const": 0
+    },
+    "pair_id": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "new_identity": {
+      "$ref": "#/$defs/S000"
+    },
+    "lineage": {
+      "$ref": "#/$defs/S012"
+    },
+    "task_bindings": {
+      "$ref": "#/$defs/S015"
+    },
+    "retained": {
+      "$ref": "#/$defs/S070"
+    },
+    "inherited_prefix": {
+      "$ref": "#/$defs/S071"
+    },
+    "first_step": {
+      "$ref": "#/$defs/S073"
+    },
+    "preservation_audit": {
+      "$ref": "#/$defs/S076"
+    },
+    "record_digest": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "classification",
+    "purpose",
+    "execution_admission",
+    "real_calls_authorized",
+    "pair_id",
+    "role",
+    "new_identity",
+    "lineage",
+    "task_bindings",
+    "retained",
+    "inherited_prefix",
+    "first_step",
+    "preservation_audit",
+    "record_digest"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "S000": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "decision_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "request_id",
+        "decision_id"
+      ],
+      "additionalProperties": false
+    },
+    "S001": {
+      "const": {
+        "point_id": "P01_ffcfcc6e4af4",
+        "decision_id": "JM1_C1_NEW_00100027_controlled_base_3632016712acb138_D0001",
+        "stage": 10
+      }
+    },
+    "S002": {
+      "type": "object",
+      "properties": {
+        "jsonschema": {
+          "type": "string"
+        },
+        "numpy": {
+          "type": "string"
+        },
+        "scipy": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "jsonschema",
+        "numpy",
+        "scipy"
+      ],
+      "additionalProperties": false
+    },
+    "S003": {
+      "type": "object",
+      "properties": {
+        "dependencies": {
+          "$ref": "#/$defs/S002"
+        },
+        "python": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dependencies",
+        "python",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "S004": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "S005": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/S004"
+      }
+    },
+    "S006": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "executable_sha256": {
+          "type": "string"
+        },
+        "jsonschema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "python",
+        "platform",
+        "executable_sha256",
+        "jsonschema"
+      ],
+      "additionalProperties": false
+    },
+    "S007": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "source_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source_digest": {
+          "type": "string"
+        },
+        "config_digest": {
+          "type": "string"
+        },
+        "environment": {
+          "$ref": "#/$defs/S006"
+        }
+      },
+      "required": [
+        "role",
+        "source_files",
+        "source_digest",
+        "config_digest",
+        "environment"
+      ],
+      "additionalProperties": false
+    },
+    "S008": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "#/$defs/S004"
+      }
+    },
+    "S009": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "executable_sha256": {
+          "type": "string"
+        },
+        "jsonschema": {
+          "type": "string"
+        },
+        "numpy_metadata": {
+          "type": "string"
+        },
+        "scipy_metadata": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "python",
+        "platform",
+        "executable_sha256",
+        "jsonschema",
+        "numpy_metadata",
+        "scipy_metadata"
+      ],
+      "additionalProperties": false
+    },
+    "S010": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "const": "OFFLINE_PAIR_CONSTRUCTOR_ONLY"
+        },
+        "source_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source_digest": {
+          "type": "string"
+        },
+        "policy_digest": {
+          "type": "string"
+        },
+        "validator_identity_digest": {
+          "type": "string"
+        },
+        "environment": {
+          "$ref": "#/$defs/S009"
+        },
+        "runtime_environment_status": {
+          "const": "NOT_FROZEN_FOR_EXECUTION"
+        }
+      },
+      "required": [
+        "role",
+        "source_files",
+        "source_digest",
+        "policy_digest",
+        "validator_identity_digest",
+        "environment",
+        "runtime_environment_status"
+      ],
+      "additionalProperties": false
+    },
+    "S011": {
+      "type": "object",
+      "properties": {
+        "activation": {
+          "type": "string"
+        },
+        "execution": {
+          "type": "string"
+        },
+        "raw_task": {
+          "type": "string"
+        },
+        "runtime_task": {
+          "type": "string"
+        },
+        "config": {
+          "type": "string"
+        },
+        "target_record": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "observation": {
+          "type": "string"
+        },
+        "bundle": {
+          "type": "string"
+        },
+        "context": {
+          "type": "string"
+        },
+        "public_projection": {
+          "type": "string"
+        },
+        "inherited_monitor_result": {
+          "type": "string"
+        },
+        "pair": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "activation",
+        "execution",
+        "raw_task",
+        "runtime_task",
+        "config",
+        "target_record",
+        "state",
+        "observation",
+        "bundle",
+        "context",
+        "public_projection",
+        "inherited_monitor_result",
+        "pair"
+      ],
+      "additionalProperties": false
+    },
+    "S012": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/S001"
+        },
+        "historical_identity": {
+          "$ref": "#/$defs/S003"
+        },
+        "historical_dependencies": {
+          "const": "SAVED_DECLARATION_ONLY"
+        },
+        "current_validator_identity": {
+          "$ref": "#/$defs/S007"
+        },
+        "constructor_identity": {
+          "$ref": "#/$defs/S010"
+        },
+        "construction_input_digest": {
+          "type": "string"
+        },
+        "validation_result_digest": {
+          "type": "string"
+        },
+        "evidence_envelope_digest": {
+          "type": "string"
+        },
+        "saved_bindings": {
+          "$ref": "#/$defs/S011"
+        }
+      },
+      "required": [
+        "target",
+        "historical_identity",
+        "historical_dependencies",
+        "current_validator_identity",
+        "constructor_identity",
+        "construction_input_digest",
+        "validation_result_digest",
+        "evidence_envelope_digest",
+        "saved_bindings"
+      ],
+      "additionalProperties": false
+    },
+    "S013": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "number"
+        },
+        "pointer": {
+          "type": "string"
+        },
+        "value_digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "pointer",
+        "value_digest"
+      ],
+      "additionalProperties": false
+    },
+    "S014": {
+      "type": "object",
+      "properties": {
+        "data_identity": {
+          "type": "string"
+        },
+        "monitor_identity": {
+          "type": "string"
+        },
+        "physical_identity": {
+          "type": "string"
+        },
+        "strategy_identity": {
+          "type": "string"
+        },
+        "task_identity": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "data_identity",
+        "monitor_identity",
+        "physical_identity",
+        "strategy_identity",
+        "task_identity"
+      ],
+      "additionalProperties": false
+    },
+    "S015": {
+      "type": "object",
+      "properties": {
+        "raw_task": {
+          "$ref": "#/$defs/S013"
+        },
+        "runtime_task": {
+          "$ref": "#/$defs/S013"
+        },
+        "frozen_task_digest": {
+          "type": "string"
+        },
+        "historical_runtime_identity": {
+          "$ref": "#/$defs/S014"
+        },
+        "historical_config": {
+          "$ref": "#/$defs/S013"
+        }
+      },
+      "required": [
+        "raw_task",
+        "runtime_task",
+        "frozen_task_digest",
+        "historical_runtime_identity",
+        "historical_config"
+      ],
+      "additionalProperties": false
+    },
+    "S016": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "string"
+      }
+    },
+    "S017": {
+      "type": "object",
+      "properties": {
+        "max_top_load_kg": {
+          "type": "number"
+        },
+        "no_top_load": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "max_top_load_kg",
+        "no_top_load"
+      ],
+      "additionalProperties": false
+    },
+    "S018": {
+      "type": "object",
+      "properties": {
+        "reinforced": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "reinforced"
+      ],
+      "additionalProperties": false
+    },
+    "S019": {
+      "type": "object",
+      "properties": {
+        "cargo_category": {
+          "type": "string"
+        },
+        "labels": {
+          "$ref": "#/$defs/S017"
+        },
+        "object_id": {
+          "type": "string"
+        },
+        "packaging": {
+          "$ref": "#/$defs/S018"
+        },
+        "physical_top_load_limit_kg": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "cargo_category",
+        "labels",
+        "object_id",
+        "packaging",
+        "physical_top_load_limit_kg"
+      ],
+      "additionalProperties": false
+    },
+    "S020": {
+      "type": "object",
+      "properties": {
+        "item_01": {
+          "$ref": "#/$defs/S019"
+        },
+        "item_02": {
+          "$ref": "#/$defs/S019"
+        },
+        "item_03": {
+          "$ref": "#/$defs/S019"
+        },
+        "item_04": {
+          "$ref": "#/$defs/S019"
+        }
+      },
+      "required": [
+        "item_01",
+        "item_02",
+        "item_03",
+        "item_04"
+      ],
+      "additionalProperties": false
+    },
+    "S021": {
+      "type": "object",
+      "properties": {
+        "container_id": {
+          "type": "string"
+        },
+        "coordinate_frame": {
+          "type": "string"
+        },
+        "length_mm": {
+          "type": "number"
+        },
+        "max_height_mm": {
+          "type": "number"
+        },
+        "max_payload_kg": {
+          "type": "number"
+        },
+        "width_mm": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "container_id",
+        "coordinate_frame",
+        "length_mm",
+        "max_height_mm",
+        "max_payload_kg",
+        "width_mm"
+      ],
+      "additionalProperties": false
+    },
+    "S022": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "length": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "height",
+        "length",
+        "width"
+      ],
+      "additionalProperties": false
+    },
+    "S023": {
+      "type": "object",
+      "properties": {
+        "dimensions_mm": {
+          "$ref": "#/$defs/S022"
+        },
+        "fragile": {
+          "type": "boolean"
+        },
+        "item_id": {
+          "type": "string"
+        },
+        "mass_kg": {
+          "type": "number"
+        },
+        "product_category": {
+          "type": "string"
+        },
+        "stackable": {
+          "type": "boolean"
+        },
+        "top_load_limit_kg_synthetic": {
+          "type": "number"
+        },
+        "weight_class": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimensions_mm",
+        "fragile",
+        "item_id",
+        "mass_kg",
+        "product_category",
+        "stackable",
+        "top_load_limit_kg_synthetic",
+        "weight_class"
+      ],
+      "additionalProperties": false
+    },
+    "S024": {
+      "type": "object",
+      "properties": {
+        "arrival_index": {
+          "type": "number"
+        },
+        "item": {
+          "$ref": "#/$defs/S023"
+        },
+        "slot": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "arrival_index",
+        "item",
+        "slot"
+      ],
+      "additionalProperties": false
+    },
+    "S025": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/S024"
+      }
+    },
+    "S026": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "S027": {
+      "type": "object",
+      "properties": {
+        "x_mm": {
+          "type": "number"
+        },
+        "y_mm": {
+          "type": "number"
+        },
+        "yaw_deg": {
+          "type": "number"
+        },
+        "z_base_mm": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x_mm",
+        "y_mm",
+        "yaw_deg",
+        "z_base_mm"
+      ],
+      "additionalProperties": false
+    },
+    "S028": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 0,
+      "items": false
+    },
+    "S029": {
+      "type": "object",
+      "properties": {
+        "dimensions_mm": {
+          "$ref": "#/$defs/S022"
+        },
+        "fragile": {
+          "type": "boolean"
+        },
+        "item_id": {
+          "type": "string"
+        },
+        "mass_kg": {
+          "type": "number"
+        },
+        "oriented_size_mm": {
+          "$ref": "#/$defs/S026"
+        },
+        "pose": {
+          "$ref": "#/$defs/S027"
+        },
+        "product_category": {
+          "type": "string"
+        },
+        "stackable": {
+          "type": "boolean"
+        },
+        "support_fractions": {
+          "$ref": "#/$defs/S028"
+        },
+        "supported_load_kg": {
+          "type": "number"
+        },
+        "top_load_limit_kg_synthetic": {
+          "type": "number"
+        },
+        "weight_class": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimensions_mm",
+        "fragile",
+        "item_id",
+        "mass_kg",
+        "oriented_size_mm",
+        "pose",
+        "product_category",
+        "stackable",
+        "support_fractions",
+        "supported_load_kg",
+        "top_load_limit_kg_synthetic",
+        "weight_class"
+      ],
+      "additionalProperties": false
+    },
+    "S030": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "#/$defs/S029"
+      }
+    },
+    "S031": {
+      "type": "object",
+      "properties": {
+        "arrival_count": {
+          "type": "number"
+        },
+        "arrived_ids": {
+          "$ref": "#/$defs/S016"
+        },
+        "attributes": {
+          "$ref": "#/$defs/S020"
+        },
+        "buffer_capacity": {
+          "type": "number"
+        },
+        "container": {
+          "$ref": "#/$defs/S021"
+        },
+        "end_of_stream": {
+          "type": "boolean"
+        },
+        "event_index": {
+          "type": "number"
+        },
+        "pending_items": {
+          "$ref": "#/$defs/S025"
+        },
+        "placed_count": {
+          "type": "number"
+        },
+        "placed_items": {
+          "$ref": "#/$defs/S030"
+        }
+      },
+      "required": [
+        "arrival_count",
+        "arrived_ids",
+        "attributes",
+        "buffer_capacity",
+        "container",
+        "end_of_stream",
+        "event_index",
+        "pending_items",
+        "placed_count",
+        "placed_items"
+      ],
+      "additionalProperties": false
+    },
+    "S032": {
+      "type": "object",
+      "properties": {
+        "cargo_category": {
+          "type": "string"
+        },
+        "dimensions_mm": {
+          "$ref": "#/$defs/S022"
+        },
+        "fragile": {
+          "type": "boolean"
+        },
+        "labels": {
+          "$ref": "#/$defs/S017"
+        },
+        "mass_kg": {
+          "type": "number"
+        },
+        "object_id": {
+          "type": "string"
+        },
+        "packaging": {
+          "$ref": "#/$defs/S018"
+        },
+        "physical_top_load_limit_kg": {
+          "type": "number"
+        },
+        "stackable": {
+          "type": "boolean"
+        },
+        "weight_class": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "cargo_category",
+        "dimensions_mm",
+        "fragile",
+        "labels",
+        "mass_kg",
+        "object_id",
+        "packaging",
+        "physical_top_load_limit_kg",
+        "stackable",
+        "weight_class"
+      ],
+      "additionalProperties": false
+    },
+    "S033": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/S032"
+      }
+    },
+    "S034": {
+      "type": "object",
+      "properties": {
+        "arrival_index": {
+          "type": "number"
+        },
+        "object_id": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "arrival_index",
+        "object_id",
+        "slot"
+      ],
+      "additionalProperties": false
+    },
+    "S035": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/S034"
+      }
+    },
+    "S036": {
+      "type": "object",
+      "properties": {
+        "capacity": {
+          "type": "number"
+        },
+        "end_of_stream": {
+          "type": "boolean"
+        },
+        "event_index": {
+          "type": "number"
+        },
+        "pending": {
+          "$ref": "#/$defs/S035"
+        }
+      },
+      "required": [
+        "capacity",
+        "end_of_stream",
+        "event_index",
+        "pending"
+      ],
+      "additionalProperties": false
+    },
+    "S037": {
+      "type": "object",
+      "properties": {
+        "cargo_category": {
+          "type": "string"
+        },
+        "dimensions_mm": {
+          "$ref": "#/$defs/S022"
+        },
+        "fragile": {
+          "type": "boolean"
+        },
+        "labels": {
+          "$ref": "#/$defs/S017"
+        },
+        "mass_kg": {
+          "type": "number"
+        },
+        "object_id": {
+          "type": "string"
+        },
+        "oriented_size_mm": {
+          "$ref": "#/$defs/S026"
+        },
+        "packaging": {
+          "$ref": "#/$defs/S018"
+        },
+        "physical_top_load_limit_kg": {
+          "type": "number"
+        },
+        "pose": {
+          "$ref": "#/$defs/S027"
+        },
+        "stackable": {
+          "type": "boolean"
+        },
+        "weight_class": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "cargo_category",
+        "dimensions_mm",
+        "fragile",
+        "labels",
+        "mass_kg",
+        "object_id",
+        "oriented_size_mm",
+        "packaging",
+        "physical_top_load_limit_kg",
+        "pose",
+        "stackable",
+        "weight_class"
+      ],
+      "additionalProperties": false
+    },
+    "S038": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "#/$defs/S037"
+      }
+    },
+    "S039": {
+      "type": "object",
+      "properties": {
+        "length": {
+          "type": "string"
+        },
+        "mass": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "length",
+        "mass"
+      ],
+      "additionalProperties": false
+    },
+    "S040": {
+      "type": "object",
+      "properties": {
+        "available_objects": {
+          "$ref": "#/$defs/S033"
+        },
+        "buffer_context": {
+          "$ref": "#/$defs/S036"
+        },
+        "capability_version": {
+          "type": "string"
+        },
+        "container": {
+          "$ref": "#/$defs/S021"
+        },
+        "coordinate_convention": {
+          "type": "string"
+        },
+        "images": {
+          "$ref": "#/$defs/S028"
+        },
+        "instruction_digest": {
+          "type": "string"
+        },
+        "instruction_text": {
+          "type": "string"
+        },
+        "observation_digest": {
+          "type": "string"
+        },
+        "placed_objects": {
+          "$ref": "#/$defs/S038"
+        },
+        "placement_convention": {
+          "type": "string"
+        },
+        "regions": {
+          "$ref": "#/$defs/S028"
+        },
+        "rendering_version": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "sampling_grid_mm": {
+          "$ref": "#/$defs/S026"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "spatial_eps_mm": {
+          "type": "number"
+        },
+        "state_hash": {
+          "type": "string"
+        },
+        "units": {
+          "$ref": "#/$defs/S039"
+        }
+      },
+      "required": [
+        "available_objects",
+        "buffer_context",
+        "capability_version",
+        "container",
+        "coordinate_convention",
+        "images",
+        "instruction_digest",
+        "instruction_text",
+        "observation_digest",
+        "placed_objects",
+        "placement_convention",
+        "regions",
+        "rendering_version",
+        "request_id",
+        "sampling_grid_mm",
+        "schema_version",
+        "spatial_eps_mm",
+        "state_hash",
+        "units"
+      ],
+      "additionalProperties": false
+    },
+    "S041": {
+      "type": "object",
+      "properties": {
+        "insufficient_support": {
+          "type": "number"
+        },
+        "out_of_bounds": {
+          "type": "number"
+        },
+        "overlap": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "insufficient_support",
+        "out_of_bounds",
+        "overlap"
+      ],
+      "additionalProperties": false
+    },
+    "S042": {
+      "type": "object",
+      "properties": {
+        "enumeration_attempts": {
+          "type": "number"
+        },
+        "pick_item_id": {
+          "type": "string"
+        },
+        "rejections": {
+          "$ref": "#/$defs/S041"
+        },
+        "returned": {
+          "type": "number"
+        },
+        "sampled_physical": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "enumeration_attempts",
+        "pick_item_id",
+        "rejections",
+        "returned",
+        "sampled_physical"
+      ],
+      "additionalProperties": false
+    },
+    "S043": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/S042"
+      }
+    },
+    "S044": {
+      "type": "object",
+      "properties": {
+        "ems_id": {
+          "type": "string"
+        },
+        "ems_type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ems_id",
+        "ems_type"
+      ],
+      "additionalProperties": false
+    },
+    "S045": {
+      "type": "object",
+      "properties": {
+        "balance": {
+          "type": "number"
+        },
+        "compactness": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "stability": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "balance",
+        "compactness",
+        "height",
+        "stability"
+      ],
+      "additionalProperties": false
+    },
+    "S046": {
+      "type": "object",
+      "properties": {
+        "downward_load_kg": {
+          "type": "number"
+        },
+        "minimum_remaining_capacity_kg": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "downward_load_kg",
+        "minimum_remaining_capacity_kg"
+      ],
+      "additionalProperties": false
+    },
+    "S047": {
+      "type": "object",
+      "properties": {
+        "center_of_mass_offset_mm": {
+          "type": "number"
+        },
+        "max_height_mm": {
+          "type": "number"
+        },
+        "volume_utilization": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "center_of_mass_offset_mm",
+        "max_height_mm",
+        "volume_utilization"
+      ],
+      "additionalProperties": false
+    },
+    "S048": {
+      "type": "object",
+      "properties": {
+        "com_margin_mm": {
+          "type": "number"
+        },
+        "support_item_ids": {
+          "$ref": "#/$defs/S028"
+        },
+        "support_ratio": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "com_margin_mm",
+        "support_item_ids",
+        "support_ratio"
+      ],
+      "additionalProperties": false
+    },
+    "S049": {
+      "type": "object",
+      "properties": {
+        "candidate_fingerprint": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "ems": {
+          "$ref": "#/$defs/S044"
+        },
+        "geometry_score_components": {
+          "$ref": "#/$defs/S045"
+        },
+        "load": {
+          "$ref": "#/$defs/S046"
+        },
+        "oriented_size_mm": {
+          "$ref": "#/$defs/S026"
+        },
+        "physical_rejection_reasons": {
+          "$ref": "#/$defs/S028"
+        },
+        "physical_valid": {
+          "type": "boolean"
+        },
+        "pick_item_id": {
+          "type": "string"
+        },
+        "pose": {
+          "$ref": "#/$defs/S027"
+        },
+        "resulting_geometry": {
+          "$ref": "#/$defs/S047"
+        },
+        "support": {
+          "$ref": "#/$defs/S048"
+        }
+      },
+      "required": [
+        "candidate_fingerprint",
+        "candidate_id",
+        "ems",
+        "geometry_score_components",
+        "load",
+        "oriented_size_mm",
+        "physical_rejection_reasons",
+        "physical_valid",
+        "pick_item_id",
+        "pose",
+        "resulting_geometry",
+        "support"
+      ],
+      "additionalProperties": false
+    },
+    "S050": {
+      "type": "array",
+      "minItems": 48,
+      "maxItems": 48,
+      "items": {
+        "$ref": "#/$defs/S049"
+      }
+    },
+    "S051": {
+      "type": "object",
+      "properties": {
+        "business_mode": {
+          "type": "string"
+        },
+        "candidate_backend": {
+          "type": "string"
+        },
+        "experiment_protocol": {
+          "type": "string"
+        },
+        "generation_counts": {
+          "$ref": "#/$defs/S043"
+        },
+        "generator_config_digest": {
+          "type": "string"
+        },
+        "observation_digest": {
+          "type": "string"
+        },
+        "physical_candidates": {
+          "$ref": "#/$defs/S050"
+        },
+        "physical_digest": {
+          "type": "string"
+        },
+        "policy_digest": {
+          "type": "string"
+        },
+        "selectable_candidates": {
+          "$ref": "#/$defs/S050"
+        },
+        "selectable_digest": {
+          "type": "string"
+        },
+        "selectable_pool": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "business_mode",
+        "candidate_backend",
+        "experiment_protocol",
+        "generation_counts",
+        "generator_config_digest",
+        "observation_digest",
+        "physical_candidates",
+        "physical_digest",
+        "policy_digest",
+        "selectable_candidates",
+        "selectable_digest",
+        "selectable_pool",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "S052": {
+      "type": "object",
+      "properties": {
+        "com_margin_mm": {
+          "type": "number"
+        },
+        "geometry_score": {
+          "type": "number"
+        },
+        "resulting_max_height_mm": {
+          "type": "number"
+        },
+        "resulting_volume_utilization": {
+          "type": "number"
+        },
+        "support_fractions": {
+          "$ref": "#/$defs/S028"
+        },
+        "support_ratio": {
+          "type": "number"
+        },
+        "supported_by": {
+          "$ref": "#/$defs/S028"
+        }
+      },
+      "required": [
+        "com_margin_mm",
+        "geometry_score",
+        "resulting_max_height_mm",
+        "resulting_volume_utilization",
+        "support_fractions",
+        "support_ratio",
+        "supported_by"
+      ],
+      "additionalProperties": false
+    },
+    "S053": {
+      "type": "object",
+      "properties": {
+        "features": {
+          "$ref": "#/$defs/S052"
+        },
+        "load_changes": {
+          "$ref": "#/$defs/S028"
+        },
+        "oriented_size_mm": {
+          "$ref": "#/$defs/S026"
+        },
+        "pick_object": {
+          "type": "string"
+        },
+        "pose": {
+          "$ref": "#/$defs/S027"
+        }
+      },
+      "required": [
+        "features",
+        "load_changes",
+        "oriented_size_mm",
+        "pick_object",
+        "pose"
+      ],
+      "additionalProperties": false
+    },
+    "S054": {
+      "type": "object",
+      "properties": {
+        "C01": {
+          "$ref": "#/$defs/S053"
+        },
+        "C02": {
+          "$ref": "#/$defs/S053"
+        },
+        "C03": {
+          "$ref": "#/$defs/S053"
+        },
+        "C04": {
+          "$ref": "#/$defs/S053"
+        },
+        "C05": {
+          "$ref": "#/$defs/S053"
+        },
+        "C06": {
+          "$ref": "#/$defs/S053"
+        },
+        "C07": {
+          "$ref": "#/$defs/S053"
+        },
+        "C08": {
+          "$ref": "#/$defs/S053"
+        },
+        "C09": {
+          "$ref": "#/$defs/S053"
+        },
+        "C10": {
+          "$ref": "#/$defs/S053"
+        },
+        "C11": {
+          "$ref": "#/$defs/S053"
+        },
+        "C12": {
+          "$ref": "#/$defs/S053"
+        },
+        "C13": {
+          "$ref": "#/$defs/S053"
+        },
+        "C14": {
+          "$ref": "#/$defs/S053"
+        },
+        "C15": {
+          "$ref": "#/$defs/S053"
+        },
+        "C16": {
+          "$ref": "#/$defs/S053"
+        },
+        "C17": {
+          "$ref": "#/$defs/S053"
+        },
+        "C18": {
+          "$ref": "#/$defs/S053"
+        },
+        "C19": {
+          "$ref": "#/$defs/S053"
+        },
+        "C20": {
+          "$ref": "#/$defs/S053"
+        },
+        "C21": {
+          "$ref": "#/$defs/S053"
+        },
+        "C22": {
+          "$ref": "#/$defs/S053"
+        },
+        "C23": {
+          "$ref": "#/$defs/S053"
+        },
+        "C24": {
+          "$ref": "#/$defs/S053"
+        },
+        "C25": {
+          "$ref": "#/$defs/S053"
+        },
+        "C26": {
+          "$ref": "#/$defs/S053"
+        },
+        "C27": {
+          "$ref": "#/$defs/S053"
+        },
+        "C28": {
+          "$ref": "#/$defs/S053"
+        },
+        "C29": {
+          "$ref": "#/$defs/S053"
+        },
+        "C30": {
+          "$ref": "#/$defs/S053"
+        },
+        "C31": {
+          "$ref": "#/$defs/S053"
+        },
+        "C32": {
+          "$ref": "#/$defs/S053"
+        },
+        "C33": {
+          "$ref": "#/$defs/S053"
+        },
+        "C34": {
+          "$ref": "#/$defs/S053"
+        },
+        "C35": {
+          "$ref": "#/$defs/S053"
+        },
+        "C36": {
+          "$ref": "#/$defs/S053"
+        },
+        "C37": {
+          "$ref": "#/$defs/S053"
+        },
+        "C38": {
+          "$ref": "#/$defs/S053"
+        },
+        "C39": {
+          "$ref": "#/$defs/S053"
+        },
+        "C40": {
+          "$ref": "#/$defs/S053"
+        },
+        "C41": {
+          "$ref": "#/$defs/S053"
+        },
+        "C42": {
+          "$ref": "#/$defs/S053"
+        },
+        "C43": {
+          "$ref": "#/$defs/S053"
+        },
+        "C44": {
+          "$ref": "#/$defs/S053"
+        },
+        "C45": {
+          "$ref": "#/$defs/S053"
+        },
+        "C46": {
+          "$ref": "#/$defs/S053"
+        },
+        "C47": {
+          "$ref": "#/$defs/S053"
+        },
+        "C48": {
+          "$ref": "#/$defs/S053"
+        }
+      },
+      "required": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38",
+        "C39",
+        "C40",
+        "C41",
+        "C42",
+        "C43",
+        "C44",
+        "C45",
+        "C46",
+        "C47",
+        "C48"
+      ],
+      "additionalProperties": false
+    },
+    "S055": {
+      "type": "object",
+      "properties": {
+        "candidate_digest": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "pick_item_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_digest",
+        "candidate_id",
+        "pick_item_id"
+      ],
+      "additionalProperties": false
+    },
+    "S056": {
+      "type": "object",
+      "properties": {
+        "C01": {
+          "$ref": "#/$defs/S055"
+        },
+        "C02": {
+          "$ref": "#/$defs/S055"
+        },
+        "C03": {
+          "$ref": "#/$defs/S055"
+        },
+        "C04": {
+          "$ref": "#/$defs/S055"
+        },
+        "C05": {
+          "$ref": "#/$defs/S055"
+        },
+        "C06": {
+          "$ref": "#/$defs/S055"
+        },
+        "C07": {
+          "$ref": "#/$defs/S055"
+        },
+        "C08": {
+          "$ref": "#/$defs/S055"
+        },
+        "C09": {
+          "$ref": "#/$defs/S055"
+        },
+        "C10": {
+          "$ref": "#/$defs/S055"
+        },
+        "C11": {
+          "$ref": "#/$defs/S055"
+        },
+        "C12": {
+          "$ref": "#/$defs/S055"
+        },
+        "C13": {
+          "$ref": "#/$defs/S055"
+        },
+        "C14": {
+          "$ref": "#/$defs/S055"
+        },
+        "C15": {
+          "$ref": "#/$defs/S055"
+        },
+        "C16": {
+          "$ref": "#/$defs/S055"
+        },
+        "C17": {
+          "$ref": "#/$defs/S055"
+        },
+        "C18": {
+          "$ref": "#/$defs/S055"
+        },
+        "C19": {
+          "$ref": "#/$defs/S055"
+        },
+        "C20": {
+          "$ref": "#/$defs/S055"
+        },
+        "C21": {
+          "$ref": "#/$defs/S055"
+        },
+        "C22": {
+          "$ref": "#/$defs/S055"
+        },
+        "C23": {
+          "$ref": "#/$defs/S055"
+        },
+        "C24": {
+          "$ref": "#/$defs/S055"
+        },
+        "C25": {
+          "$ref": "#/$defs/S055"
+        },
+        "C26": {
+          "$ref": "#/$defs/S055"
+        },
+        "C27": {
+          "$ref": "#/$defs/S055"
+        },
+        "C28": {
+          "$ref": "#/$defs/S055"
+        },
+        "C29": {
+          "$ref": "#/$defs/S055"
+        },
+        "C30": {
+          "$ref": "#/$defs/S055"
+        },
+        "C31": {
+          "$ref": "#/$defs/S055"
+        },
+        "C32": {
+          "$ref": "#/$defs/S055"
+        },
+        "C33": {
+          "$ref": "#/$defs/S055"
+        },
+        "C34": {
+          "$ref": "#/$defs/S055"
+        },
+        "C35": {
+          "$ref": "#/$defs/S055"
+        },
+        "C36": {
+          "$ref": "#/$defs/S055"
+        },
+        "C37": {
+          "$ref": "#/$defs/S055"
+        },
+        "C38": {
+          "$ref": "#/$defs/S055"
+        },
+        "C39": {
+          "$ref": "#/$defs/S055"
+        },
+        "C40": {
+          "$ref": "#/$defs/S055"
+        },
+        "C41": {
+          "$ref": "#/$defs/S055"
+        },
+        "C42": {
+          "$ref": "#/$defs/S055"
+        },
+        "C43": {
+          "$ref": "#/$defs/S055"
+        },
+        "C44": {
+          "$ref": "#/$defs/S055"
+        },
+        "C45": {
+          "$ref": "#/$defs/S055"
+        },
+        "C46": {
+          "$ref": "#/$defs/S055"
+        },
+        "C47": {
+          "$ref": "#/$defs/S055"
+        },
+        "C48": {
+          "$ref": "#/$defs/S055"
+        }
+      },
+      "required": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38",
+        "C39",
+        "C40",
+        "C41",
+        "C42",
+        "C43",
+        "C44",
+        "C45",
+        "C46",
+        "C47",
+        "C48"
+      ],
+      "additionalProperties": false
+    },
+    "S057": {
+      "type": "object",
+      "properties": {
+        "config_digest": {
+          "type": "string"
+        },
+        "criteria_digest": {
+          "type": "string"
+        },
+        "decision_id": {
+          "type": "string"
+        },
+        "event_index": {
+          "type": "number"
+        },
+        "feature_version": {
+          "type": "string"
+        },
+        "generator_config_digest": {
+          "type": "string"
+        },
+        "instruction_digest": {
+          "type": "string"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "mapping_digest": {
+          "type": "string"
+        },
+        "model_state_digest": {
+          "type": "string"
+        },
+        "observation_digest": {
+          "type": "string"
+        },
+        "physical_digest": {
+          "type": "string"
+        },
+        "policy_digest": {
+          "type": "string"
+        },
+        "prompt_version": {
+          "type": "string"
+        },
+        "request_body_digest": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "runtime_identity": {
+          "$ref": "#/$defs/S014"
+        },
+        "selectable_digest": {
+          "type": "string"
+        },
+        "state_hash": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "config_digest",
+        "criteria_digest",
+        "decision_id",
+        "event_index",
+        "feature_version",
+        "generator_config_digest",
+        "instruction_digest",
+        "job_id",
+        "mapping_digest",
+        "model_state_digest",
+        "observation_digest",
+        "physical_digest",
+        "policy_digest",
+        "prompt_version",
+        "request_body_digest",
+        "request_id",
+        "runtime_identity",
+        "selectable_digest",
+        "state_hash"
+      ],
+      "additionalProperties": false
+    },
+    "S058": {
+      "type": "object",
+      "properties": {
+        "centroid_model": {
+          "type": "string"
+        },
+        "mass_distribution": {
+          "type": "string"
+        },
+        "support_model": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "centroid_model",
+        "mass_distribution",
+        "support_model"
+      ],
+      "additionalProperties": false
+    },
+    "S059": {
+      "type": "object",
+      "properties": {
+        "capacity_utilization": {
+          "type": "number"
+        },
+        "current_top_load_kg": {
+          "type": "number"
+        },
+        "dimensions_mm": {
+          "$ref": "#/$defs/S022"
+        },
+        "effective_top_permission_kg": {
+          "type": "number"
+        },
+        "mass_kg": {
+          "type": "number"
+        },
+        "max_top_load_kg": {
+          "type": "number"
+        },
+        "object_id": {
+          "type": "string"
+        },
+        "remaining_top_load_kg": {
+          "type": "number"
+        },
+        "stackable": {
+          "type": "boolean"
+        },
+        "utilization_status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "capacity_utilization",
+        "current_top_load_kg",
+        "dimensions_mm",
+        "effective_top_permission_kg",
+        "mass_kg",
+        "max_top_load_kg",
+        "object_id",
+        "remaining_top_load_kg",
+        "stackable",
+        "utilization_status"
+      ],
+      "additionalProperties": false
+    },
+    "S060": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/S059"
+      }
+    },
+    "S061": {
+      "type": "object",
+      "properties": {
+        "capacity": {
+          "type": "number"
+        },
+        "end_of_stream": {
+          "type": "boolean"
+        },
+        "pending": {
+          "$ref": "#/$defs/S035"
+        }
+      },
+      "required": [
+        "capacity",
+        "end_of_stream",
+        "pending"
+      ],
+      "additionalProperties": false
+    },
+    "S062": {
+      "type": "object",
+      "properties": {
+        "length_mm": {
+          "type": "number"
+        },
+        "max_height_mm": {
+          "type": "number"
+        },
+        "max_payload_kg": {
+          "type": "number"
+        },
+        "width_mm": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "length_mm",
+        "max_height_mm",
+        "max_payload_kg",
+        "width_mm"
+      ],
+      "additionalProperties": false
+    },
+    "S063": {
+      "type": "object",
+      "properties": {
+        "capacity_utilization": {
+          "type": "number"
+        },
+        "centroid_mm": {
+          "$ref": "#/$defs/S026"
+        },
+        "current_top_load_kg": {
+          "type": "number"
+        },
+        "dimensions_mm": {
+          "$ref": "#/$defs/S022"
+        },
+        "effective_top_permission_kg": {
+          "type": "number"
+        },
+        "mass_kg": {
+          "type": "number"
+        },
+        "max_top_load_kg": {
+          "type": "number"
+        },
+        "object_id": {
+          "type": "string"
+        },
+        "oriented_size_mm": {
+          "$ref": "#/$defs/S026"
+        },
+        "pose": {
+          "$ref": "#/$defs/S027"
+        },
+        "remaining_top_load_kg": {
+          "type": "number"
+        },
+        "stackable": {
+          "type": "boolean"
+        },
+        "support_fractions": {
+          "$ref": "#/$defs/S028"
+        },
+        "utilization_status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "capacity_utilization",
+        "centroid_mm",
+        "current_top_load_kg",
+        "dimensions_mm",
+        "effective_top_permission_kg",
+        "mass_kg",
+        "max_top_load_kg",
+        "object_id",
+        "oriented_size_mm",
+        "pose",
+        "remaining_top_load_kg",
+        "stackable",
+        "support_fractions",
+        "utilization_status"
+      ],
+      "additionalProperties": false
+    },
+    "S064": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "#/$defs/S063"
+      }
+    },
+    "S065": {
+      "type": "object",
+      "properties": {
+        "assumptions": {
+          "$ref": "#/$defs/S058"
+        },
+        "available_objects": {
+          "$ref": "#/$defs/S060"
+        },
+        "buffer": {
+          "$ref": "#/$defs/S061"
+        },
+        "container": {
+          "$ref": "#/$defs/S062"
+        },
+        "coordinate_convention": {
+          "type": "string"
+        },
+        "memories": {
+          "$ref": "#/$defs/S028"
+        },
+        "objective": {
+          "type": "string"
+        },
+        "placed_objects": {
+          "$ref": "#/$defs/S064"
+        },
+        "units": {
+          "$ref": "#/$defs/S039"
+        }
+      },
+      "required": [
+        "assumptions",
+        "available_objects",
+        "buffer",
+        "container",
+        "coordinate_convention",
+        "memories",
+        "objective",
+        "placed_objects",
+        "units"
+      ],
+      "additionalProperties": false
+    },
+    "S066": {
+      "type": "object",
+      "properties": {
+        "criteria": {
+          "$ref": "#/$defs/S054"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "criteria",
+        "instructions",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "S067": {
+      "type": "object",
+      "properties": {
+        "next_action": {
+          "$ref": "#/$defs/S066"
+        }
+      },
+      "required": [
+        "next_action"
+      ],
+      "additionalProperties": false
+    },
+    "S068": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "questions": {
+          "$ref": "#/$defs/S067"
+        },
+        "state": {
+          "$ref": "#/$defs/S065"
+        }
+      },
+      "required": [
+        "model",
+        "questions",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "S069": {
+      "type": "object",
+      "properties": {
+        "criteria": {
+          "$ref": "#/$defs/S054"
+        },
+        "display_mapping": {
+          "$ref": "#/$defs/S056"
+        },
+        "local_binding": {
+          "$ref": "#/$defs/S057"
+        },
+        "model_state": {
+          "$ref": "#/$defs/S065"
+        },
+        "request_body": {
+          "$ref": "#/$defs/S068"
+        },
+        "route": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "criteria",
+        "display_mapping",
+        "local_binding",
+        "model_state",
+        "request_body",
+        "route",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "S070": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/S031"
+        },
+        "arrival_cursor": {
+          "const": 4
+        },
+        "historical_decision_index": {
+          "const": 1
+        },
+        "observation": {
+          "$ref": "#/$defs/S040"
+        },
+        "bundle": {
+          "$ref": "#/$defs/S051"
+        },
+        "context": {
+          "$ref": "#/$defs/S069"
+        }
+      },
+      "required": [
+        "state",
+        "arrival_cursor",
+        "historical_decision_index",
+        "observation",
+        "bundle",
+        "context"
+      ],
+      "additionalProperties": false
+    },
+    "S071": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "SAVED_STABLE_COMMIT_EVIDENCE"
+        },
+        "monitor_record": {
+          "$ref": "#/$defs/S013"
+        },
+        "commit_record": {
+          "$ref": "#/$defs/S013"
+        },
+        "ready_record": {
+          "$ref": "#/$defs/S013"
+        },
+        "events": {
+          "$ref": "#/$defs/S013"
+        },
+        "state_digest": {
+          "type": "string"
+        },
+        "monitor_result_digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "monitor_record",
+        "commit_record",
+        "ready_record",
+        "events",
+        "state_digest",
+        "monitor_result_digest"
+      ],
+      "additionalProperties": false
+    },
+    "S072": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "state_hash": {
+          "type": "string"
+        },
+        "observation_digest": {
+          "type": "string"
+        },
+        "instruction_digest": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "candidate_set_digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "state_hash",
+        "observation_digest",
+        "instruction_digest",
+        "candidate_id",
+        "candidate_set_digest"
+      ],
+      "additionalProperties": false
+    },
+    "S073": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "jm_offline_forced_choice_v1"
+        },
+        "phase": {
+          "const": "FORCED_SELECTED_NOT_MONITORED"
+        },
+        "source": {
+          "const": "FIXED_PAIR_FROM_SAVED_POOL"
+        },
+        "selected_candidate_id": {
+          "type": "string"
+        },
+        "selected_display_id": {
+          "type": "string"
+        },
+        "candidate": {
+          "$ref": "#/$defs/S049"
+        },
+        "candidate_digest": {
+          "type": "string"
+        },
+        "local_binding_digest": {
+          "type": "string"
+        },
+        "proposed_action": {
+          "$ref": "#/$defs/S072"
+        },
+        "monitor": {
+          "const": null
+        },
+        "action": {
+          "const": null
+        },
+        "committed": {
+          "const": false
+        },
+        "model_call_count": {
+          "const": 0
+        },
+        "network_attempted": {
+          "const": false
+        }
+      },
+      "required": [
+        "version",
+        "phase",
+        "source",
+        "selected_candidate_id",
+        "selected_display_id",
+        "candidate",
+        "candidate_digest",
+        "local_binding_digest",
+        "proposed_action",
+        "monitor",
+        "action",
+        "committed",
+        "model_call_count",
+        "network_attempted"
+      ],
+      "additionalProperties": false
+    },
+    "S074": {
+      "type": "object",
+      "properties": {
+        "pointer": {
+          "type": "string"
+        },
+        "before": {
+          "type": "string"
+        },
+        "after": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pointer",
+        "before",
+        "after"
+      ],
+      "additionalProperties": false
+    },
+    "S075": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/S074"
+      }
+    },
+    "S076": {
+      "type": "object",
+      "properties": {
+        "rebind_paths": {
+          "$ref": "#/$defs/S016"
+        },
+        "changes": {
+          "$ref": "#/$defs/S075"
+        },
+        "unchanged_public_leaf_count": {
+          "type": "number"
+        },
+        "original_public_digest": {
+          "type": "string"
+        },
+        "rebound_public_digest": {
+          "type": "string"
+        },
+        "historical_local_binding_digest": {
+          "type": "string"
+        },
+        "new_local_binding_digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "rebind_paths",
+        "changes",
+        "unchanged_public_leaf_count",
+        "original_public_digest",
+        "rebound_public_digest",
+        "historical_local_binding_digest",
+        "new_local_binding_digest"
+      ],
+      "additionalProperties": false
+    },
+    "S077": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "classification": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "execution_admission": {
+          "type": "string"
+        },
+        "real_calls_authorized": {
+          "type": "number"
+        },
+        "pair_id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "new_identity": {
+          "$ref": "#/$defs/S000"
+        },
+        "lineage": {
+          "$ref": "#/$defs/S012"
+        },
+        "task_bindings": {
+          "$ref": "#/$defs/S015"
+        },
+        "retained": {
+          "$ref": "#/$defs/S070"
+        },
+        "inherited_prefix": {
+          "$ref": "#/$defs/S071"
+        },
+        "first_step": {
+          "$ref": "#/$defs/S073"
+        },
+        "preservation_audit": {
+          "$ref": "#/$defs/S076"
+        },
+        "record_digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "classification",
+        "purpose",
+        "execution_admission",
+        "real_calls_authorized",
+        "pair_id",
+        "role",
+        "new_identity",
+        "lineage",
+        "task_bindings",
+        "retained",
+        "inherited_prefix",
+        "first_step",
+        "preservation_audit",
+        "record_digest"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

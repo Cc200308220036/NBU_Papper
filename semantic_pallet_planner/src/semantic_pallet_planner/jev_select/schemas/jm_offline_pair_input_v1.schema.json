@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_offline_pair_input_v1"
+    },
+    "archive_input": {
+      "$ref": "#/$defs/S006"
+    },
+    "validation_result_digest": {
+      "type": "string"
+    },
+    "evidence_envelope_digest": {
+      "type": "string"
+    },
+    "constructor_identity": {
+      "$ref": "#/$defs/S009"
+    }
+  },
+  "required": [
+    "version",
+    "archive_input",
+    "validation_result_digest",
+    "evidence_envelope_digest",
+    "constructor_identity"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "S000": {
+      "type": "object",
+      "properties": {
+        "point_id": {
+          "type": "string"
+        },
+        "decision_id": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "point_id",
+        "decision_id",
+        "stage"
+      ],
+      "additionalProperties": false
+    },
+    "S001": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "S002": {
+      "type": "array",
+      "minItems": 50,
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/S001"
+      }
+    },
+    "S003": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/S001"
+      }
+    },
+    "S004": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "executable_sha256": {
+          "type": "string"
+        },
+        "jsonschema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "python",
+        "platform",
+        "executable_sha256",
+        "jsonschema"
+      ],
+      "additionalProperties": false
+    },
+    "S005": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "source_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source_digest": {
+          "type": "string"
+        },
+        "config_digest": {
+          "type": "string"
+        },
+        "environment": {
+          "$ref": "#/$defs/S004"
+        }
+      },
+      "required": [
+        "role",
+        "source_files",
+        "source_digest",
+        "config_digest",
+        "environment"
+      ],
+      "additionalProperties": false
+    },
+    "S006": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "jev_jm_archive_prefix_input_v1"
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "point_id": {
+              "const": "P01_ffcfcc6e4af4"
+            },
+            "decision_id": {
+              "const": "JM1_C1_NEW_00100027_controlled_base_3632016712acb138_D0001"
+            },
+            "stage": {
+              "const": 10
+            }
+          },
+          "required": [
+            "point_id",
+            "decision_id",
+            "stage"
+          ],
+          "additionalProperties": false
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 50,
+          "maxItems": 50
+        },
+        "current_validator_identity": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "const": "ARCHIVE_VALIDATOR_ONLY"
+            },
+            "source_files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "path",
+                  "sha256",
+                  "bytes"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "source_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "environment": {
+              "type": "object",
+              "properties": {
+                "python": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "platform": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "executable_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "jsonschema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "python",
+                "platform",
+                "executable_sha256",
+                "jsonschema"
+              ],
+              "additionalProperties": false
+            },
+            "config_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "role",
+            "source_files",
+            "source_digest",
+            "environment",
+            "config_digest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "target",
+        "evidence",
+        "current_validator_identity"
+      ],
+      "additionalProperties": false,
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "S007": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "#/$defs/S001"
+      }
+    },
+    "S008": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "executable_sha256": {
+          "type": "string"
+        },
+        "jsonschema": {
+          "type": "string"
+        },
+        "numpy_metadata": {
+          "type": "string"
+        },
+        "scipy_metadata": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "python",
+        "platform",
+        "executable_sha256",
+        "jsonschema",
+        "numpy_metadata",
+        "scipy_metadata"
+      ],
+      "additionalProperties": false
+    },
+    "S009": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "const": "OFFLINE_PAIR_CONSTRUCTOR_ONLY"
+        },
+        "source_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source_digest": {
+          "type": "string"
+        },
+        "policy_digest": {
+          "type": "string"
+        },
+        "validator_identity_digest": {
+          "type": "string"
+        },
+        "environment": {
+          "$ref": "#/$defs/S008"
+        },
+        "runtime_environment_status": {
+          "const": "NOT_FROZEN_FOR_EXECUTION"
+        }
+      },
+      "required": [
+        "role",
+        "source_files",
+        "source_digest",
+        "policy_digest",
+        "validator_identity_digest",
+        "environment",
+        "runtime_environment_status"
+      ],
+      "additionalProperties": false
+    },
+    "S010": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "archive_input": {
+          "$ref": "#/$defs/S006"
+        },
+        "validation_result_digest": {
+          "type": "string"
+        },
+        "evidence_envelope_digest": {
+          "type": "string"
+        },
+        "constructor_identity": {
+          "$ref": "#/$defs/S009"
+        }
+      },
+      "required": [
+        "version",
+        "archive_input",
+        "validation_result_digest",
+        "evidence_envelope_digest",
+        "constructor_identity"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "version": "jm_c1_formal_result_qa_v1",
+  "date": "2026-12-06",
+  "unit": "JM-D1 C1 正式真实 A/B 固定首对",
+  "identity": {
+    "host": "cyw-R7000P",
+    "git_head": "7fcb9000dabf7ffcf8997ce7317589ec6863b1b2",
+    "root": "/home/cyw/NBU_Papper/semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_FORMAL_RUN",
+    "schedule_file_sha256": "f1ea746a9d05235c4e805f97645162b1976dd4d83ff12eade1dee3553faaf44d",
+    "schedule_digest": "4cabe7ab50361b6c8d3a4758640510a2d53f8a96c69a1c3c1bb5813a005254c9",
+    "authorization_sha256": "68d902768f8cfbe3a0381b9dae077218919bb20cdede036f93b52ac2cc2b2be7",
+    "launch_digest": "7646c3380bfb40068381c994fad03f9a9e06bdebbf7437b2c8072424cc4f0bca"
+  },
+  "scope": {
+    "plan_id": "JM_D1_C1_FIRST_PAIR_20261205_01",
+    "baseline": "baseline_3",
+    "decision": "D0003",
+    "actions": {
+      "A": "C11",
+      "B": "C25"
+    },
+    "slots": [
+      "A_R1",
+      "B_R1",
+      "B_R2",
+      "A_R2"
+    ],
+    "pairs": 2,
+    "whole_order_items": 18,
+    "candidate_count": 48,
+    "inherited_commits": 3,
+    "first_step_sends_per_slot": 0,
+    "max_sends_per_slot": 14,
+    "max_sends_per_batch": 56
+  },
+  "report_claim": {
+    "source_message_id": "msg_d5665a7f7ae1",
+    "declared_run_invocations": 1,
+    "declared_resume_invocations": 0,
+    "exit_codes": {
+      "prelaunch_metrics": 0,
+      "prelaunch_preflight": 0,
+      "run": 0,
+      "metrics": 0
+    }
+  },
+  "code_behavior": "原生产锁内派发，逐槽保存监测、提交及请求，指标读取原根只读。",
+  "archived_evidence": {
+    "metrics_stdout": "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/metrics.stdout.json",
+    "independent_readback": "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/independent_readback.json",
+    "developer_run": "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/developer_run.stdout.json",
+    "operator_receipt": "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/developer_operator_execution.json",
+    "developer_ledger": "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/developer_ledger_readback.json",
+    "progress_snapshots": "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/progress_snapshots.json",
+    "verification": "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/verification.log",
+    "qa_script": "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/check_live_result.py"
+  },
+  "developer_zip": {
+    "members_sha256": {
+      "ledger_readback.json": "1df01149896ef72bae2434a437229f80554ac773c982f32415cf4c3e16bf0e86",
+      "metrics.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metrics.stdout.json": "5ddcafbf2d647a35e6810d5c5f7ee6576c1a019153e3b6b5e537282af372caeb",
+      "operator_execution.json": "f5c11d8c4c97178f3ff52918b13d3771bb1effd96b77dd488eee780d9d1861d4",
+      "run.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "run.stdout.json": "1f55aded86ee2e8d57b37fe7d61e2f293ab94a889e561d6151a335196006b355"
+    },
+    "metrics_stdout_byte_identical": true,
+    "original_zip": "/home/cyw/.local/state/nbu-papper/JEV_JM_C1_FIRST_PAIR_FORMAL_RUN/first-launch-r22216z7/JEV_C1_first_launch_QA.zip",
+    "sha256": "f97ddddefad76723a1637817926c0b33046df9af4824eb53133dd10b1aa640a6"
+  },
+  "independent_recheck": "跨进程复跑 metrics，独立重算原检查点与账本、两配对和估算；全过程仅只读。",
+  "acceptance": [
+    {
+      "id": "C1-RUN-01",
+      "status": "PASS",
+      "requirement": "同一冻结原根按授权实际启动",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/progress_snapshots.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/developer_operator_execution.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/developer_run.stdout.json"
+      ]
+    },
+    {
+      "id": "C1-RUN-02",
+      "status": "PASS",
+      "requirement": "四槽顺序与固定首步，完整检查点、请求账本和 14/56 界限",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/independent_readback.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/developer_ledger_readback.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/verification.log"
+      ]
+    },
+    {
+      "id": "C1-RUN-03",
+      "status": "PASS",
+      "requirement": "整单分母、两组配对、监测终点和可得费用分账",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/metrics.stdout.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/independent_readback.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_FORMAL_RESULT_QA_20261206_01/verification.log"
+      ]
+    }
+  ],
+  "engineering_status": "PASS_REGISTERED_FORMAL_BATCH",
+  "evidence_readiness": "VERIFIED_ORIGINAL_LINUX_JOURNALS",
+  "research_result": "CONSISTENT_SUPPORT_REGISTERED_C1_ONLY",
+  "next_stage_admission": "NOT_ASSESSED",
+  "result": {
+    "batch_status": "COMPLETE",
+    "whole_order": {
+      "items": 18,
+      "mass_kg": 106.187,
+      "volume_mm3": 849505750
+    },
+    "planned_slots": 4,
+    "terminated_slots": 4,
+    "planned_pairs": 2,
+    "valid_pairs": 2,
+    "pair_outcomes": [
+      "SUPPORTS_B",
+      "SUPPORTS_B"
+    ],
+    "direction": "CONSISTENT_SUPPORT",
+    "slot_outcomes": [
+      {
+        "slot": "A_R1",
+        "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+        "loaded": {
+          "placed_item_ratio": 0.3333333333333333,
+          "placed_items": 6,
+          "placed_mass_kg": 39.538,
+          "placed_mass_ratio": 0.37234313051503476,
+          "placed_volume_mm3": 239371750,
+          "placed_volume_ratio": 0.2817776689563314
+        },
+        "monitor_statuses": {
+          "DISABLED": 0,
+          "ERROR": 0,
+          "STABLE": 3,
+          "UNASSESSABLE": 0,
+          "UNSTABLE": 0
+        },
+        "confirmed_requests": 2
+      },
+      {
+        "slot": "B_R1",
+        "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+        "loaded": {
+          "placed_item_ratio": 0.4444444444444444,
+          "placed_items": 8,
+          "placed_mass_kg": 52.242000000000004,
+          "placed_mass_ratio": 0.4919811276333262,
+          "placed_volume_mm3": 358227250,
+          "placed_volume_ratio": 0.4216890232938388
+        },
+        "monitor_statuses": {
+          "DISABLED": 0,
+          "ERROR": 0,
+          "STABLE": 5,
+          "UNASSESSABLE": 0,
+          "UNSTABLE": 0
+        },
+        "confirmed_requests": 4
+      },
+      {
+        "slot": "B_R2",
+        "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+        "loaded": {
+          "placed_item_ratio": 0.4444444444444444,
+          "placed_items": 8,
+          "placed_mass_kg": 52.242000000000004,
+          "placed_mass_ratio": 0.4919811276333262,
+          "placed_volume_mm3": 358227250,
+          "placed_volume_ratio": 0.4216890232938388
+        },
+        "monitor_statuses": {
+          "DISABLED": 0,
+          "ERROR": 0,
+          "STABLE": 5,
+          "UNASSESSABLE": 0,
+          "UNSTABLE": 0
+        },
+        "confirmed_requests": 4
+      },
+      {
+        "slot": "A_R2",
+        "reason": "STOP_NO_PHYSICAL_CANDIDATE",
+        "loaded": {
+          "placed_item_ratio": 0.3333333333333333,
+          "placed_items": 6,
+          "placed_mass_kg": 39.538,
+          "placed_mass_ratio": 0.37234313051503476,
+          "placed_volume_mm3": 239371750,
+          "placed_volume_ratio": 0.2817776689563314
+        },
+        "monitor_statuses": {
+          "DISABLED": 0,
+          "ERROR": 0,
+          "STABLE": 3,
+          "UNASSESSABLE": 0,
+          "UNSTABLE": 0
+        },
+        "confirmed_requests": 2
+      }
+    ],
+    "formal_metrics": "PRODUCTION_LEDGER",
+    "confirmed_network_attempts": 12,
+    "failed_requests": 0,
+    "unconfirmed_send_count": 0,
+    "unknown_send_count": 0,
+    "authorization_cap_per_slot": 14,
+    "authorization_cap_batch": 56,
+    "list_price_estimate_usd": 0.0049581,
+    "actual_cost_usd": "UNKNOWN"
+  },
+  "qa_real_calls": 0,
+  "qa_credential_reads": 0,
+  "limitation": "仅注册首对和这一已暴露状态，供应商实际账单未知；未评估其他配对或阶段准入。",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "stop": true
+}

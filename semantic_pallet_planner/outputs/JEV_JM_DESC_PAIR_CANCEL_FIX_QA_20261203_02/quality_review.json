@@ -1,0 +1,160 @@
+{
+  "version": "jm_pair_cancel_independent_repeat_review_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "entry_head": "e1ecca76c969a48851e0c4bd21afe2679392ab63",
+  "reviewed_head": "0c0581346abaf37432a74c0cbb1eaaaf9969d518",
+  "development_entry_head": "e7f2902b62fc8ae068f09673d6b7198cbbb4929a",
+  "real_calls": 0,
+  "real_calls_authorized": 0,
+  "stop": true,
+  "engineering_status": "PARTIAL",
+  "evidence_readiness": "CONSTRUCTED_RECOVERY_AND_REMAINING_CONFLICT_VERIFIED",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "formal_metrics": "NOT_RUN",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "unit": "DRV-QA-03",
+  "design": "jm_exposed_descriptive_v1 D1 §4、§6、§7 第5项、§8",
+  "scope": "独立只读核查和临时根本地替身复验，QA 归档",
+  "entry": {
+    "worktree": "CLEAN",
+    "index": "CLEAN",
+    "upstream_tracking_head": "e1ecca76c969a48851e0c4bd21afe2679392ab63",
+    "github_live_head": "e1ecca76c969a48851e0c4bd21afe2679392ab63",
+    "source_drift": "NONE_IN_SRC_SINCE_REVIEWED",
+    "unpushed_commits": []
+  },
+  "facts": {
+    "developer_claim": {
+      "targeted": 37,
+      "regression": 20,
+      "legacy": 9,
+      "total": 66,
+      "process_recoveries": 2
+    },
+    "source": "取消 v1 与批次 v2 Schema 未变；首次 batch_result 校验在修复和派发前，对有效取消旁的 IN_PROGRESS 缺语义一致性验证。",
+    "archive": {
+      "verified_manifests": {
+        "JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01": 280,
+        "JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01": 13,
+        "JEV_JM_DESC_PAIR_CANCEL_FIX_QA_20261203_01": 13
+      },
+      "source_files": 664,
+      "source_identity_digest": "617b207f939019eef6bca78bb43be5392206691e4c52fa507e891ff2e480ff42",
+      "process_examples": 2,
+      "archived_missing_fact_examples": 2
+    },
+    "local": {
+      "pytest": "NOT_RUN_MISSING_DEPENDENCY",
+      "mutation_cases": 20,
+      "summary_only_cases": 5,
+      "conflicts_overwritten": 4,
+      "cancel_process_exit_codes": [
+        23,
+        0,
+        23,
+        0
+      ],
+      "journal_process_exit_codes": [
+        23,
+        0,
+        23,
+        0
+      ],
+      "ledger_probes": 4,
+      "actual_solver_calls": 0
+    }
+  },
+  "acceptance": [
+    {
+      "id": "DRV-QA-01",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "journal.log"
+      ]
+    },
+    {
+      "id": "DRV-QA-02",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "ledger.log"
+      ],
+      "limit": "发送见证与请求文件不一致时安全拒绝"
+    },
+    {
+      "id": "DRV-QA-03",
+      "status": "PARTIAL",
+      "closure": "OPEN",
+      "checks": [
+        {
+          "check": "missing_cancellation_at_both_points",
+          "status": "PASS",
+          "evidence": "mutations.log"
+        },
+        {
+          "check": "same_point_recovery_and_zero_extra",
+          "status": "PASS",
+          "evidence": "process.log"
+        },
+        {
+          "check": "digest_and_identity_conflicts",
+          "status": "PASS",
+          "evidence": "mutations.log"
+        },
+        {
+          "check": "in_progress_semantic_conflict",
+          "status": "FAIL",
+          "evidence": [
+            "mutations.log",
+            "summary_conflicts.log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DRV-QA-04",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "ledger.log"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "DRV-QA-03",
+      "severity": "HIGH",
+      "blocking": true,
+      "contract": "D1 §4、§8",
+      "source": [
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:652",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:678",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:730",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:746",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:763"
+      ],
+      "actual": "四组 Schema 和封印有效但违反保存事实的 IN_PROGRESS 汇总被普通 CANCELLED 写回覆盖。",
+      "impact": "持久化证据冲突消失，阻断离线指标的审计可信度；四组复现窗口均零派发。",
+      "remediation": "在首次恢复准入、修复 head 与写回前，验证 IN_PROGRESS 是否能由同一 schedule 的已存前缀产生。拒绝槽状态、提交和调用计数及终止事实矛盾；保留合法滞后、汇总缺失及同一取消点，补齐两类原反例和仅计数矛盾的回归。",
+      "evidence": [
+        "mutations.log",
+        "summary_conflicts.log"
+      ]
+    }
+  ],
+  "limits": [
+    "pytest 测试组（依赖缺失）",
+    "满额与全量历史回归",
+    "凭证及真实许可、生产、真实订单与分叉",
+    "历史前缀重放、原池重建、真实监测与 LP",
+    "正式指标、研究结果与 GP6"
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_archive_prefix_result_v2"
+    },
+    "status": {
+      "enum": [
+        "VALID",
+        "REJECTED"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "point_id": {
+          "const": "P01_ffcfcc6e4af4"
+        },
+        "decision_id": {
+          "const": "JM1_C1_NEW_00100027_controlled_base_3632016712acb138_D0001"
+        },
+        "stage": {
+          "const": 10
+        }
+      },
+      "required": [
+        "point_id",
+        "decision_id",
+        "stage"
+      ],
+      "additionalProperties": false
+    },
+    "input_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "current_validator_identity": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "const": "ARCHIVE_VALIDATOR_ONLY"
+        },
+        "source_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "environment": {
+          "type": "object",
+          "properties": {
+            "python": {
+              "type": "string",
+              "minLength": 1
+            },
+            "platform": {
+              "type": "string",
+              "minLength": 1
+            },
+            "executable_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "jsonschema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "python",
+            "platform",
+            "executable_sha256",
+            "jsonschema"
+          ],
+          "additionalProperties": false
+        },
+        "config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "role",
+        "source_files",
+        "source_digest",
+        "environment",
+        "config_digest"
+      ],
+      "additionalProperties": false
+    },
+    "historical_identity": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "python": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dependencies": {
+              "type": "object",
+              "properties": {
+                "jsonschema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "numpy": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "scipy": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "jsonschema",
+                "numpy",
+                "scipy"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "source",
+            "python",
+            "dependencies"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "historical_dependencies": {
+      "const": "SAVED_DECLARATION_ONLY"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pointer": {
+            "type": "string"
+          },
+          "status": {
+            "const": "VERIFIED"
+          }
+        },
+        "required": [
+          "check",
+          "path",
+          "pointer",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "failure": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pointer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "path",
+            "pointer"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "input_digest_status": {
+      "enum": [
+        "CANONICAL",
+        "UNAVAILABLE"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "status",
+    "target",
+    "input_digest",
+    "current_validator_identity",
+    "historical_identity",
+    "historical_dependencies",
+    "checks",
+    "failure",
+    "record_digest",
+    "input_digest_status"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "properties": {
+        "input_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "input_digest_status": {
+          "const": "CANONICAL"
+        }
+      }
+    },
+    {
+      "properties": {
+        "input_digest": {
+          "type": "null"
+        },
+        "input_digest_status": {
+          "const": "UNAVAILABLE"
+        },
+        "status": {
+          "const": "REJECTED"
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "VALID"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failure": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "REJECTED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failure": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}

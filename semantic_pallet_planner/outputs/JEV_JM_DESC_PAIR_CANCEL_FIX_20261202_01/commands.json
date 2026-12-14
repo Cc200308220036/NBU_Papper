@@ -1,0 +1,117 @@
+{
+  "version": "jm_pair_cancel_fix_commands_v1",
+  "date": "2026-12-02",
+  "environment": {
+    "python": "3.13.5",
+    "pytest": "8.3.4",
+    "jsonschema": "4.23.0",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3"
+  },
+  "runs": [
+    {
+      "command": "git pull --ff-only",
+      "exit": 1,
+      "result": "SANDBOX_FETCH_HEAD_READ_ONLY"
+    },
+    {
+      "command": "git pull --ff-only",
+      "sandbox_permissions": "require_escalated",
+      "exit": 0,
+      "result": "FAST_FORWARD_TO_e7f2902b62fc8ae068f09673d6b7198cbbb4929a"
+    },
+    {
+      "command": "git merge-base --is-ancestor e7f2902b62fc8ae068f09673d6b7198cbbb4929a HEAD",
+      "exit": 0
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py archive > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/archive_before.log 2>&1",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py cancellation > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/cancellation_before.log 2>&1",
+      "exit": 0,
+      "result": "COUNTEREXAMPLES_CONFIRMED_BEFORE_CHANGE"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py cancellation > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/cancellation_after.log 2>&1",
+      "exit": 0,
+      "result": "BOTH_MISSING_FACT_CASES_REFUSED_ZERO_EXTRA"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -k 'cancel_admission or cancel_authoritative or cancel_fact_summary or qa03' -x -v --durations=5 > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/cancellation_tests.log 2>&1",
+      "exit": 0,
+      "result": "37_PASSED_62_DESELECTED"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -k 'qa01 or qa02 or qa04 or four_slots_exact or request_stage' -x -v --durations=5 > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/closed_regression.log 2>&1",
+      "exit": 0,
+      "result": "20_PASSED_79_DESELECTED"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=semantic_pallet_planner/src:semantic_pallet_planner/tests/unit python -m pytest semantic_pallet_planner/tests/unit/test_packaging_jev_v13.py -k 'identity_and_root_tamper or native_mode_registered_but_no_permit or unbound_episode_route or native_transport_configuration_binding' -v > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/legacy_guards.log 2>&1",
+      "exit": 0,
+      "result": "9_PASSED_30_DESELECTED"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/verify_cancel.py process > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/process.log 2>&1",
+      "exit": 0,
+      "result": "INITIAL_OBSERVATION_CUMULATIVE_PHYSICAL_COUNTS",
+      "evidence": "process_initial.log",
+      "child_exits": [
+        23,
+        0,
+        23,
+        0
+      ]
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/verify_cancel.py process-final > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/process.log 2>&1",
+      "exit": 0,
+      "result": "SAME_CANCEL_POINT_ZERO_EXTRA_ALL_COUNTERS",
+      "evidence": "process.log",
+      "child_exits": [
+        23,
+        0,
+        23,
+        0
+      ]
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/verify_cancel.py missing > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/missing_fact.log 2>&1",
+      "exit": 0,
+      "result": "MISSING_FACT_REFUSED_SCENE_UNCHANGED",
+      "evidence": "missing_fact.log",
+      "child_exits": []
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/verify_frozen.py > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/frozen_integrity.log 2>&1",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/seal_delivery.py",
+      "result_evidence": "delivery_manifest.json"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_20261202_01/check_delivery.py",
+      "result_evidence": "delivery_check.json"
+    }
+  ],
+  "expected_refusals": "JevSelectError asserted in tests and probes; not pytest failures",
+  "not_run": [
+    "full_budget",
+    "full_historical_regression",
+    "real_transport_or_solver",
+    "formal_metrics",
+    "GP6",
+    "commit",
+    "push"
+  ]
+}

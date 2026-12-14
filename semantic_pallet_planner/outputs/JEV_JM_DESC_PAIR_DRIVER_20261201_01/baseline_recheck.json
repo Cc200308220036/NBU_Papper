@@ -1,0 +1,119 @@
+{
+  "reviewed_head": "14737f78ef6014cd331a645a750885efbfc43cb8",
+  "manifest_rows": {
+    "remediation": 41,
+    "prior_QA": 7,
+    "D2B_QA": 7,
+    "original_development_git_blobs": 36
+  },
+  "source_files": {
+    "current_constructor_identity": 647,
+    "current_validator_identity": 20
+  },
+  "local_environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "executable_sha256": "611e74790e85189b5a4561f197c9505b33a2f08fa5dc46902430d43ff2c9903d",
+    "jsonschema": "4.23.0",
+    "numpy_metadata": "2.1.3",
+    "scipy_metadata": "1.15.3"
+  },
+  "protected_bytes_unchanged": 187,
+  "originals_bytes_unchanged": 50,
+  "archive_saved_checks": 1231,
+  "archived_positives": {
+    "api": {
+      "candidate_ids": {
+        "A": "E2_00986aa3a14df465",
+        "B": "E2_2aeba209df8e7121"
+      },
+      "diagnostic_path": "<input>",
+      "receipt_seal": "091cd0b57e3f21375570fe75f8ef23fce55f19d0902809887de2f9507fb79c74"
+    },
+    "cli": {
+      "candidate_ids": {
+        "A": "E2_00986aa3a14df465",
+        "B": "E2_2aeba209df8e7121"
+      },
+      "diagnostic_path": "semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_RECEIPT_FIX_20261201_01/cli/archive_input.json",
+      "receipt_seal": "6d8b2e496a3fa11dc4b86c5c6500096a12cb78b7897a4a56d72b499cd2e55ee2"
+    }
+  },
+  "local_api_construct_and_revalidate": "VALID",
+  "prior_cli_reproducer": {
+    "d2b_cli_exit": 0,
+    "d2b_cli_status": "VALID",
+    "d2b_differing_check_locations": [
+      {
+        "index": 0,
+        "api_path": "<input>",
+        "cli_path": "/tmp/tmp7ykg0kud/archive_input.json",
+        "check": "SCHEMA_jev_jm_archive_prefix_input_v1"
+      },
+      {
+        "index": 1,
+        "api_path": "<input>",
+        "cli_path": "/tmp/tmp7ykg0kud/archive_input.json",
+        "check": "CURRENT_VALIDATOR_IDENTITY"
+      }
+    ],
+    "pair_cli": {
+      "api_receipt": {
+        "exit": 0,
+        "stdout_empty": false,
+        "stderr_tail": null,
+        "failure": null,
+        "has_materials": true
+      },
+      "cli_receipt": {
+        "exit": 0,
+        "stdout_empty": false,
+        "stderr_tail": null,
+        "failure": null,
+        "has_materials": true
+      },
+      "empty_validation_object": {
+        "exit": 1,
+        "stdout_empty": false,
+        "stderr_tail": null,
+        "failure": {
+          "code": "INPUT_REQUIRED",
+          "path": "/tmp/tmp7ykg0kud/validation_result.json",
+          "pointer": "/version"
+        },
+        "has_materials": false
+      },
+      "array_validation_document": {
+        "exit": 1,
+        "stdout_empty": false,
+        "stderr_tail": null,
+        "failure": {
+          "code": "INPUT_OBJECT_REQUIRED",
+          "path": "/tmp/tmp7ykg0kud/validation_result.json",
+          "pointer": ""
+        },
+        "has_materials": false
+      }
+    }
+  },
+  "original_api_shape_refusals": {
+    "empty_validation_object": {
+      "code": "INPUT_REQUIRED",
+      "path": "qa-input/validation_result.json",
+      "pointer": "/version"
+    },
+    "array_validation_document": {
+      "code": "INPUT_OBJECT_REQUIRED",
+      "path": "qa-input/validation_result.json",
+      "pointer": ""
+    }
+  },
+  "diagnostic_path_positive_and_mismatch": {
+    "positive": "VALID",
+    "refusal": {
+      "code": "VALIDATION_RECEIPT_IDENTITY",
+      "path": "<input>",
+      "pointer": "/validation_result_digest"
+    }
+  }
+}

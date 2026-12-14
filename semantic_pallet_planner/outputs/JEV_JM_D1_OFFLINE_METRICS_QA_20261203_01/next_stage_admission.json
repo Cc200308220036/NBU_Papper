@@ -1,0 +1,58 @@
+{
+  "version": "jev_jm_d1_offline_pair_metrics_independent_admission_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "qa/jm-d1-offline-metrics-20261203",
+  "upstream": "origin/dev/jev-select",
+  "shared_entry_head": "368fec3c48d89b18d761e69150de67a69cc7a7b0",
+  "reviewed_head": "2381b98f846509ce5760b409768f85bb9ac89b08",
+  "github_live_head_at_entry": "2381b98f846509ce5760b409768f85bb9ac89b08",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "stop": true,
+  "target": "D1 离线指标适配独立验收及后续准入",
+  "status": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "prerequisites": [
+    {
+      "requirement": "整单比例、继承与新提交的 STABLE、四槽与双配对方向",
+      "status": "PASS",
+      "evidence": [
+        "projection.log",
+        "before_start.log",
+        "b_monitored.log",
+        "b_committed.log",
+        "unstable.log"
+      ]
+    },
+    {
+      "requirement": "完整可审计的失败计数和缺测时延",
+      "status": "FAIL",
+      "evidence": [
+        "D1-MET-QA-01",
+        "D1-MET-QA-02"
+      ]
+    },
+    {
+      "requirement": "真实协议、服务与求解身份及明确许可",
+      "status": "NOT_RUN",
+      "separate_gate": true,
+      "evidence": [
+        "D1 §7–8"
+      ]
+    }
+  ],
+  "release_condition": "D1-MET-QA-01、02 独立关闭",
+  "allowed": [
+    "两项离线代价账目整改与本地构造验证"
+  ],
+  "out_of_scope": [
+    "真实执行",
+    "正式指标",
+    "GP6",
+    "研究收益结论"
+  ],
+  "PLAN_01": "BLOCKED",
+  "GP6": "PAUSED"
+}

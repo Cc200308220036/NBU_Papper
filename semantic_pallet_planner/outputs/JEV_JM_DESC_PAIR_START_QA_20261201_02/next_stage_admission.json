@@ -1,0 +1,53 @@
+{
+  "version": "jm_pair_offline_final_admission_v1",
+  "date": "2026-12-01",
+  "target": "D1 §7–8 配对驱动在构造环境的接线、四槽隔离与恢复",
+  "status": "READY",
+  "execution_admission": "NOT_READY",
+  "real_calls_authorized": 0,
+  "prerequisites": [
+    {
+      "condition": "固定 A/B、历史保存前缀、公开范围和证据身份",
+      "status": "PASS",
+      "evidence": "recheck_result.json"
+    },
+    {
+      "condition": "收据交接和准备拒绝",
+      "status": "PASS",
+      "evidence": [
+        "PAIR-QA-01 CLOSED",
+        "PAIR-QA-02 CLOSED"
+      ]
+    },
+    {
+      "condition": "正式服务/真实许可与执行配置冻结、正式指标",
+      "status": "NOT_RUN",
+      "evidence": "后续独立审查。"
+    }
+  ],
+  "allowed": [
+    "版本化构造入口、配对执行身份及与公共循环接线。",
+    "固定四槽独立 allocation/root/ledger 和构造授权绑定。",
+    "本地替身验证保存阶段、首步监测后提交/停止、技术停批、恢复及独立账本。",
+    "构造分母和预算检验。"
+  ],
+  "out_of_scope": [
+    "真实发送、许可或模型凭证",
+    "真实分叉、生产启动、实际内核求解",
+    "正式指标",
+    "GP6 文本指令测试"
+  ],
+  "next_exit": "固定四槽完整分母、身份和跨槽拒绝、首步及失败切分、保存恢复和 UNKNOWN_SEND 停止获得针对性构造证据，回独立 QA。",
+  "D1_proposed": {
+    "sequence": [
+      "A_R1",
+      "B_R1",
+      "B_R2",
+      "A_R2"
+    ],
+    "maximum_sends_each": 17,
+    "maximum_sends_total": 68
+  },
+  "old_PLAN-01": "BLOCKED",
+  "stop": true
+}

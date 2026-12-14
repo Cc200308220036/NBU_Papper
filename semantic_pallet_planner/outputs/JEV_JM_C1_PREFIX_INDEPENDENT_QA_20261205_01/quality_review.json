@@ -1,0 +1,173 @@
+{
+  "version": "jm_c1_fit_and_prefix_review_v1",
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "unit": "C1 saved full pool supplement and registered first-pair offline startup",
+  "contracts": [
+    "JM-plan-v2",
+    "jm_exposed_descriptive_v1",
+    "JM-D1 §3–4",
+    "jm_d2a_archive_bridge_design_v1 §2–4"
+  ],
+  "authorized_scope": "独立归档审查、隔离目录离线CLI及定向测试、QA提交推送",
+  "source_identity": {
+    "development_entry": "1935dabd1fdcf8bdfadd944ef5ecff152ec05c7d",
+    "supplement_commit": "9a08d8b41065b3bbae6b08c28edad4fceb01d4ae",
+    "startup_commit": "3148e1e550fb2923d7a824b66d11beec1cfe7b6b",
+    "reviewed_head": "3148e1e550fb2923d7a824b66d11beec1cfe7b6b",
+    "branch": "dev/jev-select",
+    "upstream": "origin/dev/jev-select",
+    "remote_before_pull": "3148e1e550fb2923d7a824b66d11beec1cfe7b6b",
+    "sync": "git pull --ff-only FAST_FORWARD",
+    "staged_at_entry": [],
+    "protected_untracked": "report/patent/",
+    "protected_untracked_files_verified": 2
+  },
+  "facts": {
+    "developer_claim": {
+      "full_pool_states": 30,
+      "geometric_evaluations": 30,
+      "startup": "STARTUP_VALIDATED",
+      "reported_tests": {
+        "new_c1": 4,
+        "d2b": 75,
+        "p01_pair": 47,
+        "old_driver_guards": 2,
+        "p01_constructor_starts": 4
+      }
+    },
+    "source": {
+      "supplement_diff": "113 added paths",
+      "startup_diff": "11 paths: 8 additions, 3 modifications",
+      "startup_module": "packaging_c1_prefix.py",
+      "protocol": "jev_jm_c1_prefix_import_v1",
+      "registered_for_execution": false
+    },
+    "archived_evidence": {
+      "supplement_files": 108,
+      "startup_files": 10,
+      "originals": 32,
+      "historical_source_files": 505,
+      "original_qa": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_SAVED_FIT_SUPPLEMENT_QA_20261205_01/receipt.json",
+        "sha256": "bc9ac36abaaf4671519fcfd9ff16867a0f4bac44f1726630e57491ae80ffb6d3"
+      },
+      "older_probe": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_IMPORT_PROBE_20261205_01/receipt.json",
+        "sha256": "8d0cbc071b1f7ba5457cfe54725bab10507c2c57d5715f5e37b4d6cd259770c9"
+      }
+    },
+    "local_recheck": {
+      "saved_facts": "archive_audit.json",
+      "behavior": "startup_recheck.json",
+      "rejections": "negative_audit.json"
+    }
+  },
+  "acceptance": [
+    {
+      "id": "C1-FIT-01",
+      "contract": "D0-01",
+      "status": "PASS",
+      "finding": "四份原公开索引共37行，两类排除分别3和4；30个状态与原池及冻结摘要吻合。冻结先后是保存的本地收据。"
+    },
+    {
+      "id": "C1-FIT-02",
+      "contract": "D0-02",
+      "status": "PASS",
+      "finding": "逐对重判25,976行互斥分母，3,392合格。"
+    },
+    {
+      "id": "C1-FIT-03",
+      "contract": "D0-03",
+      "status": "PASS",
+      "finding": "重判315严格包含、3,077集合相等和同高度面积；Fit和面积只使用保存结果。"
+    },
+    {
+      "id": "C1-FIT-04",
+      "contract": "D0-04",
+      "status": "PASS",
+      "finding": "原ID重新排序、结果逐行对齐，缺失与UNKNOWN完整记录；315对全部原件可追溯。"
+    },
+    {
+      "id": "C1-FIT-05",
+      "contract": "D0-05; DESC-01",
+      "status": "PASS",
+      "finding": "核对108项清单与来源暴露；按冻结顺序首对及其余314对留档，配对未使用后续收益。"
+    },
+    {
+      "id": "C1-IMP-01",
+      "contract": "D2A §3.1–5",
+      "status": "PASS",
+      "finding": "已归档32原件，首对22阶段链，原任务、游标、完整池及三次原提交绑定一致。"
+    },
+    {
+      "id": "C1-IMP-02",
+      "contract": "D2A §3.6 的离线部分",
+      "status": "PASS",
+      "finding": "本机原CLI构造并跨进程回读两侧SELECTED，封包NON_EXECUTABLE，旧历史身份与新摘要分开。"
+    },
+    {
+      "id": "C1-IMP-03",
+      "contract": "D2A §3.2、6",
+      "status": "PASS",
+      "finding": "定向4项通过，独立四个CLI负例拒绝，抽取旧P01保存单槽输入验证游标4接受/6拒绝。"
+    },
+    {
+      "id": "C1-IMP-04",
+      "contract": "封存材料跨环境直接回读",
+      "status": "PARTIAL",
+      "finding": "本机原CLI回读开发封存件退出1；原开发环境复验未运行，见QA-C1-01。"
+    },
+    {
+      "id": "C1-RUN-01",
+      "contract": "D1 §3–4；D2A §3.6生产部分、§3.7",
+      "status": "NOT_RUN",
+      "finding": "零执行，未交付C1新方案、四槽生产材料或授权；GP6暂停。"
+    }
+  ],
+  "issues": [
+    {
+      "id": "QA-C1-01",
+      "severity": "MEDIUM",
+      "blocks_current_offline_construction": false,
+      "blocks_execution_reuse": true,
+      "acceptance": "C1-IMP-04",
+      "location": "packaging_c1_prefix.py:234–238,256–265; startup manifest/README",
+      "actual": "开发端封存包在本机原CLI回读退出1 c1_prefix_startup_material_changed；本机重构包跨进程通过。差异仅见于新身份及派生封印字段。",
+      "impact": "封存件只能在身份相符的环境直接复验；开发包只存新身份摘要，未给可独立核验的完整新配置与环境指纹。",
+      "remediation": "后续新计划绑定操作端源码、配置和依赖指纹，在同一冻结环境用未改签材料复验，再提交独立收据。"
+    }
+  ],
+  "engineering_status": {
+    "full_pool_and_first_pair": "PASS",
+    "offline_prefix_and_startup": "PASS_LOCAL_CONSTRUCTION",
+    "cross_environment_archived_material": "PARTIAL"
+  },
+  "evidence_readiness": "SUFFICIENT_FOR_OFFLINE_PLAN_FREEZE_ONLY",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": {
+    "offline_plan_freeze": "READY",
+    "real_execution": "NOT_READY"
+  },
+  "not_run": [
+    "开发环境原封包同身份回读",
+    "全套D2B 75项、P01配对47项、旧驱动2项回归、旧P01其余三槽",
+    "生产执行/恢复接入",
+    "Fit重算"
+  ],
+  "counters": {
+    "real_requests": 0,
+    "permits": 0,
+    "orders": 0,
+    "forks": 0,
+    "historical_replays": 0,
+    "candidate_rebuilds": 0,
+    "stability_solves": 0,
+    "new_placements": 0,
+    "new_fit_evaluations": 0,
+    "credential_reads": 0
+  },
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "stop": true
+}

@@ -1,0 +1,75 @@
+{
+  "version": "jm_d2b_development_diagnostics_v1",
+  "original_artifacts_modified": false,
+  "probes": [
+    {
+      "check": "RAW_RUNTIME_UNCHANGED_FIELDS",
+      "cause": "Developer initially compared a runtime projection excluding items with the full raw task; corrected symmetric exclusions."
+    },
+    {
+      "check": "OBSERVATION_SCOPE",
+      "cause": "Developer initially used raw UTF-8 SHA for instruction_digest; saved protocol uses canonical JSON string digest."
+    },
+    {
+      "check": "COMMITTED_EVENT_RETAINED",
+      "cause": "Developer initially required the whole stage7 event equal to the READY event; saved reference/business/timing fields are populated after commit. Comparison now preserves explicit physical/selection/monitor/public keys."
+    },
+    {
+      "check": "TRAINING_ASSIGNMENT_IDENTITY",
+      "cause": "Developer initially assumed arrival_digest hashed arrival_order. Existing training-plan code declares digest(task.items); corrected and arrival_order remains separately checked.",
+      "log": "development_scope_probe.log"
+    }
+  ],
+  "test_runs": [
+    {
+      "command": "python3 -m unittest semantic_pallet_planner.jev_select.tests.test_archive_prefix -v",
+      "stage": "development first",
+      "tests": 46,
+      "failures": 4,
+      "errors": 0,
+      "details": [
+        "permit test guessed the wrong literal version; replaced by AST-derived static contract",
+        "two monitor tests expected a later check, but closed checkpoint Schema rejects earlier; expected code corrected",
+        "wrong predecessor test did not reseal its outer record; corrected temporary-copy construction"
+      ]
+    },
+    {
+      "stage": "development second",
+      "tests": 50,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "stage": "strict envelope constant probe",
+      "tests": 0,
+      "errors": 1,
+      "cause": "format(int 0, f) produced 0.000000 for yaw. Normalize fixed pose yaw through Decimal to 0; Schema remains strict."
+    },
+    {
+      "stage": "development after correction",
+      "tests": 50,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "stage": "additional scope checks probe",
+      "tests": 0,
+      "errors": 1,
+      "log": "development_scope_probe.log"
+    },
+    {
+      "stage": "final",
+      "tests": 52,
+      "failures": 0,
+      "errors": 0,
+      "log": "tests.log"
+    }
+  ],
+  "claim": "These are current validator/test development failures, not changes to or failures of historical evidence.",
+  "delivery_assembly_probe": {
+    "status": "CORRECTED",
+    "failure": "report-link check preceded delivery_manifest creation",
+    "effect": "new delivery assembly only; original evidence unchanged",
+    "correction": "emit and check manifest, validate links, add check receipt, then regenerate and verify final manifest"
+  }
+}

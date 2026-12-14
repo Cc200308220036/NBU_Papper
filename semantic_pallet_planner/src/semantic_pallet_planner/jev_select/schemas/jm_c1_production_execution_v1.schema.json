@@ -1,0 +1,114 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_c1_production_execution_v1"
+    },
+    "scope": {
+      "const": "C1_FIRST_PAIR_ZERO_CALL_VALIDATION"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pair_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slot": {
+      "enum": [
+        "A_R1",
+        "B_R1",
+        "B_R2",
+        "A_R2"
+      ]
+    },
+    "role": {
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "repeat_slot": {
+      "enum": [
+        "R1",
+        "R2"
+      ]
+    },
+    "allocation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "storage_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "max_sends": {
+      "const": 14
+    },
+    "forced_sends": {
+      "const": 0
+    },
+    "task": {
+      "type": "object"
+    },
+    "config": {
+      "type": "object"
+    },
+    "runtime_identity_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "material": {
+      "type": "object"
+    },
+    "first_decision_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "first_request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ledger_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "real_calls_authorized": {
+      "const": 0
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "record_digest",
+    "pair_id",
+    "slot",
+    "role",
+    "repeat_slot",
+    "allocation_id",
+    "storage_root",
+    "job_id",
+    "max_sends",
+    "forced_sends",
+    "task",
+    "config",
+    "runtime_identity_digest",
+    "evidence_digest",
+    "material",
+    "first_decision_id",
+    "first_request_id",
+    "ledger_id",
+    "real_calls_authorized"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

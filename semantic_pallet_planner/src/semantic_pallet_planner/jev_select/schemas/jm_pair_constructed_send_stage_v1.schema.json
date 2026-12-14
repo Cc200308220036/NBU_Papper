@@ -1,0 +1,72 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_pair_constructed_send_stage_v1"
+    },
+    "scope": {
+      "const": "CONSTRUCTED_TEST_DOUBLE_ONLY"
+    },
+    "execution_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "authorization_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "previous_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "requests_snapshot": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "jev_jm_pair_constructed_requests_v2"
+        },
+        "max_sends": {
+          "const": 17
+        },
+        "requests": {
+          "type": "array",
+          "maxItems": 17,
+          "items": {
+            "type": "object"
+          }
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "version",
+        "max_sends",
+        "requests",
+        "record_digest"
+      ],
+      "additionalProperties": false
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "execution_digest",
+    "authorization_digest",
+    "sequence",
+    "previous_digest",
+    "requests_snapshot",
+    "record_digest"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

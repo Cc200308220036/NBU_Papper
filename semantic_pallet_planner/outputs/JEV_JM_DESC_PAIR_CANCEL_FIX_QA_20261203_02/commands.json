@@ -1,0 +1,97 @@
+{
+  "version": "jm_pair_cancel_independent_repeat_commands_v1",
+  "interpreter": "existing NBU Python 3.12.16 selected as python",
+  "cwd": "NBU_Papper",
+  "runs": [
+    {
+      "command": "git rev-parse --show-toplevel HEAD @{u}",
+      "exit": 0
+    },
+    {
+      "command": "git branch --show-current",
+      "exit": 0,
+      "result": "dev/jev-select"
+    },
+    {
+      "command": "git status --short --branch",
+      "exit": 0
+    },
+    {
+      "command": "git diff --cached --name-status",
+      "exit": 0,
+      "result": "CLEAN_AT_ENTRY"
+    },
+    {
+      "command": "git log --oneline @{u}..HEAD",
+      "exit": 0,
+      "result": "EMPTY_AT_ENTRY"
+    },
+    {
+      "command": "git ls-remote origin refs/heads/dev/jev-select",
+      "exit": 0,
+      "result": "e1ecca76c969a48851e0c4bd21afe2679392ab63"
+    },
+    {
+      "command": "git diff --check e7f2902b62fc8ae068f09673d6b7198cbbb4929a..0c0581346abaf37432a74c0cbb1eaaaf9969d518",
+      "exit": 0
+    },
+    {
+      "command": "git diff --exit-code 0c0581346abaf37432a74c0cbb1eaaaf9969d518 HEAD -- semantic_pallet_planner/src",
+      "exit": 0
+    },
+    {
+      "command": "python -m pytest --version",
+      "exit": 1,
+      "result": "NOT_RUN_MISSING_DEPENDENCY",
+      "evidence": "pytest_availability.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_QA_20261203_01/recheck.py archive",
+      "exit": 0,
+      "evidence": "archive.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_QA_20261203_01/recheck.py mutations",
+      "exit": 0,
+      "evidence": "mutations.log",
+      "result": "18_EXPECTED_BEHAVIORS_AND_2_CONFLICT_OVERWRITES"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_QA_20261203_01/recheck.py process",
+      "exit": 0,
+      "evidence": "process.log",
+      "child_exits": [
+        23,
+        0,
+        23,
+        0
+      ]
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py process",
+      "exit": 0,
+      "evidence": "journal.log",
+      "child_exits": [
+        23,
+        0,
+        23,
+        0
+      ]
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_QA_20261202_01/recheck.py ledger",
+      "exit": 0,
+      "evidence": "ledger.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_CANCEL_FIX_QA_20261203_02/recheck_conflicts.py",
+      "exit": 0,
+      "evidence": "summary_conflicts.log",
+      "result": "2_LEGITIMATE_RECOVERIES_1_SLOT_REFUSAL_2_COUNT_CONFLICT_OVERWRITES"
+    }
+  ],
+  "notes": [
+    "日志重定向至本 QA 包。所有探针运行状态均为父进程状态。违规被成功观测可以退出 0。",
+    "另用 Python 3 标准库校验前一 QA 清单及本轮链接、JSON 和 SHA256。"
+  ]
+}

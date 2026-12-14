@@ -1,0 +1,159 @@
+{
+  "version": "jm_d1_c1_offline_plan_acceptance_v1",
+  "baseline": "b946a5449eb8b51bb5e57143d21861c69e52f3c5",
+  "checks": [
+    {
+      "id": "C1-PLAN-01",
+      "requirement": "原件、任务及目标阶段",
+      "status": "PASS",
+      "scope": "LOCAL_READ_ONLY",
+      "finding": "原32份 SHA 与注册一致，原任务、runtime task、目标 DECISION_READY 与保存状态绑定。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_FREEZE_20261205_01/four_slot_plan.json",
+        "sha256": "3619f14a2eb05d9175c5ad14c641727debafcab71ade1680766e4a8ddc9f33d1",
+        "bytes": 46014,
+        "pointer": "/subject/registered_originals"
+      }
+    },
+    {
+      "id": "C1-PLAN-02",
+      "requirement": "首对顺序及精确动作",
+      "status": "PASS",
+      "scope": "LOCAL_READ_ONLY",
+      "finding": "315 条保存配对排序与分布核对，原 48 候选及映射逐项核对，首对 B_STRICT_SUPERSET。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_FREEZE_20261205_01/four_slot_plan.json",
+        "sha256": "3619f14a2eb05d9175c5ad14c641727debafcab71ade1680766e4a8ddc9f33d1",
+        "bytes": 46014,
+        "pointer": "/subject/selection_basis"
+      }
+    },
+    {
+      "id": "C1-PLAN-03",
+      "requirement": "继承及隔离",
+      "status": "PASS",
+      "scope": "OFFLINE_PLAN",
+      "finding": "三次历史 STABLE 保存证据单列，四槽新身份均唯一，初始账本为空，运行隔离验证 NOT_RUN。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_FREEZE_20261205_01/four_slot_plan.json",
+        "sha256": "3619f14a2eb05d9175c5ad14c641727debafcab71ade1680766e4a8ddc9f33d1",
+        "bytes": 46014,
+        "pointer": "/subject/history"
+      }
+    },
+    {
+      "id": "C1-PLAN-04",
+      "requirement": "配对分母、顺序及主终点",
+      "status": "PASS",
+      "scope": "OFFLINE_PLAN",
+      "finding": "两配对四槽，按固定次序全部 NOT_RUN，整单 18 件，B−A 为比较方向。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_FREEZE_20261205_01/four_slot_plan.json",
+        "sha256": "3619f14a2eb05d9175c5ad14c641727debafcab71ade1680766e4a8ddc9f33d1",
+        "bytes": 46014,
+        "pointer": "/endpoint_rule"
+      }
+    },
+    {
+      "id": "C1-PLAN-05",
+      "requirement": "发送预算和停止规则",
+      "status": "PASS",
+      "scope": "OFFLINE_PLAN",
+      "finding": "14/槽与56/四槽仅为上界。授权、实际发送、许可均0；预测失稳停槽，技术无效停批。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_FREEZE_20261205_01/four_slot_plan.json",
+        "sha256": "3619f14a2eb05d9175c5ad14c641727debafcab71ade1680766e4a8ddc9f33d1",
+        "bytes": 46014,
+        "pointer": "/budget"
+      }
+    },
+    {
+      "id": "C1-PLAN-06",
+      "requirement": "拟用身份",
+      "status": "PASS",
+      "scope": "STATIC_CANDIDATE_IDENTITY",
+      "finding": "源码候选、拟用公共配置与监测及历史依赖声明已登记，生产身份 PENDING。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_FREEZE_20261205_01/four_slot_plan.json",
+        "sha256": "3619f14a2eb05d9175c5ad14c641727debafcab71ade1680766e4a8ddc9f33d1",
+        "bytes": 46014,
+        "pointer": "/identity"
+      }
+    },
+    {
+      "id": "C1-PLAN-07",
+      "requirement": "QA-C1-01 环境回读",
+      "status": "PARTIAL",
+      "scope": "INDEPENDENT_QA_ARCHIVE",
+      "finding": "原封包异环境拒绝，独立 QA 本机构造及跨进程回读通过，操作端复验 NOT_RUN。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_INDEPENDENT_QA_20261205_01/startup_recheck.json",
+        "sha256": "c12391e0e4df7b4bf079c612a67d014b41949b3dbd0ab8061f6b678ead388981",
+        "bytes": 3541,
+        "pointer": "/identity_boundary"
+      }
+    },
+    {
+      "id": "C1-PLAN-08",
+      "requirement": "真实执行准入",
+      "status": "NOT_READY",
+      "scope": "EXECUTION_NOT_RUN",
+      "finding": "C1 生产/操作端/四槽验证、独立准入和用户授权及新许可仍缺。",
+      "evidence": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_FREEZE_20261205_01/prerequisite_gaps.json",
+        "sha256": "e70e94a390d555a928a522eb240f747b7c2a1ec5dc20a0911aec0e3a09fb5341",
+        "bytes": 5442,
+        "pointer": "/gaps"
+      }
+    }
+  ],
+  "evidence_layers": {
+    "development_archive": {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_STARTUP_VALIDATION_20261205_01/manifest.json",
+      "sha256": "25b71fdd50013f0f3655b659cc4a4ce9ba0ed5dccf65a1a38df9d3e4752fd51c",
+      "bytes": 3497
+    },
+    "independent_qa_archive": {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_PREFIX_INDEPENDENT_QA_20261205_01/delivery_manifest.json",
+      "sha256": "7a2338fa0ad3146733175e2f6d12b0203b1658b2893f863becceeee75517e580",
+      "bytes": 2920
+    },
+    "current_local_read_only": {
+      "path": "semantic_pallet_planner/outputs/JEV_JM_C1_FIRST_PAIR_PLAN_FREEZE_20261205_01/verification.json",
+      "sha256": "f156022f87d8dea79f2aad78089c536ac4db31c774e499da9088da11c581d3ef",
+      "bytes": 962
+    },
+    "not_run": [
+      "启动构造及 CLI 回读",
+      "旧回归",
+      "生产四槽、执行路由与停批验证",
+      "实际配对指标"
+    ]
+  },
+  "slots": {
+    "A_R1": "NOT_RUN",
+    "B_R1": "NOT_RUN",
+    "B_R2": "NOT_RUN",
+    "A_R2": "NOT_RUN"
+  },
+  "repeat_pairs": {
+    "r1": "NOT_RUN",
+    "r2": "NOT_RUN"
+  },
+  "execution_admission": "NOT_READY",
+  "real_calls_authorized": 0,
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "actual_scope_counters": {
+    "real_requests": 0,
+    "permits_issued": 0,
+    "order_executions": 0,
+    "fork_executions": 0,
+    "prefix_replays": 0,
+    "candidate_reconstructions": 0,
+    "fit_recalculations": 0,
+    "stability_solves": 0,
+    "new_placements": 0,
+    "credential_reads": 0
+  }
+}

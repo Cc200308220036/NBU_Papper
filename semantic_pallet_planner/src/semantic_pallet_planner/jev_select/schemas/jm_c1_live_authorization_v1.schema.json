@@ -1,0 +1,69 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "jev_jm_c1_live_authorization_v1"
+    },
+    "scope": {
+      "const": "C1_FIRST_PAIR_LIVE"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "decision": {
+      "const": "READY"
+    },
+    "schedule_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pair_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identity_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "service_protocol_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "user_authorization_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "independent_qa_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "max_sends": {
+      "const": 56
+    },
+    "permits": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "record_digest",
+    "decision",
+    "schedule_digest",
+    "pair_id",
+    "identity_digest",
+    "service_protocol_sha256",
+    "user_authorization_ref",
+    "independent_qa_ref",
+    "max_sends",
+    "permits"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

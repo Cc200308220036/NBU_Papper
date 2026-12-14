@@ -1,0 +1,49 @@
+{
+  "version": "jev_jm_d1_offline_analysis_independent_quality_review_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "reviewed_head": "6b3c5696a0e85c67feaf911c5aafc60a64350497",
+  "entry_head": "4025e031257ed4e016fe961b69f8fc58f6d40ae1",
+  "shared_head": "368fec3c48d89b18d761e69150de67a69cc7a7b0",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "stop": true,
+  "engineering_status": "PASS_OFFLINE_ANALYSIS",
+  "evidence_readiness": "READY_FIXED_P01_CLOSEOUT",
+  "research_result": "A_HIGHER_VOLUME_IN_BOTH_REGISTERED_EXPOSED_P01_PAIRS",
+  "next_stage_admission": "CONDITIONAL",
+  "execution_admission": "NOT_READY",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "criteria": {
+    "scope": "PASS",
+    "identity": "PASS",
+    "primary": "PASS",
+    "secondary_and_trajectory": "PASS",
+    "cost_and_terminations": "PASS",
+    "claim_scope": "PASS"
+  },
+  "facts": {
+    "developer": "archived report and projection, zero execution declared",
+    "source": "scope-only five-file change; producer source untouched",
+    "archive": "258 production entries, 9 prior QA, 4 developer analysis, 8 input receipts",
+    "independent": "standard-library arithmetic, D0 inventory count, native metric projection over verified snapshots"
+  },
+  "issues": [
+    {
+      "id": "D1-OFFLINE-QA-01",
+      "severity": "low",
+      "blocking": false,
+      "observation": "inherited script log displays an incorrect directory name for the 258 production hashes; matched against actual production manifest independently"
+    },
+    {
+      "id": "D1-PROD-QA-01",
+      "status": "PARTIAL_UNCHANGED",
+      "blocking": false,
+      "observation": "archive native summarize limitation inherited and outside this analysis"
+    }
+  ]
+}

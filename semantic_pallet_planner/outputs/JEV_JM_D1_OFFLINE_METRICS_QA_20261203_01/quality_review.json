@@ -1,0 +1,152 @@
+{
+  "version": "jev_jm_d1_offline_pair_metrics_independent_review_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "qa/jm-d1-offline-metrics-20261203",
+  "upstream": "origin/dev/jev-select",
+  "shared_entry_head": "368fec3c48d89b18d761e69150de67a69cc7a7b0",
+  "reviewed_head": "2381b98f846509ce5760b409768f85bb9ac89b08",
+  "github_live_head_at_entry": "2381b98f846509ce5760b409768f85bb9ac89b08",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "stop": true,
+  "engineering_status": "PARTIAL",
+  "evidence_readiness": "CONSTRUCTED_ENDPOINT_AND_COST_BLOCKERS_VERIFIED",
+  "research_result": "NOT_RUN",
+  "formal_metrics": "NOT_RUN",
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "unit": "D1 离线配对指标适配",
+  "design": "jm_exposed_descriptive_v1 D1 §6、§7 第 5 项",
+  "scope": "临时根本地替身与离线读取独立复验",
+  "facts": {
+    "developer_claim": {
+      "targeted_passed": 11
+    },
+    "source": "独立版本化读取入口，冻结驱动无源码差异；台账失败分类和恢复占位缺失处理不完整。",
+    "archive": {
+      "manifest_counts": [
+        7,
+        14,
+        12
+      ]
+    },
+    "local": {
+      "pytest": "NOT_RUN_MISSING_DEPENDENCY",
+      "projection_cases": 4,
+      "public_cases": 7,
+      "confirmed_blockers": 2,
+      "actual_solver_calls": 0
+    }
+  },
+  "acceptance": [
+    {
+      "id": "D1 §6 整单分母及双向差值",
+      "status": "PASS",
+      "evidence": "projection.log"
+    },
+    {
+      "id": "D1 §7 第 5 项 继承与新提交 STABLE",
+      "status": "PASS",
+      "evidence": [
+        "projection.log",
+        "b_committed.log"
+      ]
+    },
+    {
+      "id": "D1 §6 四槽、策略与技术类别",
+      "status": "PASS",
+      "evidence": [
+        "before_start.log",
+        "b_monitored.log",
+        "b_committed.log",
+        "unstable.log"
+      ]
+    },
+    {
+      "id": "D1 §6 完整代价",
+      "status": "FAIL",
+      "evidence": [
+        "invalid_reply.log",
+        "unknown_send.log",
+        "provider_failure.log"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "D1-MET-QA-01",
+      "severity": "HIGH",
+      "blocking": true,
+      "status": "OPEN",
+      "contract": "D1 §6 完整代价及失败请求",
+      "source": [
+        "semantic_pallet_planner/src/jev_d1_metrics/__init__.py:44",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_remote.py:186"
+      ],
+      "actual": {
+        "actual_cost_usd": "UNKNOWN",
+        "check": "invalid_reply",
+        "expected_failed_requests": 1,
+        "latency": 0.25,
+        "ledger_state": "RESPONSE_SAVED",
+        "network_attempted": false,
+        "reported_failed_requests": 0,
+        "scene_changed": false,
+        "selection_status": "invalid_response",
+        "send_quota_used": 1,
+        "stop_reason": "INVALID_RESPONSE",
+        "valid_pairs": 0
+      },
+      "impact": "解析失败请求被漏计为 0，破坏槽级代价审计。",
+      "minimum_remediation": "按已发证据计明确失败，涵盖 FAILED 与解析失败 selection.status=invalid_response，单行只计一次，UNKNOWN_SEND 保持单列，公开明细可追溯。",
+      "evidence": [
+        "invalid_reply.log",
+        "provider_failure.log",
+        "unknown_send.log"
+      ]
+    },
+    {
+      "id": "D1-MET-QA-02",
+      "severity": "HIGH",
+      "blocking": true,
+      "status": "OPEN",
+      "contract": "D1 §6 按保存的证据报告时延",
+      "source": [
+        "semantic_pallet_planner/src/jev_d1_metrics/__init__.py:35",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_remote.py:137",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/transport.py:19"
+      ],
+      "actual": {
+        "actual_cost_usd": "UNKNOWN",
+        "check": "unknown_send",
+        "expected_failed_requests": 0,
+        "latency": 0.0,
+        "ledger_state": "UNKNOWN_SEND",
+        "network_attempted": null,
+        "reported_failed_requests": 0,
+        "scene_changed": false,
+        "selection_status": null,
+        "send_quota_used": 1,
+        "stop_reason": "UNKNOWN_SEND",
+        "valid_pairs": 0
+      },
+      "expected": "未测量的发送不明样本时延 UNKNOWN",
+      "impact": "恢复占位零被当成可用请求耗时，影响代价与时延汇总。",
+      "minimum_remediation": "按来源区分恢复兜底与实测，缺计时证据为 UNKNOWN，保留实测零和原账本。",
+      "evidence": [
+        "unknown_send.log",
+        "provider_failure.log"
+      ]
+    }
+  ],
+  "limits": [
+    "本机 pytest 缺依赖",
+    "真实凭证、真实许可、生产、真实订单和分叉",
+    "历史前缀重放、原池重建、实际监测和 LP",
+    "正式指标、研究结果及 GP6"
+  ]
+}

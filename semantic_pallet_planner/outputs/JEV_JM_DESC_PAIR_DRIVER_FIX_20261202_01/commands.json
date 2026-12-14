@@ -1,0 +1,133 @@
+{
+  "version": "jm_pair_driver_fix_commands_v1",
+  "date": "2026-12-02",
+  "environment": {
+    "python": "3.13.5",
+    "pytest": "8.3.4",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3",
+    "jsonschema": "4.23.0"
+  },
+  "runs": [
+    {
+      "command": "git pull --ff-only",
+      "exit": 1,
+      "result": "SANDBOX_FETCH_HEAD_READ_ONLY"
+    },
+    {
+      "command": "git pull --ff-only",
+      "permissions": "require_escalated",
+      "exit": 0,
+      "result": "FAST_FORWARD_TO_6186862c08f201e64469da86c5195301e846f6ef"
+    },
+    {
+      "command": "python --version",
+      "exit": 0,
+      "result": "3.13.5"
+    },
+    {
+      "command": "python -m pytest --version",
+      "exit": 1,
+      "result": "AUTOLOADED_ROS_PLUGIN_MISSING_LARK"
+    },
+    {
+      "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest --version",
+      "exit": 0,
+      "result": "pytest 8.3.4"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest -q semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/tests_initial.log 2>&1",
+      "exit": 130,
+      "result": "INTERRUPTED_DURING_COUNTING_ASSERTION_UPDATE",
+      "evidence": "tests_initial.log",
+      "counted_as_pass": false
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -k qa -x -v --durations=5 > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/qa_tests_iter01.log 2>&1",
+      "exit": 0,
+      "result": "20_PASSED_49_DESELECTED",
+      "evidence": "qa_tests_iter01.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=semantic_pallet_planner/src python -m pytest semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_pair_driver.py -k 'not qa' -x -v --durations=5 > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/driver_regression.log 2>&1",
+      "exit": 0,
+      "result": "49_PASSED_20_DESELECTED",
+      "evidence": "driver_regression.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=semantic_pallet_planner/src:semantic_pallet_planner/tests/unit python -m pytest semantic_pallet_planner/tests/unit/test_packaging_jev_v13.py -k 'identity_and_root_tamper or native_mode_registered_but_no_permit or unbound_episode_route or native_transport_configuration_binding' -v > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/legacy_guards.log 2>&1",
+      "exit": 0,
+      "result": "9_PASSED_30_DESELECTED",
+      "evidence": "legacy_guards.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/verify_recovery.py process > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/process.log 2>&1",
+      "exit": 0,
+      "child_exits": [
+        23,
+        0,
+        23,
+        0
+      ],
+      "evidence": "process.log",
+      "result": "PASS"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/verify_recovery.py cases > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/cases.log 2>&1",
+      "exit": 0,
+      "child_exits": null,
+      "evidence": "cases.log",
+      "result": "PASS"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/verify_recovery.py process-choice > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/process_choice.log 2>&1",
+      "exit": 0,
+      "child_exits": [
+        23,
+        0,
+        23,
+        0
+      ],
+      "evidence": "process_choice.log",
+      "result": "PASS"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/verify_integrity.py > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/integrity.log 2>&1",
+      "exit": 1,
+      "result": "PROBE_USED_CURRENT_SOURCE_IN_HISTORICAL_MANIFEST",
+      "evidence": "integrity_initial.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/verify_integrity.py > semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/integrity.log 2>&1",
+      "exit": 0,
+      "result": "PASS_HISTORICAL_SOURCE_CHECKED_AS_GIT_BLOB",
+      "evidence": "integrity.log"
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/seal_delivery.py",
+      "result_evidence": "delivery_manifest.json",
+      "scope": "new delivery only"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=semantic_pallet_planner/src python semantic_pallet_planner/outputs/JEV_JM_DESC_PAIR_DRIVER_FIX_20261202_01/check_delivery.py",
+      "result_evidence": "delivery_check.json"
+    },
+    {
+      "command": "git rev-parse HEAD; git branch --show-current; git rev-parse --abbrev-ref --symbolic-full-name @{upstream}; git diff --cached --stat; git diff --check",
+      "scope": "final read-only repository checks"
+    }
+  ],
+  "not_run": [
+    "real credential/model/service/permit/production/order/fork",
+    "real monitor or LP",
+    "historical prefix replay/original candidate pool regeneration",
+    "formal metrics/GP6",
+    "full historical regression",
+    "commit/push"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "version": "jev_jm_d1_cost_fix_independent_admission_v1",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "qa/jm-d1-offline-metrics-20261203",
+  "upstream": "origin/dev/jev-select",
+  "shared_entry_head": "368fec3c48d89b18d761e69150de67a69cc7a7b0",
+  "qa_entry_head": "8346bbf69242757460ddf00bdb72b7f5efa42fec",
+  "reviewed_head": "e23738b91e35002b550b10c239e31c690f1b1ec9",
+  "github_live_head_at_sync": "e23738b91e35002b550b10c239e31c690f1b1ec9",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "stop": true,
+  "target": "D1 离线指标独立验收及后续准入",
+  "status": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "prerequisites": [
+    {
+      "requirement": "D1 失败请求分账",
+      "status": "PASS",
+      "evidence": [
+        "D1-MET-QA-01"
+      ]
+    },
+    {
+      "requirement": "缺测总耗时不会被当实测",
+      "status": "PARTIAL",
+      "evidence": [
+        "D1-MET-QA-02"
+      ],
+      "impact": "仍阻断 D1 §6 完整代价"
+    },
+    {
+      "requirement": "主终点、四槽分母及有效配对",
+      "status": "PASS",
+      "evidence": [
+        "projection.log",
+        "b_committed.log",
+        "unstable.log"
+      ]
+    },
+    {
+      "requirement": "生产、服务、求解和明确许可",
+      "status": "NOT_RUN",
+      "separate_gate": true
+    }
+  ],
+  "release_condition": "D1-MET-QA-02 独立关闭",
+  "allowed": [
+    "仅完成 D1-MET-QA-02 最小离线整改及验证"
+  ],
+  "out_of_scope": [
+    "正式指标",
+    "真实执行",
+    "研究结果",
+    "GP6"
+  ],
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED"
+}

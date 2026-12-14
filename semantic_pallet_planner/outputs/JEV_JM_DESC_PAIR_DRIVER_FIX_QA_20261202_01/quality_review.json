@@ -1,0 +1,151 @@
+{
+  "version": "jm_pair_driver_fix_independent_review_v1",
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "repository": "NBU_Papper",
+  "branch": "dev/jev-select",
+  "upstream": "origin/dev/jev-select",
+  "entry_index": "CLEAN",
+  "entry_worktree": "CLEAN",
+  "reviewed_head": "ede137ea70986fe8417c1eb76240ffab9afc0780",
+  "remote_head_at_entry": "ede137ea70986fe8417c1eb76240ffab9afc0780",
+  "development_entry_head": "6186862c08f201e64469da86c5195301e846f6ef",
+  "design": "jm_exposed_descriptive_v1 §4–8",
+  "scope": "D1 v2 构造驱动四项整改，独立只读核验和临时根本地替身",
+  "facts": {
+    "developer_claim": {
+      "targeted": 20,
+      "regression": 49,
+      "legacy": 9,
+      "process_recoveries": 4
+    },
+    "implementation": "v2 构造路由、发送见证、独立调用凭据和批次取消，生产核心源码保持",
+    "archive": {
+      "archived_identity": "c8dc7521cddbf8da74f86524e63f30edf03e40d4c8d21cf1505c7c8566e5b377",
+      "check": "archive",
+      "fix_manifest": 594,
+      "fix_source": 664,
+      "prior_dev_manifest": 597,
+      "prior_qa_manifest": 15,
+      "protected_files": 230
+    },
+    "local_verification": {
+      "environment": "NBU Python 3.12.16",
+      "identity_digest": "255e7ed862f22a29664ec674ce7734c0408cc6edb6300bc8555010319a038704",
+      "pytest": "NOT_RUN_MISSING_DEPENDENCY",
+      "process_exit_codes": [
+        23,
+        0,
+        23,
+        0
+      ],
+      "ledger_rejections": 2,
+      "intact_cancellations": 2,
+      "missing_cancellation_counterexamples": 2
+    }
+  },
+  "acceptance": [
+    {
+      "id": "DRV-QA-01",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": "process.log"
+    },
+    {
+      "id": "DRV-QA-02",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": "ledger.log",
+      "limit": "发送见证与请求文件分步写入若产生不一致，安全拒绝，未实现自动恢复"
+    },
+    {
+      "id": "DRV-QA-03",
+      "status": "PARTIAL",
+      "closure": "OPEN",
+      "evidence": "cancellation.log"
+    },
+    {
+      "id": "DRV-QA-04",
+      "status": "PASS",
+      "closure": "CLOSED",
+      "evidence": [
+        "ledger.log",
+        "archive.log"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "DRV-QA-03",
+      "status": "OPEN",
+      "severity": "HIGH",
+      "blocking": true,
+      "contract": "D1 §4、§8",
+      "source": [
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:652",
+        "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_pair_driver.py:705"
+      ],
+      "actual": "缺 cancellation.json 时忽略持久化 batch_state.json 的 cancellation_digest 并重新派发、覆盖汇总。",
+      "impact": "取消和四槽分母无法在单侧证据丢失后维持，取消样本可变成有效完成。",
+      "evidence": "cancellation.log",
+      "observed": [
+        {
+          "after_statuses": [
+            "TERMINATED",
+            "TERMINATED",
+            "TERMINATED",
+            "TERMINATED"
+          ],
+          "check": "missing_cancellation",
+          "extra": [
+            8,
+            8,
+            4
+          ],
+          "mode": "before_start",
+          "real_calls": 0,
+          "real_calls_authorized": 0,
+          "resumed_status": "COMPLETE",
+          "saved_status": "CANCELLED"
+        },
+        {
+          "after_statuses": [
+            "TERMINATED",
+            "TERMINATED",
+            "TERMINATED",
+            "TERMINATED"
+          ],
+          "check": "missing_cancellation",
+          "extra": [
+            5,
+            6,
+            3
+          ],
+          "mode": "safe_point",
+          "real_calls": 0,
+          "real_calls_authorized": 0,
+          "resumed_status": "COMPLETE",
+          "saved_status": "CANCELLED"
+        }
+      ],
+      "minimum_remediation": "双向约束持久化取消事实，单侧证据缺失、冲突或回退时在任何派发前拒绝，或从完好的权威证据恢复同一取消点。覆盖取消结果写入间隙及重复恢复。"
+    }
+  ],
+  "engineering_status": "PARTIAL",
+  "evidence_readiness": "CONSTRUCTED_POSITIVES_AND_CANCELLATION_BLOCKER_VERIFIED",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "NOT_READY",
+  "execution_admission": "NOT_READY",
+  "formal_metrics": "NOT_RUN",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "actual_solver_calls": 0,
+  "limitations": [
+    "开发端 pytest 78 项（已有环境缺 pytest）",
+    "本机 v2 满额用例和全量历史回归",
+    "凭证、模型、真实许可、生产启动、真实订单和分叉",
+    "真实监测、LP、原池重建和历史前缀重放",
+    "正式指标、研究结果和 GP6"
+  ],
+  "stop": true
+}

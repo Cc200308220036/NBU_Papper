@@ -1,0 +1,220 @@
+{
+  "version": "jm_c1_formal_sender_quality_review_v1",
+  "date": "2026-12-07",
+  "unit": "JM-D1 C1 两状态 v3 正式发送入口及零调用发送前验证",
+  "scope": {
+    "states": [
+      "C1_EXP_B3_D0004",
+      "C1_EXP_B6_D0004"
+    ],
+    "registered_slots": 8,
+    "registered_pairs": 4,
+    "original_order": "00100150",
+    "items_per_state": [
+      18,
+      18
+    ],
+    "independent_unseen_sources": 0,
+    "inherited_stable_per_state": 4,
+    "cursor": 7,
+    "original_pool_per_state": 48,
+    "first_step_sends": 0,
+    "proposed_caps": {
+      "per_slot": 13,
+      "per_state": 52,
+      "total": 104
+    }
+  },
+  "origin": {
+    "host": "R7000P",
+    "worktree": "/home/cyw/orca/workspaces/NBU_Papper/lanternfish",
+    "branch": "cyw/sync-dev-jev-select",
+    "upstream": null,
+    "head": "51cdef0cc2d05bba662b454aebc44768a37e54fc",
+    "staged": [],
+    "qa_fetched_commit": "32ca56749caf694eebed13f12f78e126596a1066",
+    "head_contains_qa_commit": false,
+    "dispatch_id": "ctx_d95ba862cc49",
+    "fast_forward": "BLOCKED_BY_PRESERVED_WORKTREE_INDEX_CHANGES",
+    "qa_readback_approval": "msg_4c803a74e7b7",
+    "worktree_only": true,
+    "committed": false,
+    "pushed": false,
+    "handoff": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_20261207_01/handoff.json",
+    "manifest": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_20261207_01/manifest.json",
+    "archive": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_20261207_01/delivery.zip",
+    "archive_sha256": "20ac0e30a6a468d72c92f86673a3786946ce516f4825147f62cb702b8b20ba6f",
+    "new_source": {
+      "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_c1_expansion_live.py",
+      "sha256": "8be9c43e7194ade4d187a6ba4caa5864b021f4eb4184d655db4fbfaabd0ff524",
+      "bytes": 21143
+    },
+    "source_overlay_count": 26,
+    "test_source": {
+      "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/tests/test_c1_expansion_live.py",
+      "sha256": "94f47ae8354321ad11af797434e579360d93433bdaf88257f5b68365adc61df9",
+      "bytes": 20898
+    },
+    "frozen_matrix_sha256": "23f5dca0b07337b5080c0b34170e00d4fa985259aeec658d47f8f78fbb185300",
+    "protected_v2_source_sha256": "74d232071abb8c1520f398efae7c7d5973043b5d9d66168c7ba05aa7ce75c84d"
+  },
+  "qa_git": {
+    "branch": "dev/jev-select",
+    "upstream": "origin/dev/jev-select",
+    "baseline": "32ca56749caf694eebed13f12f78e126596a1066",
+    "isolated_checkout": true
+  },
+  "four_evidence_layers": {
+    "developer_report": {
+      "pytest_passed": 27,
+      "default_probes": 2
+    },
+    "source_implementation": {
+      "scope": "C1_D0004_EXPANSION_LIVE_V3",
+      "source": {
+        "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/packaging_c1_expansion_live.py",
+        "sha256": "8be9c43e7194ade4d187a6ba4caa5864b021f4eb4184d655db4fbfaabd0ff524",
+        "bytes": 21143
+      },
+      "gates": [
+        "existing lock",
+        "state/root/operator identity",
+        "authorization bytes",
+        "four slots and starting ledger"
+      ]
+    },
+    "archived_evidence": [
+      "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/development_readback.json",
+      "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/fixture_archive_sample.json"
+    ],
+    "independent_verification": {
+      "default_states": 2,
+      "pytest_passed": 12,
+      "pytest_deselected": 15,
+      "cross_process_busy_refusals": 3,
+      "missing_lock_refusals": 3,
+      "full_final_suite": "NOT_RUN"
+    }
+  },
+  "acceptance": [
+    {
+      "id": "C1-FORMAL-01",
+      "status": "PASS",
+      "scope": "新增 v3 正式入口和八个封闭 Schema，核对旧源码与归档字节",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/development_readback.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_source.json"
+      ]
+    },
+    {
+      "id": "C1-FORMAL-02",
+      "status": "PASS",
+      "scope": "默认验证器按两处保存前缀制备并读回原 observation、游标、映射和账本",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_default.json"
+      ]
+    },
+    {
+      "id": "C1-FORMAL-03",
+      "status": "PASS",
+      "scope": "绑定操作端和作业根；三个入口的缺锁和独立进程占锁拒绝均无写入",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_default.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_source.json"
+      ]
+    },
+    {
+      "id": "C1-FORMAL-04",
+      "status": "PASS",
+      "scope": "构造授予隔离，拒绝未授权、错误绑定、版本和公共订单入口绕过",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_default.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_tests.json"
+      ]
+    },
+    {
+      "id": "C1-FORMAL-05",
+      "status": "PASS",
+      "scope": "两状态各首槽 13 次替身登记，拒绝第 14 次，固定首步零发送",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_default.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_tests.json"
+      ]
+    },
+    {
+      "id": "C1-FORMAL-06",
+      "status": "PASS",
+      "scope": "取消、MONITORED／COMMITTED 恢复及 SENDING／SELECTION_SAVED 两状态分母",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_default.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_tests.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/fixture_archive_sample.json"
+      ]
+    },
+    {
+      "id": "C1-FORMAL-07",
+      "status": "PASS",
+      "scope": "完整 8 槽／4 对，各整单 18，区分继承、后缀、发送不明和未知费用",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_default.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_tests.json"
+      ]
+    },
+    {
+      "id": "C1-REAL-01",
+      "status": "NOT_RUN",
+      "scope": "真实请求、监测/求解/提交、账户可用性和实际费用",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/verification.log"
+      ]
+    },
+    {
+      "id": "C1-REAL-02",
+      "status": "NOT_RUN",
+      "scope": "正式两状态操作端根、逐槽批准、启动和研究结果",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/verification.log"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1-FORMAL-DEFAULT-CONTEXT",
+      "origin": "DEVELOPMENT_PRELIMINARY",
+      "preliminary_result": "FAIL",
+      "status": "CLOSED",
+      "error": "packaging_runtime_context_reconstruction",
+      "archive": {
+        "path": "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_20261207_01/before_default_fix.delivery.zip",
+        "sha256": "1ae2321291f3f3c8e04611dd87e17646fa6b5076429f6375baee5c8d4719ee89",
+        "bytes": 1599253
+      },
+      "implementation": "保存物理 observation request ID，独立首步本地许可 ID 绑定各槽。",
+      "evidence": [
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_default.json",
+        "semantic_pallet_planner/outputs/JEV_JM_C1_EXPANSION_FORMAL_SENDER_QA_20261207_01/independent_source.json"
+      ]
+    }
+  ],
+  "engineering_status": "PASS_VERSIONED_FORMAL_SENDER_ZERO_CALL_ONLY",
+  "evidence_readiness": "READY_FOR_UNSIGNED_OPERATOR_PREPARATION_AND_PREFLIGHT",
+  "research_result": "NOT_RUN",
+  "next_stage_admission": "READY",
+  "future_live_execution": "NOT_READY",
+  "formal_slots": "NOT_RUN",
+  "formal_comparisons": "NOT_RUN",
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "model_credential_reads": 0,
+  "formal_permits_issued": 0,
+  "limitations": [
+    "QA 在最终源码上独立选测 12 项，完整 27 项是开发归档。15 项未被本轮独立选测。",
+    "构造中的许可及启动和账本记录是受控 fixture。真实模型服务、账户可用性、实际监测/求解及正式许可未验证。",
+    "当前只准入两个新正式作业根的无授权制备和零调用同根预检。",
+    "开发只存在于 R7000P 工作树。审查精确绑定开发包、源码和已取回的 QA 文档 Git 对象。",
+    "正式额度仍待用户授权。两个状态同源，独立未见来源为 0。"
+  ],
+  "stop": true
+}

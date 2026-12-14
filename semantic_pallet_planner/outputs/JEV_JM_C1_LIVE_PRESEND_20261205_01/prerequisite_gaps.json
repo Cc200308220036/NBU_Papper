@@ -1,0 +1,64 @@
+{
+  "version": "jm_c1_live_presend_gaps_v1",
+  "baseline": "253c30a8cd30b56a55d788a8e60a85fb71c74567",
+  "execution_admission": "NOT_READY",
+  "formal_slots": {
+    "A_R1": "NOT_RUN",
+    "B_R1": "NOT_RUN",
+    "B_R2": "NOT_RUN",
+    "A_R2": "NOT_RUN"
+  },
+  "formal_repeat_pairs": {
+    "r1": "NOT_RUN",
+    "r2": "NOT_RUN"
+  },
+  "research_result": "NOT_RUN",
+  "real_calls_authorized": 0,
+  "real_calls": 0,
+  "credential_reads": 0,
+  "permits_issued": 0,
+  "GP6": "PAUSED",
+  "PLAN_01": "BLOCKED",
+  "gaps": [
+    {
+      "id": "INDEPENDENT_QA",
+      "status": "PENDING",
+      "remaining": "独立复核正式派发门、量账、恢复守卫与操作端封包，形成针对确切批次的正式准入。"
+    },
+    {
+      "id": "PRODUCTION_TARGET",
+      "status": "PENDING",
+      "remaining": "本机验证已完成。实际操作端如与本机指纹不同，以实际端制备新件及单独回读。"
+    },
+    {
+      "id": "LIVE_SERVICE",
+      "status": "UNKNOWN",
+      "remaining": "已核验公开服务合同。账户可达性、当前服务部署 build 和真实服务行为未实测。"
+    },
+    {
+      "id": "USER_AUTHORIZATION",
+      "status": "PENDING",
+      "remaining": "另取得用户对确切批次、正式操作者和发送上界的明确授权。"
+    },
+    {
+      "id": "PER_SLOT_PERMITS",
+      "status": "PENDING",
+      "remaining": "外部审批渠道提供绑定同一计划和4个独立账本的4份许可，并确认授权文件 SHA-256。"
+    },
+    {
+      "id": "FORMAL_BATCH",
+      "status": "NOT_RUN",
+      "remaining": "等待以上各项通过，使用同一持久根和受独立 QA 审查的身份按冻结顺序启动。"
+    }
+  ],
+  "operator_evidence": {
+    "path": "semantic_pallet_planner/outputs/JEV_JM_C1_LIVE_PRESEND_20261205_01/operator_readback.json",
+    "sha256": "4875ca0c26a08a1b2e8feeb9443849c0fb6480de2eb9fa6ce045a66ae6b1cde8",
+    "bytes": 10246
+  },
+  "service_protocol": {
+    "path": "semantic_pallet_planner/src/semantic_pallet_planner/jev_select/configs/jm_c1_live_service_v1.json",
+    "sha256": "6cc7950364e28ac404f7a38d4caacc14ae7f70ac62334fb376836b0d934075df",
+    "bytes": 1413
+  }
+}
